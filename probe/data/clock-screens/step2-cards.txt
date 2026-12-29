@@ -1,0 +1,43 @@
+# Alarm cards as Clock 9.3 describes them (probe app's accessibility service, 2026-12-27 21:06-21:16)
+# Probe alarms made by SET_ALARM from adb; labels of the owner's own alarms replaced by <label>.
+# Tab (en-US, 12-hour; the space before AM/PM is U+202F):
+#alarm_card cd="Alarm probe-up. Today 10:50 PM Alarm is currently enabled. "
+#digital_clock "10:50 PM" cd="10:50 PM"
+#onoff cd="10:50 PM alarm" [on]
+#alarm_card cd="Alarm probe-today. Sunday, Wednesday 11:40 PM Alarm is currently enabled. "
+#digital_clock "11:40 PM" cd="11:40 PM"
+#onoff cd="11:40 PM alarm" [on]
+#alarm_card cd="Alarm probe-multi. Monday to Friday 11:45 PM Alarm is currently enabled. "
+#digital_clock "11:45 PM" cd="11:45 PM"
+#onoff cd="11:45 PM alarm" [on]
+#alarm_card cd="Alarm Today 11:50 PM Alarm is currently enabled. "
+#digital_clock "11:50 PM" cd="11:50 PM"
+#onoff cd="11:50 PM alarm" [on]
+#digital_clock "9:06:57 PM" cd="9:06:57 PM"
+# Pixel (en-US, 24-hour), probe cards at the end of its list, with the owner's cards around them:
+#alarm_card cd="Alarm Not scheduled 22:45 Alarm is currently disabled. "
+#alarm_card cd="Alarm probe-up. Today 22:50 Alarm is currently enabled. "
+#alarm_card cd="Alarm Not scheduled 22:55 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 23:00 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 23:15 Alarm is currently disabled. "
+#alarm_card cd="Alarm probe-d1. every day 23:21 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d2. Sunday, Saturday 23:22 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d3. Monday to Wednesday 23:23 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d4. Monday, Tuesday 23:24 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d5. Monday, Wednesday, Friday 23:25 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d6. Sunday, Friday, Saturday 23:26 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d7. Sunday to Thursday 23:27 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d8. Sunday, Monday, Tuesday, Thursday, Friday, Saturday 23:28 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d9. Saturday 23:29 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d10. Sunday, Monday 23:30 Alarm is currently enabled. "
+#alarm_card cd="Alarm Not scheduled 23:30 Alarm is currently disabled. "
+#alarm_card cd="Alarm probe-today. Sunday, Wednesday 23:40 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-multi. Monday to Friday 23:45 Alarm is currently enabled. "
+#alarm_card cd="Alarm Not scheduled 23:45 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 11:15 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 11:30 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 11:45 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 11:55 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 12:00 Alarm is currently disabled. "
+#alarm_card cd="Alarm Today 23:50 Alarm is currently enabled. "
+#alarm_card cd="Alarm Not scheduled 23:55 Alarm is currently disabled. "

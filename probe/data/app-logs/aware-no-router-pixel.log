@@ -1,0 +1,607 @@
+11:53:59.585 aware-auto for 900 s as pixel
+11:53:59.587 aware available=true maxServiceInfo=255 instantMode=true freePublish=7 freeSubscribe=7 freeDataPaths=8
+11:53:59.590 default network up: 220
+11:53:59.591 default network 220 wifi=true internet=true
+11:54:01.600 aware message #22 failed
+11:54:02.111 PONG from tab #15 via aware-subscribe rtt=516ms offset=-386ms (tab minus pixel)
+11:54:02.116 PING from tab #9 via aware-publish
+11:54:03.616 aware message #25 failed
+11:54:04.083 PONG from tab #17 via aware-subscribe rtt=464ms offset=-665ms (tab minus pixel)
+11:54:04.088 PING from tab #10 via aware-publish
+11:54:05.630 aware message #28 failed
+11:54:05.783 PONG from tab #19 via aware-subscribe rtt=160ms offset=-556ms (tab minus pixel)
+11:54:06.188 PING from tab #11 via aware-publish
+11:54:07.631 aware message #31 failed
+11:54:07.880 PONG from tab #21 via aware-subscribe rtt=244ms offset=-515ms (tab minus pixel)
+11:54:08.280 PING from tab #12 via aware-publish
+11:54:09.649 aware message #34 failed
+11:54:09.980 PONG from tab #23 via aware-subscribe rtt=340ms offset=-472ms (tab minus pixel)
+11:54:10.374 PING from tab #13 via aware-publish
+11:54:11.662 aware message #37 failed
+11:54:12.073 PONG from tab #25 via aware-subscribe rtt=417ms offset=-430ms (tab minus pixel)
+11:54:12.082 PING from tab #14 via aware-publish
+11:54:13.668 aware message #40 failed
+11:54:14.172 PONG from tab #27 via aware-subscribe rtt=510ms offset=-381ms (tab minus pixel)
+11:54:14.570 PING from tab #15 via aware-publish
+11:54:15.680 aware message #43 failed
+11:54:16.140 PONG from tab #29 via aware-subscribe rtt=467ms offset=-672ms (tab minus pixel)
+11:54:16.152 PING from tab #16 via aware-publish
+11:54:17.694 aware message #46 failed
+11:54:17.838 PONG from tab #31 via aware-subscribe rtt=154ms offset=-560ms (tab minus pixel)
+11:54:18.229 PING from tab #17 via aware-publish
+11:54:19.701 aware message #49 failed
+11:54:19.935 PONG from tab #33 via aware-subscribe rtt=240ms offset=-517ms (tab minus pixel)
+11:54:20.325 PING from tab #18 via aware-publish
+11:54:21.713 aware message #52 failed
+11:54:22.031 PONG from tab #35 via aware-subscribe rtt=324ms offset=-475ms (tab minus pixel)
+11:54:22.435 PING from tab #19 via aware-publish
+11:54:23.715 aware message #55 failed
+11:54:24.136 PING from tab #20 via aware-publish
+11:54:24.152 PONG from tab #37 via aware-subscribe rtt=437ms offset=-440ms (tab minus pixel)
+11:54:25.720 aware message #58 failed
+11:54:26.230 PING from tab #21 via aware-publish
+11:54:26.237 PONG from tab #39 via aware-subscribe rtt=518ms offset=-389ms (tab minus pixel)
+11:54:27.734 aware message #61 failed
+11:54:28.210 PING from tab #22 via aware-publish
+11:54:28.221 PONG from tab #41 via aware-subscribe rtt=490ms offset=-682ms (tab minus pixel)
+11:54:29.748 aware message #64 failed
+11:54:29.902 PONG from tab #43 via aware-subscribe rtt=160ms offset=-564ms (tab minus pixel)
+11:54:30.427 PING from tab #23 via aware-publish
+11:54:31.755 aware message #67 failed
+11:54:31.991 PONG from tab #45 via aware-subscribe rtt=240ms offset=-511ms (tab minus pixel)
+11:54:32.390 PING from tab #24 via aware-publish
+11:54:33.766 aware message #70 failed
+11:54:34.098 PONG from tab #47 via aware-subscribe rtt=335ms offset=-472ms (tab minus pixel)
+11:54:34.705 PING from tab #25 via aware-publish
+11:54:35.779 aware message #73 failed
+11:54:36.200 PONG from tab #49 via aware-subscribe rtt=426ms offset=-439ms (tab minus pixel)
+11:54:36.598 PING from tab #26 via aware-publish
+11:54:37.841 aware message #76 failed
+11:54:38.166 PING from tab #27 via aware-publish
+11:54:38.293 PONG from tab #51 via aware-subscribe rtt=507ms offset=-385ms (tab minus pixel)
+11:54:39.802 aware message #79 failed
+11:54:40.261 PONG from tab #53 via aware-subscribe rtt=466ms offset=-672ms (tab minus pixel)
+11:54:40.387 PING from tab #28 via aware-publish
+11:54:41.807 aware message #82 failed
+11:54:41.955 PONG from tab #55 via aware-subscribe rtt=153ms offset=-563ms (tab minus pixel)
+11:54:42.356 PING from tab #29 via aware-publish
+11:54:43.819 aware message #85 failed
+11:54:44.081 PONG from tab #57 via aware-subscribe rtt=268ms offset=-526ms (tab minus pixel)
+11:54:44.445 PING from tab #30 via aware-publish
+11:54:45.830 aware message #88 failed
+11:54:46.151 PONG from tab #59 via aware-subscribe rtt=324ms offset=-478ms (tab minus pixel)
+11:54:46.160 PING from tab #31 via aware-publish
+11:54:47.843 aware message #91 failed
+11:54:48.249 PONG from tab #61 via aware-subscribe rtt=409ms offset=-436ms (tab minus pixel)
+11:54:48.257 PING from tab #32 via aware-publish
+11:54:49.858 aware message #94 failed
+11:54:50.250 PING from tab #33 via aware-publish
+11:54:50.338 PONG from tab #63 via aware-subscribe rtt=488ms offset=-387ms (tab minus pixel)
+11:54:51.866 aware message #97 failed
+11:54:52.312 PONG from tab #65 via aware-subscribe rtt=449ms offset=-672ms (tab minus pixel)
+11:54:52.322 PING from tab #34 via aware-publish
+11:54:53.878 aware message #100 failed
+11:54:54.015 PONG from tab #67 via aware-subscribe rtt=142ms offset=-557ms (tab minus pixel)
+11:54:54.542 PING from tab #35 via aware-publish
+11:54:55.881 aware message #103 failed
+11:54:56.110 PONG from tab #69 via aware-subscribe rtt=230ms offset=-523ms (tab minus pixel)
+11:54:56.510 PING from tab #36 via aware-publish
+11:54:57.898 aware message #106 failed
+11:54:58.213 PONG from tab #71 via aware-subscribe rtt=317ms offset=-481ms (tab minus pixel)
+11:54:58.226 PING from tab #37 via aware-publish
+11:54:59.911 aware message #109 failed
+11:55:00.319 PING from tab #38 via aware-publish
+11:55:00.331 PONG from tab #73 via aware-subscribe rtt=427ms offset=-452ms (tab minus pixel)
+11:55:01.922 aware message #112 failed
+11:55:02.277 PING from tab #39 via aware-publish
+11:55:02.400 PONG from tab #75 via aware-subscribe rtt=484ms offset=-387ms (tab minus pixel)
+11:55:03.932 aware message #115 failed
+11:55:04.374 PING from tab #40 via aware-publish
+11:55:04.384 PONG from tab #77 via aware-subscribe rtt=456ms offset=-683ms (tab minus pixel)
+11:55:05.932 aware message #118 failed
+11:55:06.065 PONG from tab #79 via aware-subscribe rtt=133ms offset=-558ms (tab minus pixel)
+11:55:06.464 PING from tab #41 via aware-publish
+11:55:07.335 default network 220 wifi=false internet=true
+11:55:07.937 aware message #121 failed
+11:55:08.163 PONG from tab #81 via aware-subscribe rtt=228ms offset=-518ms (tab minus pixel)
+11:55:08.564 PING from tab #42 via aware-publish
+11:55:09.420 default network 220 wifi=false internet=true
+11:55:09.941 aware message #124 failed
+11:55:10.261 PONG from tab #83 via aware-subscribe rtt=323ms offset=-469ms (tab minus pixel)
+11:55:10.262 PING from tab #43 via aware-publish
+11:55:11.958 aware message #127 failed
+11:55:12.237 PING from tab #44 via aware-publish
+11:55:12.372 PONG from tab #85 via aware-subscribe rtt=420ms offset=-435ms (tab minus pixel)
+11:55:13.969 aware message #130 failed
+11:55:14.347 PING from tab #45 via aware-publish
+11:55:14.466 PONG from tab #87 via aware-subscribe rtt=500ms offset=-390ms (tab minus pixel)
+11:55:15.982 aware message #133 failed
+11:55:16.436 PING from tab #46 via aware-publish
+11:55:16.562 PONG from tab #89 via aware-subscribe rtt=583ms offset=-347ms (tab minus pixel)
+11:55:17.998 aware message #136 failed
+11:55:18.542 PING from tab #47 via aware-publish
+11:55:18.552 PONG from tab #91 via aware-subscribe rtt=563ms offset=-610ms (tab minus pixel)
+11:55:20.009 aware message #139 failed
+11:55:20.233 PONG from tab #93 via aware-subscribe rtt=232ms offset=-501ms (tab minus pixel)
+11:55:20.242 PING from tab #48 via aware-publish
+11:55:22.017 aware message #142 failed
+11:55:22.335 PING from tab #49 via aware-publish
+11:55:22.727 PONG from tab #95 via aware-subscribe rtt=713ms offset=-679ms (tab minus pixel)
+11:55:24.030 aware message #145 failed
+11:55:24.430 PING from tab #50 via aware-publish
+11:55:24.439 PONG from tab #97 via aware-subscribe rtt=414ms offset=-446ms (tab minus pixel)
+11:55:26.033 aware message #148 failed
+11:55:26.396 PING from tab #51 via aware-publish
+11:55:26.516 PONG from tab #99 via aware-subscribe rtt=485ms offset=-394ms (tab minus pixel)
+11:55:28.045 aware message #151 failed
+11:55:28.487 PONG from tab #101 via aware-subscribe rtt=445ms offset=-678ms (tab minus pixel)
+11:55:28.498 PING from tab #52 via aware-publish
+11:55:30.053 aware message #154 failed
+11:55:30.187 PONG from tab #103 via aware-subscribe rtt=137ms offset=-557ms (tab minus pixel)
+11:55:30.592 PING from tab #53 via aware-publish
+11:55:32.068 aware message #157 failed
+11:55:32.291 PONG from tab #105 via aware-subscribe rtt=229ms offset=-530ms (tab minus pixel)
+11:55:32.301 PING from tab #54 via aware-publish
+11:55:34.079 aware message #160 failed
+11:55:34.388 PONG from tab #107 via aware-subscribe rtt=315ms offset=-487ms (tab minus pixel)
+11:55:34.402 PING from tab #55 via aware-publish
+11:55:36.088 aware message #163 failed
+11:55:36.356 PING from tab #56 via aware-publish
+11:55:36.478 PONG from tab #109 via aware-subscribe rtt=395ms offset=-429ms (tab minus pixel)
+11:55:38.097 aware message #166 failed
+11:55:38.451 PING from tab #57 via aware-publish
+11:55:38.582 PONG from tab #111 via aware-subscribe rtt=486ms offset=-391ms (tab minus pixel)
+11:55:40.110 aware message #169 failed
+11:55:40.547 PING from tab #58 via aware-publish
+11:55:40.675 PONG from tab #113 via aware-subscribe rtt=569ms offset=-351ms (tab minus pixel)
+11:55:42.126 aware message #172 failed
+11:55:42.648 PING from tab #59 via aware-publish
+11:55:42.652 PONG from tab #115 via aware-subscribe rtt=536ms offset=-638ms (tab minus pixel)
+11:55:44.139 aware message #175 failed
+11:55:44.352 PONG from tab #117 via aware-subscribe rtt=216ms offset=-504ms (tab minus pixel)
+11:55:44.361 PING from tab #60 via aware-publish
+11:55:46.156 aware message #178 failed
+11:55:46.319 PING from tab #61 via aware-publish
+11:55:46.447 PONG from tab #119 via aware-subscribe rtt=299ms offset=-491ms (tab minus pixel)
+11:55:48.157 aware message #181 failed
+11:55:48.419 PING from tab #62 via aware-publish
+11:55:48.541 PONG from tab #121 via aware-subscribe rtt=383ms offset=-437ms (tab minus pixel)
+11:55:50.170 aware message #184 failed
+11:55:50.515 PING from tab #63 via aware-publish
+11:55:50.637 PONG from tab #123 via aware-subscribe rtt=471ms offset=-394ms (tab minus pixel)
+11:55:52.180 aware message #187 failed
+11:55:52.607 PING from tab #64 via aware-publish
+11:55:52.733 PONG from tab #125 via aware-subscribe rtt=557ms offset=-358ms (tab minus pixel)
+11:55:54.195 aware message #190 failed
+11:55:54.700 PING from tab #65 via aware-publish
+11:55:54.702 PONG from tab #127 via aware-subscribe rtt=515ms offset=-638ms (tab minus pixel)
+11:55:56.203 aware message #193 failed
+11:55:56.406 PONG from tab #129 via aware-subscribe rtt=207ms offset=-534ms (tab minus pixel)
+11:55:56.415 PING from tab #66 via aware-publish
+11:55:58.216 aware message #196 failed
+11:55:58.375 PING from tab #67 via aware-publish
+11:55:58.499 PONG from tab #131 via aware-subscribe rtt=285ms offset=-486ms (tab minus pixel)
+11:56:00.229 aware message #199 failed
+11:56:00.473 PING from tab #68 via aware-publish
+11:56:00.601 PONG from tab #133 via aware-subscribe rtt=375ms offset=-449ms (tab minus pixel)
+11:56:02.246 aware message #202 failed
+11:56:02.582 PING from tab #69 via aware-publish
+11:56:02.698 PONG from tab #135 via aware-subscribe rtt=459ms offset=-403ms (tab minus pixel)
+11:56:04.259 aware message #205 failed
+11:56:04.681 PING from tab #70 via aware-publish
+11:56:04.792 PONG from tab #137 via aware-subscribe rtt=535ms offset=-362ms (tab minus pixel)
+11:56:06.264 aware message #208 failed
+11:56:06.375 PING from tab #71 via aware-publish
+11:56:06.769 PONG from tab #139 via aware-subscribe rtt=502ms offset=-650ms (tab minus pixel)
+11:56:08.281 aware message #211 failed
+11:56:08.468 PING from tab #72 via aware-publish
+11:56:08.474 PONG from tab #141 via aware-subscribe rtt=202ms offset=-551ms (tab minus pixel)
+11:56:10.340 aware message #214 failed
+11:56:10.429 PING from tab #73 via aware-publish
+11:56:10.564 PONG from tab #143 via aware-subscribe rtt=280ms offset=-500ms (tab minus pixel)
+11:56:12.301 aware message #217 failed
+11:56:12.530 PING from tab #74 via aware-publish
+11:56:12.658 PONG from tab #145 via aware-subscribe rtt=364ms offset=-455ms (tab minus pixel)
+11:56:14.312 aware message #220 failed
+11:56:14.638 PING from tab #75 via aware-publish
+11:56:14.755 PONG from tab #147 via aware-subscribe rtt=451ms offset=-405ms (tab minus pixel)
+11:56:16.325 aware message #223 failed
+11:56:16.734 PING from tab #76 via aware-publish
+11:56:16.852 PONG from tab #149 via aware-subscribe rtt=532ms offset=-366ms (tab minus pixel)
+11:56:18.341 aware message #226 failed
+11:56:18.431 PING from tab #77 via aware-publish
+11:56:18.822 PONG from tab #151 via aware-subscribe rtt=489ms offset=-657ms (tab minus pixel)
+11:56:20.358 aware message #229 failed
+11:56:20.528 PING from tab #78 via aware-publish
+11:56:20.918 PONG from tab #153 via aware-subscribe rtt=576ms offset=-617ms (tab minus pixel)
+11:56:22.354 aware message #232 failed
+11:56:22.496 PING from tab #79 via aware-publish
+11:56:22.620 PONG from tab #155 via aware-subscribe rtt=268ms offset=-502ms (tab minus pixel)
+11:56:24.371 aware message #235 failed
+11:56:24.598 PING from tab #80 via aware-publish
+11:56:24.725 PONG from tab #157 via aware-subscribe rtt=359ms offset=-460ms (tab minus pixel)
+11:56:26.386 aware message #238 failed
+11:56:26.694 PING from tab #81 via aware-publish
+11:56:26.809 PONG from tab #159 via aware-subscribe rtt=428ms offset=-419ms (tab minus pixel)
+11:56:28.406 aware message #241 failed
+11:56:28.792 PING from tab #82 via aware-publish
+11:56:28.909 PONG from tab #161 via aware-subscribe rtt=518ms offset=-376ms (tab minus pixel)
+11:56:30.406 aware message #244 failed
+11:56:30.490 PING from tab #83 via aware-publish
+11:56:30.876 PONG from tab #163 via aware-subscribe rtt=474ms offset=-661ms (tab minus pixel)
+11:56:32.412 aware message #247 failed
+11:56:32.493 PING from tab #84 via aware-publish
+11:56:32.986 PONG from tab #165 via aware-subscribe rtt=572ms offset=-620ms (tab minus pixel)
+11:56:34.434 aware message #250 failed
+11:56:34.558 PING from tab #85 via aware-publish
+11:56:34.676 PONG from tab #167 via aware-subscribe rtt=252ms offset=-506ms (tab minus pixel)
+11:56:36.446 aware message #253 failed
+11:56:36.649 PING from tab #86 via aware-publish
+11:56:36.780 PONG from tab #169 via aware-subscribe rtt=342ms offset=-465ms (tab minus pixel)
+11:56:38.458 aware message #256 failed
+11:56:38.763 PING from tab #87 via aware-publish
+11:56:38.874 PONG from tab #171 via aware-subscribe rtt=427ms offset=-414ms (tab minus pixel)
+11:56:40.465 aware message #259 failed
+11:56:40.850 PING from tab #88 via aware-publish
+11:56:40.972 PONG from tab #173 via aware-subscribe rtt=515ms offset=-383ms (tab minus pixel)
+11:56:42.473 aware message #262 failed
+11:56:42.550 PING from tab #89 via aware-publish
+11:56:42.937 PONG from tab #175 via aware-subscribe rtt=467ms offset=-668ms (tab minus pixel)
+11:56:44.480 aware message #265 failed
+11:56:44.649 PING from tab #90 via aware-publish
+11:56:45.032 PONG from tab #177 via aware-subscribe rtt=553ms offset=-624ms (tab minus pixel)
+11:56:46.494 aware message #268 failed
+11:56:46.612 PING from tab #91 via aware-publish
+11:56:46.739 PONG from tab #179 via aware-subscribe rtt=248ms offset=-516ms (tab minus pixel)
+11:56:48.509 aware message #271 failed
+11:56:48.713 PING from tab #92 via aware-publish
+11:56:48.836 PONG from tab #181 via aware-subscribe rtt=337ms offset=-469ms (tab minus pixel)
+11:56:50.514 aware message #274 failed
+11:56:50.809 PING from tab #93 via aware-publish
+11:56:50.931 PONG from tab #183 via aware-subscribe rtt=422ms offset=-424ms (tab minus pixel)
+11:56:52.531 aware message #277 failed
+11:56:52.904 PING from tab #94 via aware-publish
+11:56:53.029 PONG from tab #185 via aware-subscribe rtt=509ms offset=-375ms (tab minus pixel)
+11:56:54.535 aware message #280 failed
+11:56:54.614 PING from tab #95 via aware-publish
+11:56:54.994 PONG from tab #187 via aware-subscribe rtt=464ms offset=-664ms (tab minus pixel)
+11:56:56.550 aware message #283 failed
+11:56:56.630 PING from tab #96 via aware-publish
+11:56:57.094 PONG from tab #189 via aware-subscribe rtt=552ms offset=-622ms (tab minus pixel)
+11:56:58.550 aware message #286 failed
+11:56:58.672 PING from tab #97 via aware-publish
+11:56:58.795 PONG from tab #191 via aware-subscribe rtt=246ms offset=-513ms (tab minus pixel)
+11:57:00.566 aware message #289 failed
+11:57:00.766 PING from tab #98 via aware-publish
+11:57:00.890 PONG from tab #193 via aware-subscribe rtt=330ms offset=-472ms (tab minus pixel)
+11:57:02.571 aware message #292 failed
+11:57:02.870 PING from tab #99 via aware-publish
+11:57:02.993 PONG from tab #195 via aware-subscribe rtt=422ms offset=-426ms (tab minus pixel)
+11:57:04.587 aware message #295 failed
+11:57:04.959 PING from tab #100 via aware-publish
+11:57:05.090 PONG from tab #197 via aware-subscribe rtt=507ms offset=-387ms (tab minus pixel)
+11:57:06.605 aware message #298 failed
+11:57:06.674 PING from tab #101 via aware-publish
+11:57:07.060 PONG from tab #199 via aware-subscribe rtt=458ms offset=-666ms (tab minus pixel)
+11:57:08.670 PING from tab #102 via aware-publish
+11:57:08.674 aware message #301 failed
+11:57:09.158 PONG from tab #201 via aware-subscribe rtt=548ms offset=-631ms (tab minus pixel)
+11:57:10.633 aware message #304 failed
+11:57:10.732 PING from tab #103 via aware-publish
+11:57:10.849 PONG from tab #203 via aware-subscribe rtt=228ms offset=-519ms (tab minus pixel)
+11:57:12.639 aware message #307 failed
+11:57:12.829 PING from tab #104 via aware-publish
+11:57:12.952 PONG from tab #205 via aware-subscribe rtt=316ms offset=-478ms (tab minus pixel)
+11:57:14.653 aware message #310 failed
+11:57:14.922 PING from tab #105 via aware-publish
+11:57:15.056 PONG from tab #207 via aware-subscribe rtt=411ms offset=-434ms (tab minus pixel)
+11:57:16.661 aware message #313 failed
+11:57:16.705 PING from tab #106 via aware-publish
+11:57:17.141 PONG from tab #209 via aware-subscribe rtt=485ms offset=-387ms (tab minus pixel)
+11:57:18.676 aware message #316 failed
+11:57:18.752 PING from tab #107 via aware-publish
+11:57:19.246 PONG from tab #211 via aware-subscribe rtt=578ms offset=-352ms (tab minus pixel)
+11:57:20.685 aware message #319 failed
+11:57:20.760 PING from tab #108 via aware-publish
+11:57:21.213 PONG from tab #213 via aware-subscribe rtt=534ms offset=-632ms (tab minus pixel)
+11:57:22.697 aware message #322 failed
+11:57:22.789 PING from tab #109 via aware-publish
+11:57:22.918 PONG from tab #215 via aware-subscribe rtt=229ms offset=-517ms (tab minus pixel)
+11:57:24.711 aware message #325 failed
+11:57:24.890 PING from tab #110 via aware-publish
+11:57:25.010 PONG from tab #217 via aware-subscribe rtt=303ms offset=-482ms (tab minus pixel)
+11:57:26.652 PING from tab #111 via aware-publish
+11:57:26.716 aware message #329 failed
+11:57:27.120 PONG from tab #219 via aware-subscribe rtt=406ms offset=-445ms (tab minus pixel)
+11:57:28.699 PING from tab #112 via aware-publish
+11:57:28.721 aware message #332 failed
+11:57:29.212 PONG from tab #221 via aware-subscribe rtt=493ms offset=-400ms (tab minus pixel)
+11:57:30.661 PING from tab #113 via aware-publish
+11:57:30.727 aware message #335 failed
+11:57:31.174 PONG from tab #223 via aware-subscribe rtt=450ms offset=-672ms (tab minus pixel)
+11:57:32.736 aware message #337 failed
+11:57:32.819 PING from tab #114 via aware-publish
+11:57:33.275 PONG from tab #225 via aware-subscribe rtt=540ms offset=-639ms (tab minus pixel)
+11:57:34.746 aware message #340 failed
+11:57:34.856 PING from tab #115 via aware-publish
+11:57:34.974 PONG from tab #227 via aware-subscribe rtt=230ms offset=-517ms (tab minus pixel)
+11:57:36.763 aware message #343 failed
+11:57:36.939 PING from tab #116 via aware-publish
+11:57:37.070 PONG from tab #229 via aware-subscribe rtt=314ms offset=-482ms (tab minus pixel)
+11:57:38.712 PING from tab #117 via aware-publish
+11:57:38.769 aware message #347 failed
+11:57:39.177 PONG from tab #231 via aware-subscribe rtt=408ms offset=-440ms (tab minus pixel)
+11:57:40.688 PING from tab #118 via aware-publish
+11:57:40.777 aware message #350 failed
+11:57:41.269 PONG from tab #233 via aware-subscribe rtt=493ms offset=-396ms (tab minus pixel)
+11:57:42.794 PING from tab #119 via aware-publish
+11:57:42.805 aware message #352 failed
+11:57:43.229 PONG from tab #235 via aware-subscribe rtt=447ms offset=-663ms (tab minus pixel)
+11:57:44.798 aware message #355 failed
+11:57:44.880 PING from tab #120 via aware-publish
+11:57:45.335 PONG from tab #237 via aware-subscribe rtt=536ms offset=-635ms (tab minus pixel)
+11:57:46.820 aware message #358 failed
+11:57:46.910 PING from tab #121 via aware-publish
+11:57:47.031 PONG from tab #239 via aware-subscribe rtt=223ms offset=-525ms (tab minus pixel)
+11:57:48.824 aware message #361 failed
+11:57:49.006 PING from tab #122 via aware-publish
+11:57:49.127 PONG from tab #241 via aware-subscribe rtt=308ms offset=-486ms (tab minus pixel)
+11:57:50.746 PING from tab #123 via aware-publish
+11:57:50.828 aware message #365 failed
+11:57:51.222 PONG from tab #243 via aware-subscribe rtt=397ms offset=-422ms (tab minus pixel)
+11:57:52.724 PING from tab #124 via aware-publish
+11:57:52.836 aware message #368 failed
+11:57:53.318 PONG from tab #245 via aware-subscribe rtt=485ms offset=-391ms (tab minus pixel)
+11:57:54.822 PING from tab #125 via aware-publish
+11:57:54.837 aware message #371 failed
+11:57:55.292 PONG from tab #247 via aware-subscribe rtt=451ms offset=-668ms (tab minus pixel)
+11:57:56.855 aware message #373 failed
+11:57:56.941 PING from tab #126 via aware-publish
+11:57:57.394 PONG from tab #249 via aware-subscribe rtt=543ms offset=-634ms (tab minus pixel)
+11:57:58.874 aware message #376 failed
+11:57:58.969 PING from tab #127 via aware-publish
+11:57:59.092 PONG from tab #251 via aware-subscribe rtt=228ms offset=-526ms (tab minus pixel)
+11:58:00.880 aware message #379 failed
+11:58:01.063 PING from tab #128 via aware-publish
+11:58:01.188 PONG from tab #253 via aware-subscribe rtt=314ms offset=-482ms (tab minus pixel)
+11:58:02.825 PING from tab #129 via aware-publish
+11:58:02.885 aware message #383 failed
+11:58:03.286 PONG from tab #255 via aware-subscribe rtt=405ms offset=-436ms (tab minus pixel)
+11:58:04.798 PING from tab #130 via aware-publish
+11:58:04.884 aware message #386 failed
+11:58:05.390 PONG from tab #257 via aware-subscribe rtt=506ms offset=-398ms (tab minus pixel)
+11:58:06.896 PING from tab #131 via aware-publish
+11:58:06.902 aware message #388 failed
+11:58:07.352 PONG from tab #259 via aware-subscribe rtt=459ms offset=-671ms (tab minus pixel)
+11:58:08.910 aware message #391 failed
+11:58:08.984 PING from tab #132 via aware-publish
+11:58:09.449 PONG from tab #261 via aware-subscribe rtt=544ms offset=-632ms (tab minus pixel)
+11:58:10.925 aware message #394 failed
+11:58:11.026 PING from tab #133 via aware-publish
+11:58:11.151 PONG from tab #263 via aware-subscribe rtt=235ms offset=-516ms (tab minus pixel)
+11:58:12.937 aware message #397 failed
+11:58:13.121 PING from tab #134 via aware-publish
+11:58:13.243 PONG from tab #265 via aware-subscribe rtt=313ms offset=-477ms (tab minus pixel)
+11:58:14.888 PING from tab #135 via aware-publish
+11:58:14.942 aware message #401 failed
+11:58:15.345 PONG from tab #267 via aware-subscribe rtt=407ms offset=-431ms (tab minus pixel)
+11:58:16.850 PING from tab #136 via aware-publish
+11:58:16.947 aware message #404 failed
+11:58:17.446 PONG from tab #269 via aware-subscribe rtt=499ms offset=-395ms (tab minus pixel)
+11:58:18.962 PING from tab #137 via aware-publish
+11:58:18.970 aware message #406 failed
+11:58:19.415 PONG from tab #271 via aware-subscribe rtt=455ms offset=-677ms (tab minus pixel)
+11:58:20.970 aware message #409 failed
+11:58:21.043 PING from tab #138 via aware-publish
+11:58:21.502 PONG from tab #273 via aware-subscribe rtt=536ms offset=-629ms (tab minus pixel)
+11:58:22.975 aware message #412 failed
+11:58:23.089 PING from tab #139 via aware-publish
+11:58:23.205 PONG from tab #275 via aware-subscribe rtt=230ms offset=-518ms (tab minus pixel)
+11:58:24.847 PING from tab #140 via aware-publish
+11:58:24.984 aware message #416 failed
+11:58:25.310 PONG from tab #277 via aware-subscribe rtt=329ms offset=-469ms (tab minus pixel)
+11:58:26.948 PING from tab #141 via aware-publish
+11:58:26.987 aware message #419 failed
+11:58:27.402 PONG from tab #279 via aware-subscribe rtt=415ms offset=-424ms (tab minus pixel)
+11:58:28.922 PING from tab #142 via aware-publish
+11:58:28.992 aware message #422 failed
+11:58:29.506 PONG from tab #281 via aware-subscribe rtt=514ms offset=-388ms (tab minus pixel)
+11:58:31.014 PING from tab #143 via aware-publish
+11:58:31.024 aware message #424 failed
+11:58:31.466 PONG from tab #283 via aware-subscribe rtt=465ms offset=-667ms (tab minus pixel)
+11:58:33.014 aware message #427 failed
+11:58:33.039 PING from tab #144 via aware-publish
+11:58:33.173 PONG from tab #285 via aware-subscribe rtt=163ms offset=-560ms (tab minus pixel)
+11:58:35.017 aware message #430 failed
+11:58:35.135 PING from tab #145 via aware-publish
+11:58:35.266 PONG from tab #287 via aware-subscribe rtt=250ms offset=-517ms (tab minus pixel)
+11:58:36.908 PING from tab #146 via aware-publish
+11:58:37.026 aware message #434 failed
+11:58:37.368 PONG from tab #289 via aware-subscribe rtt=346ms offset=-463ms (tab minus pixel)
+11:58:38.871 PING from tab #147 via aware-publish
+11:58:39.028 aware message #437 failed
+11:58:39.456 PONG from tab #291 via aware-subscribe rtt=430ms offset=-415ms (tab minus pixel)
+11:58:40.957 PING from tab #148 via aware-publish
+11:58:41.033 aware message #440 failed
+11:58:41.560 PONG from tab #293 via aware-subscribe rtt=528ms offset=-377ms (tab minus pixel)
+11:58:43.014 PING from tab #149 via aware-publish
+11:58:43.037 aware message #443 failed
+11:58:43.538 PONG from tab #295 via aware-subscribe rtt=499ms offset=-656ms (tab minus pixel)
+11:58:45.052 aware message #445 failed
+11:58:45.125 PING from tab #150 via aware-publish
+11:58:45.629 PONG from tab #297 via aware-subscribe rtt=578ms offset=-615ms (tab minus pixel)
+11:58:47.065 aware message #448 failed
+11:58:47.201 PING from tab #151 via aware-publish
+11:58:47.326 PONG from tab #299 via aware-subscribe rtt=265ms offset=-497ms (tab minus pixel)
+11:58:48.964 PING from tab #152 via aware-publish
+11:58:49.070 aware message #452 failed
+11:58:49.422 PONG from tab #301 via aware-subscribe rtt=356ms offset=-457ms (tab minus pixel)
+11:58:50.935 PING from tab #153 via aware-publish
+11:58:51.077 aware message #455 failed
+11:58:51.521 PONG from tab #303 via aware-subscribe rtt=449ms offset=-416ms (tab minus pixel)
+11:58:53.032 PING from tab #154 via aware-publish
+11:58:53.081 aware message #458 failed
+11:58:53.489 PONG from tab #305 via aware-subscribe rtt=409ms offset=-699ms (tab minus pixel)
+11:58:55.096 aware message #460 failed
+11:58:55.140 PING from tab #155 via aware-publish
+11:58:55.590 PONG from tab #307 via aware-subscribe rtt=496ms offset=-653ms (tab minus pixel)
+11:58:57.112 aware message #463 failed
+11:58:57.181 PING from tab #156 via aware-publish
+11:58:57.681 PONG from tab #309 via aware-subscribe rtt=578ms offset=-612ms (tab minus pixel)
+11:58:58.925 PING from tab #157 via aware-publish
+11:58:59.112 aware message #467 failed
+11:58:59.387 PONG from tab #311 via aware-subscribe rtt=276ms offset=-491ms (tab minus pixel)
+11:59:00.836 PING from tab #158 via aware-publish
+11:59:01.114 aware message #470 failed
+11:59:01.489 PONG from tab #313 via aware-subscribe rtt=373ms offset=-459ms (tab minus pixel)
+11:59:02.989 PING from tab #159 via aware-publish
+11:59:03.122 aware message #473 failed
+11:59:03.583 PONG from tab #315 via aware-subscribe rtt=462ms offset=-413ms (tab minus pixel)
+11:59:05.092 PING from tab #160 via aware-publish
+11:59:05.127 aware message #476 failed
+11:59:05.551 PONG from tab #317 via aware-subscribe rtt=423ms offset=-685ms (tab minus pixel)
+11:59:07.141 aware message #478 failed
+11:59:07.197 PING from tab #161 via aware-publish
+11:59:07.655 PONG from tab #319 via aware-subscribe rtt=518ms offset=-646ms (tab minus pixel)
+11:59:09.155 aware message #481 failed
+11:59:09.221 PING from tab #162 via aware-publish
+11:59:09.346 PONG from tab #321 via aware-subscribe rtt=198ms offset=-540ms (tab minus pixel)
+11:59:10.990 PING from tab #163 via aware-publish
+11:59:11.160 aware message #485 failed
+11:59:11.446 PONG from tab #323 via aware-subscribe rtt=291ms offset=-493ms (tab minus pixel)
+11:59:12.953 PING from tab #164 via aware-publish
+11:59:13.172 aware message #488 failed
+11:59:13.540 PONG from tab #325 via aware-subscribe rtt=372ms offset=-451ms (tab minus pixel)
+11:59:15.001 PING from tab #165 via aware-publish
+11:59:15.179 aware message #491 failed
+11:59:15.639 PONG from tab #327 via aware-subscribe rtt=460ms offset=-407ms (tab minus pixel)
+11:59:17.152 PING from tab #166 via aware-publish
+11:59:17.188 aware message #494 failed
+11:59:17.608 PONG from tab #329 via aware-subscribe rtt=424ms offset=-688ms (tab minus pixel)
+11:59:19.182 PING from tab #167 via aware-publish
+11:59:19.191 aware message #497 failed
+11:59:19.702 PONG from tab #331 via aware-subscribe rtt=515ms offset=-640ms (tab minus pixel)
+11:59:21.200 aware message #499 failed
+11:59:21.277 PING from tab #168 via aware-publish
+11:59:21.408 PONG from tab #333 via aware-subscribe rtt=210ms offset=-538ms (tab minus pixel)
+11:59:23.045 PING from tab #169 via aware-publish
+11:59:23.206 aware message #503 failed
+11:59:23.507 PONG from tab #335 via aware-subscribe rtt=302ms offset=-485ms (tab minus pixel)
+11:59:25.017 PING from tab #170 via aware-publish
+11:59:25.222 aware message #506 failed
+11:59:25.602 PONG from tab #337 via aware-subscribe rtt=382ms offset=-451ms (tab minus pixel)
+11:59:27.111 PING from tab #171 via aware-publish
+11:59:27.235 aware message #509 failed
+11:59:27.702 PONG from tab #339 via aware-subscribe rtt=472ms offset=-406ms (tab minus pixel)
+11:59:29.197 PING from tab #172 via aware-publish
+11:59:29.235 aware message #512 failed
+11:59:29.674 PONG from tab #341 via aware-subscribe rtt=442ms offset=-686ms (tab minus pixel)
+11:59:31.246 aware message #514 failed
+11:59:31.300 PING from tab #173 via aware-publish
+11:59:31.767 PONG from tab #343 via aware-subscribe rtt=522ms offset=-649ms (tab minus pixel)
+11:59:33.258 aware message #517 failed
+11:59:33.341 PING from tab #174 via aware-publish
+11:59:33.465 PONG from tab #345 via aware-subscribe rtt=209ms offset=-525ms (tab minus pixel)
+11:59:35.104 PING from tab #175 via aware-publish
+11:59:35.264 aware message #521 failed
+11:59:35.568 PONG from tab #347 via aware-subscribe rtt=305ms offset=-495ms (tab minus pixel)
+11:59:37.081 PING from tab #176 via aware-publish
+11:59:37.269 aware message #524 failed
+11:59:37.668 PONG from tab #349 via aware-subscribe rtt=399ms offset=-447ms (tab minus pixel)
+11:59:39.181 PING from tab #177 via aware-publish
+11:59:39.272 aware message #527 failed
+11:59:39.759 PONG from tab #351 via aware-subscribe rtt=484ms offset=-397ms (tab minus pixel)
+11:59:41.208 PING from tab #178 via aware-publish
+11:59:41.278 aware message #530 failed
+11:59:41.723 PONG from tab #353 via aware-subscribe rtt=445ms offset=-667ms (tab minus pixel)
+11:59:43.290 aware message #532 failed
+11:59:43.305 PING from tab #179 via aware-publish
+11:59:43.422 PONG from tab #355 via aware-subscribe rtt=137ms offset=-566ms (tab minus pixel)
+11:59:45.070 PING from tab #180 via aware-publish
+11:59:45.298 aware message #536 failed
+11:59:45.523 PONG from tab #357 via aware-subscribe rtt=229ms offset=-522ms (tab minus pixel)
+11:59:47.034 PING from tab #181 via aware-publish
+11:59:47.302 aware message #539 failed
+11:59:47.621 PONG from tab #359 via aware-subscribe rtt=321ms offset=-481ms (tab minus pixel)
+11:59:49.136 PING from tab #182 via aware-publish
+11:59:49.308 aware message #542 failed
+11:59:49.722 PONG from tab #361 via aware-subscribe rtt=415ms offset=-434ms (tab minus pixel)
+11:59:51.249 PING from tab #183 via aware-publish
+11:59:51.314 aware message #545 failed
+11:59:51.813 PONG from tab #363 via aware-subscribe rtt=501ms offset=-388ms (tab minus pixel)
+11:59:53.333 PING from tab #184 via aware-publish
+11:59:53.342 aware message #547 failed
+11:59:53.787 PONG from tab #365 via aware-subscribe rtt=458ms offset=-676ms (tab minus pixel)
+11:59:55.347 aware message #550 failed
+11:59:55.424 PING from tab #185 via aware-publish
+11:59:55.887 PONG from tab #367 via aware-subscribe rtt=544ms offset=-633ms (tab minus pixel)
+11:59:57.123 PING from tab #186 via aware-publish
+11:59:57.352 aware message #554 failed
+11:59:57.585 PONG from tab #369 via aware-subscribe rtt=234ms offset=-517ms (tab minus pixel)
+11:59:59.090 PING from tab #187 via aware-publish
+11:59:59.354 aware message #557 failed
+11:59:59.681 PONG from tab #371 via aware-subscribe rtt=326ms offset=-483ms (tab minus pixel)
+12:00:01.119 PING from tab #188 via aware-publish
+12:00:01.359 aware message #560 failed
+12:00:01.777 PONG from tab #373 via aware-subscribe rtt=419ms offset=-434ms (tab minus pixel)
+12:00:03.220 PING from tab #189 via aware-publish
+12:00:03.359 aware message #563 failed
+12:00:03.849 default network 220 wifi=false internet=true
+12:00:03.875 PONG from tab #375 via aware-subscribe rtt=516ms offset=-375ms (tab minus pixel)
+12:00:05.316 PING from tab #190 via aware-publish
+12:00:05.362 aware message #566 failed
+12:00:05.835 PONG from tab #377 via aware-subscribe rtt=473ms offset=-653ms (tab minus pixel)
+12:00:07.309 PING from tab #191 via aware-publish
+12:00:07.364 aware message #569 failed
+12:00:07.545 PONG from tab #379 via aware-subscribe rtt=182ms offset=-551ms (tab minus pixel)
+12:00:07.905 default network 220 wifi=true internet=true
+12:00:09.377 aware message #571 failed
+12:00:09.644 PONG from tab #381 via aware-subscribe rtt=274ms offset=-509ms (tab minus pixel)
+12:00:11.086 PING from tab #193 via aware-publish
+12:00:11.374 aware message #574 failed
+12:00:11.733 PONG from tab #383 via aware-subscribe rtt=360ms offset=-460ms (tab minus pixel)
+12:00:13.188 PING from tab #194 via aware-publish
+12:00:13.379 aware message #577 failed
+12:00:13.829 PONG from tab #385 via aware-subscribe rtt=452ms offset=-414ms (tab minus pixel)
+12:00:15.277 PING from tab #195 via aware-publish
+12:00:15.381 aware message #580 failed
+12:00:15.799 PONG from tab #387 via aware-subscribe rtt=419ms offset=-687ms (tab minus pixel)
+12:00:17.372 PING from tab #196 via aware-publish
+12:00:17.384 aware message #583 failed
+12:00:17.923 PONG from tab #389 via aware-subscribe rtt=540ms offset=-659ms (tab minus pixel)
+12:00:19.092 PING from tab #197 via aware-publish
+12:00:19.398 aware message #586 failed
+12:00:19.605 PONG from tab #391 via aware-subscribe rtt=214ms offset=-535ms (tab minus pixel)
+12:00:21.047 PING from tab #198 via aware-publish
+12:00:21.405 aware message #589 failed
+12:00:21.699 PONG from tab #393 via aware-subscribe rtt=298ms offset=-490ms (tab minus pixel)
+12:00:23.150 PING from tab #199 via aware-publish
+12:00:23.412 aware message #592 failed
+12:00:23.821 PONG from tab #395 via aware-subscribe rtt=414ms offset=-459ms (tab minus pixel)
+12:00:25.241 PING from tab #200 via aware-publish
+12:00:25.509 aware message #595 failed
+12:00:25.895 PONG from tab #397 via aware-subscribe rtt=478ms offset=-401ms (tab minus pixel)
+12:00:27.349 PING from tab #201 via aware-publish
+12:00:27.426 aware message #598 failed
+12:00:27.862 PONG from tab #399 via aware-subscribe rtt=440ms offset=-679ms (tab minus pixel)
+12:00:29.436 aware message #600 failed
+12:00:29.442 PING from tab #202 via aware-publish
+12:00:29.960 PONG from tab #401 via aware-subscribe rtt=524ms offset=-643ms (tab minus pixel)
+12:00:31.145 PING from tab #203 via aware-publish
+12:00:31.450 aware message #604 failed
+12:00:31.765 PONG from tab #403 via aware-subscribe rtt=321ms offset=-578ms (tab minus pixel)
+12:00:33.118 PING from tab #204 via aware-publish
+12:00:33.450 aware message #607 failed
+12:00:33.762 PONG from tab #405 via aware-subscribe rtt=312ms offset=-486ms (tab minus pixel)
+12:00:35.212 PING from tab #205 via aware-publish
+12:00:35.459 aware message #610 failed
+12:00:35.854 PONG from tab #407 via aware-subscribe rtt=400ms offset=-444ms (tab minus pixel)
+12:00:37.314 PING from tab #206 via aware-publish
+12:00:37.465 aware message #613 failed
+12:00:38.009 PONG from tab #409 via aware-subscribe rtt=545ms offset=-424ms (tab minus pixel)
+12:00:39.419 PING from tab #207 via aware-publish
+12:00:39.472 aware message #616 failed
+12:00:39.930 PONG from tab #411 via aware-subscribe rtt=458ms offset=-682ms (tab minus pixel)
+12:00:41.188 PING from tab #208 via aware-publish
+12:00:41.473 aware message #619 failed
+12:00:41.616 PONG from tab #413 via aware-subscribe rtt=143ms offset=-558ms (tab minus pixel)

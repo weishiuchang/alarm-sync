@@ -1,0 +1,14 @@
+12-27 15:14:01.329 D/DreamManagerService( 1738): Dream requested to start dozing: android.os.Binder@5514017, screenState=ON, reason=UNKNOWN, screenBrightness=0.007874016, useNormalBrightnessForDoze=false
+12-27 15:14:06.523 I/PowerGroup( 1738): Waking up power group from Dozing (groupId=0, uid=10220, reason=WAKE_REASON_GESTURE, details=com.android.systemui:NOTIFICATION_CLICK)...
+12-27 15:14:06.523 I/PowerGroup( 1738): dreamManagerAttemptedDozing status changed to false for group 0
+12-27 15:14:06.523 I/PowerManagerService( 1738): Waking up from Dozing (uid=10220, reason=WAKE_REASON_GESTURE, details=com.android.systemui:NOTIFICATION_CLICK)...
+12-27 15:14:06.543 D/KeyguardViewMediator( 4349): KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-27 15:14:06.555 I/ActiveUnlock(28936): onUserMayRequestUnlock [CONTEXT service_id=327 ]
+12-27 15:14:06.556 I/ActiveUnlock(28936): prepareUnlockResult [CONTEXT service_id=327 ]
+12-27 15:14:06.566 I/DreamManagerService( 1738): Gently waking up from dream, reason: power_manager_requested
+12-27 15:14:06.569 I/alarm-sync(23511): stop sent to the group
+12-27 15:14:06.570 I/DreamManagerService( 1738): Leaving dreamland, reason: dream_finished
+12-27 15:14:06.572 I/KeyguardTransitionRepository( 4349): STARTED transition: TransitionStep(from=AOD, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromAodTransitionInteractor(listen for aod to awake))
+12-27 15:14:06.573 D/KeyguardWakeDirectlyToGoneInteractor( 4349): can not ignore auth and return to gone - because of Keyguard transition
+12-27 15:14:07.024 I/ActiveUnlock(28936): onDeviceUnlocked [CONTEXT service_id=327 ]
+12-27 15:14:07.085 I/KeyguardTransitionRepository( 4349): FINISHED transition: TransitionStep(from=AOD, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromAodTransitionInteractor(listen for aod to awake))

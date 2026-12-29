@@ -1,0 +1,2 @@
+# Cleanup, 21:49-21:52: every probe alarm deleted through its editor (del.sh), then the end of the Pixel's list read again.
+# Cards not "Not scheduled" left: 0; dumpsys alarm shows no next alarm clock on either device.

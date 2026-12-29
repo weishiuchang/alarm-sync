@@ -1,0 +1,63 @@
+Uid mode: COARSE_LOCATION: ignore
+FINE_LOCATION: ignore
+READ_CONTACTS: ignore
+WRITE_CONTACTS: ignore
+READ_CALL_LOG: ignore
+WRITE_CALL_LOG: ignore
+READ_CALENDAR: ignore
+WRITE_CALENDAR: ignore
+CALL_PHONE: ignore
+READ_SMS: ignore
+RECEIVE_SMS: ignore
+RECEIVE_MMS: ignore
+RECEIVE_WAP_PUSH: ignore
+SEND_SMS: ignore
+CAMERA: ignore
+RECORD_AUDIO: ignore
+READ_PHONE_STATE: ignore
+ADD_VOICEMAIL: ignore
+USE_SIP: ignore
+PROCESS_OUTGOING_CALLS: ignore
+BODY_SENSORS: ignore
+READ_CELL_BROADCASTS: ignore
+READ_EXTERNAL_STORAGE: ignore
+WRITE_EXTERNAL_STORAGE: ignore
+GET_ACCOUNTS: ignore
+READ_PHONE_NUMBERS: ignore
+ANSWER_PHONE_CALLS: ignore
+ACCEPT_HANDOVER: ignore
+BLUETOOTH_SCAN: ignore
+ACTIVITY_RECOGNITION: ignore
+READ_MEDIA_AUDIO: ignore
+READ_MEDIA_VIDEO: ignore
+READ_MEDIA_IMAGES: ignore
+LEGACY_STORAGE: ignore
+ACCESS_MEDIA_LOCATION: ignore
+BLUETOOTH_CONNECT: ignore
+UWB_RANGING: ignore
+BLUETOOTH_ADVERTISE: ignore
+NEARBY_WIFI_DEVICES: ignore
+ACCESS_RESTRICTED_SETTINGS: allow
+READ_MEDIA_VISUAL_USER_SELECTED: ignore
+READ_HEART_RATE: ignore
+READ_SKIN_TEMPERATURE: ignore
+RANGING: ignore
+READ_OXYGEN_SATURATION: ignore
+ACCESS_LOCAL_NETWORK: ignore
+READ_BLOOD_PRESSURE: ignore
+READ_HEART_RATE_VARIABILITY: ignore
+READ_RESPIRATORY_RATE: ignore
+READ_VO2_MAX: ignore
+VIBRATE: allow; time=+42m28s252ms ago; duration=+189ms
+SYSTEM_ALERT_WINDOW: default; rejectTime=+1h50m1s335ms ago
+TAKE_AUDIO_FOCUS: foreground; time=+1h50m1s633ms ago; rejectTime=+655d3h47m19s870ms ago
+WAKE_LOCK: allow; time=+21m43s84ms ago; duration=+1ms
+TURN_SCREEN_ON: default; time=+1173d4h17m19s561ms ago; rejectTime=+1h50m1s897ms ago
+START_FOREGROUND: allow; time=+6m18s969ms ago (running)
+WRITE_MEDIA_AUDIO: deny; rejectTime=+3h54m32s894ms ago
+MANAGE_EXTERNAL_STORAGE: default; rejectTime=+3h54m32s903ms ago
+NO_ISOLATED_STORAGE: deny; rejectTime=+1353d9h51m46s430ms ago
+USE_FULL_SCREEN_INTENT: default; rejectTime=+1h50m1s249ms ago
+CONTROL_AUDIO: foreground; time=+1h49m54s271ms ago; rejectTime=+16d3h42m19s632ms ago; duration=+33ms
+CONTROL_AUDIO_PARTIAL: foreground; time=+1h49m54s273ms ago; duration=+33ms
+POST_PROMOTED_NOTIFICATIONS: default; rejectTime=+1h50m1s248ms ago

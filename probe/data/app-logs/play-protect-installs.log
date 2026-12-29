@@ -1,0 +1,113 @@
+# 2026-12-28 12:12-14:53: installs of Alarm Sync on the Tab, and whether Play Protect asked.
+# Read-only: adb logcat -d -v time on the Tab, and kaylee's journal. The Tab's log rolls over:
+# the part read at 14:53 is below; the earlier lines, read at 14:30-14:40 and since rolled out,
+# are as shown then (some cut to 200 characters).
+# 12:12-12:35: builds installed with adb (kaylee then fetched each from the Tab, as builds did then).
+# 12:53 onwards: builds the app installed itself, given by kaylee. Verifier uids on the Tab:
+# 10236 com.samsung.android.sm.devicesecurity, 10275 com.android.vending (Play Protect).
+
+== kaylee (journal)
+12-28 12:12:30.918181 fetching build 29974332 from Galaxy Tab S9, built 2026-12-28 12:12 UTC
+12-28 12:13:57.206120 fetching build 29974333 from Galaxy Tab S9, built 2026-12-28 12:13 UTC
+12-28 12:15:02.451570 fetching build 29974334 from Galaxy Tab S9, built 2026-12-28 12:14 UTC
+12-28 12:30:50.995973 fetching build 29974349 from Galaxy Tab S9, built 2026-12-28 12:29 UTC
+12-28 12:35:27.174442 fetching build 29974354 from Galaxy Tab S9, built 2026-12-28 12:34 UTC
+12-28 12:53:13.432968 gave build 29974372 (33 MB) to 192.168.0.13
+12-28 13:02:13.298230 gave build 29974381 (33 MB) to 192.168.0.13
+12-28 13:19:13.075117 gave build 29974398 (33 MB) to 192.168.0.13
+12-28 13:51:23.190460 gave build 29974430 (33 MB) to 192.168.0.13
+12-28 14:18:35.681755 gave build 29974456 (33 MB) to 192.168.0.13
+12-28 14:21:45.461647 gave build 29974459 (3 MB) to 192.168.0.13
+12-28 14:52:47.384529 gave build 29974490 (3 MB) to 192.168.0.13
+
+== Tab, as read at 14:30-14:40 (from the session's own reads)
+12-28 12:12:28.690 START COMMIT SESSION; 12:12:28.799 verifyPendingInstall vid 81 uid 10236; 12:12:29.588 vid 81 uid 10275; 12:12:29.727 installation completed (no Play Protect dialog)
+12-28 12:13:55.160 START COMMIT SESSION; vid 82 at 12:13:55.254 and 12:13:55.986; installation completed 12:13:56.106 (no dialog)
+12-28 12:15:00.467 START COMMIT SESSION; vid 83 at 12:15:00.545 and 12:15:01.238; installation completed 12:15:01.330 (no dialog)
+12-28 12:30:48.931 START COMMIT SESSION; vid 84 at 12:30:49.044 and 12:30:49.782; installation completed 12:30:49.936 (no dialog)
+12-28 12:35:25.258 START COMMIT SESSION; vid 85 at 12:35:25.353 and 12:35:26.054; installation completed 12:35:26.157 (no dialog)
+12-28 12:53:14.504 START COMMIT SESSION; vid 86 at 12:53:14.683; Play Protect dialog started 12:53:15.464; vid 86 (Play Protect) at 12:57:25.468; installation completed 12:57:25.574
+12-28 13:02:14.671 START COMMIT SESSION; vid 87 at 13:02:14.881; Play Protect dialog started 13:02:15.609; vid 87 at 13:02:29.508; installation completed 13:02:29.644
+12-28 13:19:20.660 START COMMIT SESSION; vid 88 at 13:19:20.875; Play Protect dialog started 13:19:21.650; vid 88 at 13:21:21.755; installation completed 13:21:21.903
+12-28 13:51:24.566 Finsky VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 89
+12-28 13:51:24.751 Finsky VerifyApps: Installer app: alarmsync.app
+12-28 13:51:25.205 Finsky VerifyApps: firstScanResult for package=alarmsync.app: 9
+12-28 13:51:25.339 Finsky VerifyApps: overallScanResult for package=alarmsync.app: 9
+12-28 13:51:25.460 ActivityTaskManager: Displayed com.android.vending/...protectdialogs.activity.PlayProtectDialogsActivity
+12-28 13:53:11.048 Finsky: Just-in-Time Protection verdict logged: 0. Scan result: USER_RESUMED_INSTALLATION_WITHOUT_SCANNING
+12-28 14:18:38.937 Finsky VerifyApps: Installer app: alarmsync.app
+12-28 14:18:39.276 Finsky VerifyApps: firstScanResult for package=alarmsync.app: 15
+12-28 14:18:41.506 Finsky VerifyApps: overallScanResult for package=alarmsync.app: 0  (no dialog)
+12-28 14:21:46.108 Finsky VerifyApps: Installer app: alarmsync.app
+12-28 14:21:46.349 Finsky VerifyApps: firstScanResult for package=alarmsync.app: 0
+12-28 14:21:46.590 Finsky VerifyApps: overallScanResult for package=alarmsync.app: 9
+12-28 14:21:46.744 ActivityTaskManager: Displayed ...PlayProtectDialogsActivity
+12-28 14:22:33.916 Finsky: Just-in-Time Protection verdict logged: 0. Scan result: USER_RESUMED_INSTALLATION_WITHOUT_SCANNING
+
+== Tab, as read at 14:53
+12-28 12:35:25.258 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{954362115}
+12-28 12:35:25.353 D/PackageManager( 3362): verifyPendingInstall vid: 85, vcode: 1, callingUid: 10236
+12-28 12:35:26.054 D/PackageManager( 3362): verifyPendingInstall vid: 85, vcode: 1, callingUid: 10275
+12-28 12:35:26.157 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 12:53:14.504 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{506153760}
+12-28 12:53:14.683 D/PackageManager( 3362): verifyPendingInstall vid: 86, vcode: 1, callingUid: 10236
+12-28 12:53:15.464 I/ActivityTaskManager( 3362): START u0 {flg=0x10000000 xflg=0x4 cmp=com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity (has extras)} with LAUNCH_MULTIPLE f
+12-28 12:57:25.468 D/PackageManager( 3362): verifyPendingInstall vid: 86, vcode: 1, callingUid: 10275
+12-28 12:57:25.574 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 13:02:14.671 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{1748678760}
+12-28 13:02:14.881 D/PackageManager( 3362): verifyPendingInstall vid: 87, vcode: 1, callingUid: 10236
+12-28 13:02:15.609 I/ActivityTaskManager( 3362): START u0 {flg=0x10000000 xflg=0x4 cmp=com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity (has extras)} with LAUNCH_MULTIPLE f
+12-28 13:02:29.508 D/PackageManager( 3362): verifyPendingInstall vid: 87, vcode: 1, callingUid: 10275
+12-28 13:02:29.644 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 13:19:20.660 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{1994197389}
+12-28 13:19:20.875 D/PackageManager( 3362): verifyPendingInstall vid: 88, vcode: 1, callingUid: 10236
+12-28 13:19:21.650 I/ActivityTaskManager( 3362): START u0 {flg=0x10000000 xflg=0x4 cmp=com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity (has extras)} with LAUNCH_MULTIPLE f
+12-28 13:21:21.755 D/PackageManager( 3362): verifyPendingInstall vid: 88, vcode: 1, callingUid: 10275
+12-28 13:21:21.903 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 13:51:24.400 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{63504426}
+12-28 13:51:24.571 D/PackageManager( 3362): verifyPendingInstall vid: 89, vcode: 1, callingUid: 10236
+12-28 13:51:25.376 I/ActivityTaskManager( 3362): START u0 {flg=0x10000000 xflg=0x4 cmp=com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity (has extras)} with LAUNCH_MULTIPLE f
+12-28 13:53:11.073 D/PackageManager( 3362): verifyPendingInstall vid: 89, vcode: 1, callingUid: 10275
+12-28 13:53:11.220 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 14:18:37.035 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{352195349}
+12-28 14:18:38.660 I/Finsky  (18457): [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 90, Verifier id = 05cbf981-5853-498e-b454-29c92b00d1d9
+12-28 14:18:38.666 D/PackageManager( 3362): verifyPendingInstall vid: 90, vcode: 1, callingUid: 10236
+12-28 14:18:38.937 I/Finsky  (18457): [1557] VerifyApps: Installer app: alarmsync.app
+12-28 14:18:39.276 I/Finsky  (18457): [1557] VerifyApps: firstScanResult for package=alarmsync.app: 15
+12-28 14:18:41.506 I/Finsky  (18457): [1557] VerifyApps: overallScanResult for package=alarmsync.app: 0
+12-28 14:18:41.515 D/PackageManager( 3362): verifyPendingInstall vid: 90, vcode: 1, callingUid: 10275
+12-28 14:18:41.518 I/Finsky  (18457): [2] VerifyApps: Install-time verification complete: id=90, package_name=alarmsync.app
+12-28 14:18:41.795 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 14:21:45.912 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{1165920480}
+12-28 14:21:46.001 I/Finsky  (18457): [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 91, Verifier id = 17813b2e-ea76-4ea6-bc43-0b4123517b0f
+12-28 14:21:46.002 D/PackageManager( 3362): verifyPendingInstall vid: 91, vcode: 1, callingUid: 10236
+12-28 14:21:46.108 I/Finsky  (18457): [1583] VerifyApps: Installer app: alarmsync.app
+12-28 14:21:46.349 I/Finsky  (18457): [1583] VerifyApps: firstScanResult for package=alarmsync.app: 0
+12-28 14:21:46.590 I/Finsky  (18457): [1583] VerifyApps: overallScanResult for package=alarmsync.app: 9
+12-28 14:21:46.617 I/ActivityTaskManager( 3362): START u0 {flg=0x10000000 xflg=0x4 cmp=com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity (has extras)} with LAUNCH_MULTIPLE f
+12-28 14:21:46.744 I/ActivityTaskManager( 3362): Displayed com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity for user 0: +136ms
+12-28 14:22:33.916 I/Finsky  (18457): [2] Just-in-Time Protection verdict logged: 0. Scan result: USER_RESUMED_INSTALLATION_WITHOUT_SCANNING
+12-28 14:22:33.918 D/PackageManager( 3362): verifyPendingInstall vid: 91, vcode: 1, callingUid: 10275
+12-28 14:22:33.918 I/Finsky  (18457): [2] VerifyApps: Install-time verification complete: id=91, package_name=alarmsync.app
+12-28 14:22:34.338 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+12-28 14:38:00.756 I/Finsky  (18457): [2] VerifyApps: Install-time verification complete: id=72, package_name=alarmsync.app
+12-28 14:38:00.758 D/PackageManager( 3362): verifyPendingInstall vid: 72, vcode: -1, callingUid: 10275
+12-28 14:52:47.541 I/PackageInstallerSession( 3362): START COMMIT SESSION: id{1942664751}
+12-28 14:52:47.638 I/Finsky  (18457): [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 92, Verifier id = 08742af9-af9d-4958-95d0-20b867d5f76e
+12-28 14:52:47.656 D/PackageManager( 3362): verifyPendingInstall vid: 92, vcode: 1, callingUid: 10236
+12-28 14:52:47.749 I/Finsky  (18457): [1622] VerifyApps: Installer app: alarmsync.app
+12-28 14:52:47.994 I/Finsky  (18457): [1622] VerifyApps: firstScanResult for package=alarmsync.app: 0
+12-28 14:52:48.189 I/Finsky  (18457): [1622] VerifyApps: overallScanResult for package=alarmsync.app: 9
+12-28 14:52:48.226 I/ActivityTaskManager( 3362): START u0 {flg=0x10000000 xflg=0x4 cmp=com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity (has extras)} with LAUNCH_MULTIPLE f
+12-28 14:52:48.289 I/ActivityTaskManager( 3362): Displayed com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity for user 0: +79ms
+12-28 14:52:55.065 I/Finsky  (18457): [2] Just-in-Time Protection verdict logged: 0. Scan result: USER_RESUMED_INSTALLATION_WITHOUT_SCANNING
+12-28 14:52:55.071 D/PackageManager( 3362): verifyPendingInstall vid: 92, vcode: 1, callingUid: 10275
+12-28 14:52:55.072 I/Finsky  (18457): [2] VerifyApps: Install-time verification complete: id=92, package_name=alarmsync.app
+12-28 14:52:55.402 I/PackageManager( 3362): installation completed for package:alarmsync.app. Final code path: …
+
+== Pixel, build 29974490 (given at 14:57:56), read at 14:58
+12-28 14:57:59.340 I/Finsky  (29890): [3687] VerifyApps: Installer app: alarmsync.app
+12-28 14:57:59.642 I/Finsky  (29890): [3687] VerifyApps: firstScanResult for package=alarmsync.app: 0
+12-28 14:57:59.751 I/Finsky  (29890): [3687] VerifyApps: overallScanResult for package=alarmsync.app: 9
+12-28 14:57:59.942 I/ActivityTaskManager( 1738): Displayed com.android.vending/com.google.android.finsky.protectdialogs.activity.PlayProtectDialogsActivity for user 0: +166ms
+12-28 14:58:08.397 I/Finsky  (29890): [2] Just-in-Time Protection verdict logged: 0. Scan result: USER_RESUMED_INSTALLATION_WITHOUT_SCANNING

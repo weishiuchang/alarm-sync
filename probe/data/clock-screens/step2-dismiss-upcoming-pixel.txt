@@ -1,0 +1,19 @@
+--------- beginning of main
+12-27 21:23:16.710 cmd: press Dismiss alarm
+12-27 21:23:16.727 PRESSED 'Dismiss alarm' on timer id=4 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+12-27 21:23:16.893 CLOCK REMOVED reason=8 timer id=4 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+12-27 21:23:17.155 CLOCK POSTED timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+12-27 21:23:17.257 NEXT ALARM Sun 2026-12-27 23:21:00 owner=com.google.android.deskclock (changed)
+12-27 21:23:17.259 NEXT ALARM Sun 2026-12-27 23:21:00 owner=com.google.android.deskclock (changed)
+# The Pixel's list at 21:36, after "Dismiss alarm" was pressed at 21:23 on probe-up's Upcoming
+# notification (one-time, 22:50, made by SET_ALARM with SKIP_UI): its card between 22:45 and 22:55 is gone.
+#alarm_card cd="Alarm Not scheduled 22:15 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 22:30 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 22:45 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 22:55 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 23:00 Alarm is currently disabled. "
+#alarm_card cd="Alarm Not scheduled 23:15 Alarm is currently disabled. "
+#alarm_card cd="Alarm probe-d1. every day 23:21 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d2. Sunday, Saturday 23:22 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d3. Monday to Wednesday 23:23 Alarm is currently enabled. "
+#alarm_card cd="Alarm probe-d4. Monday, Tuesday 23:24 Alarm is currently enabled. "

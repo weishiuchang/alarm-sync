@@ -1,0 +1,2 @@
+12:45:03 Allow Alarm Sync probe to find, connect to, and determine the relative position of nearby devices?|Allow|Don’t allow
+12:45:29 Allow Alarm Sync probe to send you notifications?|Allow|Don’t allow

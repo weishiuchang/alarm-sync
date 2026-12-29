@@ -1,0 +1,80 @@
+# What never goes into the repository.
+
+# --- Build outputs ---
+# Rust: host builds of the peer (app/build.sh keeps the Android ones in ~/.cache/alarm-sync).
+/target/
+# Gradle, Kotlin and Android Studio, for the app and the probe app.
+build/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+# Made by app/build.sh: the core for arm64 and its Kotlin bindings (UniFFI).
+/app/src/main/jniLibs/
+/app/src/main/java/alarmsync/core/
+/probe/app/src/main/jniLibs/
+# App builds: app/publish.sh gives them to the devices through kaylee; they are never committed.
+*.apk
+*.aab
+*.apks
+*.idsig
+output-metadata.json
+*.so
+
+# --- Signing keys and secrets ---
+# Builds are signed with a key kept outside the repository (app/build.sh says where): never copy
+# it in here.
+*.keystore
+*.keystore.lock
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+.env
+.env.*
+adbkey
+adbkey.pub
+
+# --- Raw captures and private test data ---
+# Packet captures, screenshots, screen dumps and bug reports from the owner's devices.
+*.pcap
+*.pcapng
+*.pcap.gz
+screenshot*.png
+screencap*.png
+ui.xml
+window_dump.xml
+bugreport*.zip
+bugreport*.txt
+# probe/watch.sh writes its raw snapshots next to itself.
+/probe/log-*.txt
+# Logs: none but the redacted evidence in probe/data.
+*.log
+!/probe/data/**/*.log
+# The peer's state (its id, group and control socket), should a copy ever land here.
+state.json
+control.sock
+
+# --- Other projects' files ---
+# Copies of other projects' sources and manifests, kept on kaylee for reference: they keep their
+# own licenses (GPL-3.0 among them), so they stay out of this MIT repository.
+# probe/data/README.md links each upstream.
+/probe/data/sources/
+
+# --- Editors, the OS and agents ---
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+__pycache__/
+*.py[cod]

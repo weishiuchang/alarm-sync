@@ -1,0 +1,176 @@
+# Ringing test of the minimal-wake build, 2026-12-27 (times UTC, kaylee's clock unless marked).
+# One-time alarm "ring-test" for 19:35 on both devices (SET_ALARM with SKIP_UI over adb, script ringtest.sh), both locked
+# with screens off. The user pressed Home on the Tab while both rang (the app's icon badge showed 2), then tapped Stop on
+# Clock's alarm notification in the Tab's shade, and later Clear in the shade. The Pixel was not touched.
+# Clocks: the Pixel about 0.96 s ahead of kaylee, the Tab about 0.07 s (each device's log against its packets here).
+# Clock's 'Silence after' was 1 minute on both. Neither device was polled over adb before the ring.
+
+## 1. Setting the alarm
+Status: ok
+  next alarm: user:0 pendingSend:false time:1798400100000 = 2026-12-27 19:35:00.000 = +4m48s256ms
+Status: ok
+  next alarm: user:0 pendingSend:false time:1798400100000 = 2026-12-27 19:35:00.000 = +4m47s566ms
+RING 1798400100 19:35
+
+## 2. Both devices once a second or so: Clock's ringing notifications (firing), and the app's notification title and count
+== capture from 19:30:15.872 (kaylee, UTC); ring due 19:35:00
+19:34:58.030 Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[In sync with Pixel 7 Pro and kaylee number=0]
+19:34:59.769 Pixel firing=1 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[Pixel 7 Pro is ringing number=1]
+19:35:01.166 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:02.692 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:04.121 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:05.548 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:06.956 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:08.395 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:09.832 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:11.310 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:12.799 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:14.279 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:15.780 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:17.206 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:18.698 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:20.173 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:21.633 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:23.038 Pixel firing=1 app=[Pixel 7 Pro and Galaxy Tab S9 are ringing number=2] Tab firing=1 app=[Galaxy Tab S9 and Pixel 7 Pro are ringing number=2]
+19:35:24.514 Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[In sync with Pixel 7 Pro and kaylee number=0]
+19:35:26.031 Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[In sync with Pixel 7 Pro and kaylee number=0]
+19:35:27.464 Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[In sync with Pixel 7 Pro and kaylee number=0]
+19:35:28.922 Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[In sync with Pixel 7 Pro and kaylee number=0]
+19:35:30.512 Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0] Tab firing=0 app=[In sync with Pixel 7 Pro and kaylee number=0]
+== 20 s later
+Pixel firing=0 app=[In sync with Galaxy Tab S9 and kaylee number=0]
+Tab firing=0 app=[]
+== Pixel next alarm
+  
+== Tab next alarm
+  
+
+## 3. Both apps' logs (each device's own clock)
+### Pixel
+2026-12-27T19:35:00.420024Z I an alarm started ringing here
+2026-12-27T19:35:24.194464Z I pressing Stop on 1 ring(s): stop from Galaxy Tab S9
+2026-12-27T19:35:24.198377Z I pressed Stop on 0|com.google.android.deskclock|2147483645|null|10193
+2026-12-27T19:35:24.286423Z I a ring ended here
+### Tab
+2026-12-27T19:35:00.474019Z I an alarm started ringing here
+2026-12-27T19:35:23.185996Z I a ring ended here
+2026-12-27T19:35:23.195196Z I stop sent to the group
+
+## 4. The Tab's event log: the app's notification removed (reason 3 = cancel all, the shade's Clear; Tab clock)
+12-27 19:35:38.989  3362  3362 I notification_canceled: [0|alarmsync.app|1|null|10246,3,3115750,10786,18288,-1,-1,NULL]
+
+## 5. Every alarm-sync packet on kaylee, 19:30:15-19:36:15, decoded (no hardware addresses). None before 19:34:59.46 or after 19:35:23.38.
+19:34:59.462771 bcast-in udp 192.168.0.160:47800 > 255.255.255.255:47800 163 {"v":1,"g":"97179a19","from":"5pix9x","seq":1798397018876005,"a":["192.168.0.160","100.64.0.60"],"k":"ringing","r":[{"k":"a","l":"ring-test","s":1798400100417}]}
+19:34:59.462783 bcast-in udp 192.168.0.160:47800 > 192.168.0.255:47800 163 again: 5pix9x seq 1798397018876005
+19:34:59.462947 out udp 192.168.0.10:47800 > 255.255.255.255:47800 139 again: 5pix9x seq 1798397018876005
+19:34:59.462965 out udp 192.168.0.10:47800 > 192.168.0.255:47800 139 again: 5pix9x seq 1798397018876005
+19:34:59.462981 out udp 192.168.0.10:47800 > 239.255.47.80:47803 139 again: 5pix9x seq 1798397018876005
+19:34:59.462993 out udp 192.168.0.10:47800 > 192.168.0.13:47800 139 again: 5pix9x seq 1798397018876005
+19:34:59.463005 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: 5pix9x seq 1798397018876005
+19:34:59.463018 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 139 again: 5pix9x seq 1798397018876005
+19:34:59.570138 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 139 again: 5pix9x seq 1798397018876005
+19:34:59.570138 in udp 192.168.0.13:47800 > 192.168.0.10:47800 139 again: 5pix9x seq 1798397018876005
+19:34:59.570159 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 ack
+19:34:59.570175 bcast-in udp 192.168.0.13:47800 > 255.255.255.255:47800 139 again: 5pix9x seq 1798397018876005
+19:34:59.571018 bcast-in udp 192.168.0.13:47800 > 192.168.0.255:47800 139 again: 5pix9x seq 1798397018876005
+19:34:59.674373 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: 5pix9x seq 1798397018876005
+19:34:59.882381 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: 5pix9x seq 1798397018876005
+19:35:00.298387 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: 5pix9x seq 1798397018876005
+19:35:00.418393 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 146 {"v":1,"g":"97179a19","from":"ftab9x","seq":1798397023213005,"a":["192.168.0.13"],"k":"ringing","r":[{"k":"a","l":"ring-test","s":1798400100471}]}
+19:35:00.418393 in udp 192.168.0.13:47800 > 192.168.0.10:47800 146 again: ftab9x seq 1798397023213005
+19:35:00.418446 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 ack
+19:35:00.418509 bcast-in udp 192.168.0.13:47800 > 255.255.255.255:47800 146 again: ftab9x seq 1798397023213005
+19:35:00.418511 bcast-in udp 192.168.0.13:47800 > 192.168.0.255:47800 146 again: ftab9x seq 1798397023213005
+19:35:00.418608 out udp 192.168.0.10:47800 > 255.255.255.255:47800 139 again: ftab9x seq 1798397023213005
+19:35:00.418626 out udp 192.168.0.10:47800 > 192.168.0.255:47800 139 again: ftab9x seq 1798397023213005
+19:35:00.418641 out udp 192.168.0.10:47800 > 239.255.47.80:47803 139 again: ftab9x seq 1798397023213005
+19:35:00.418663 out udp 100.64.0.10:47800 > 100.64.0.60:47800 139 again: ftab9x seq 1798397023213005
+19:35:00.418677 out udp 192.168.0.10:47800 > 192.168.0.160:47800 139 again: ftab9x seq 1798397023213005
+19:35:00.418695 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 139 again: ftab9x seq 1798397023213005
+19:35:00.422518 bcast-in udp 192.168.0.160:47800 > 255.255.255.255:47800 139 again: ftab9x seq 1798397023213005
+19:35:00.422524 bcast-in udp 192.168.0.160:47800 > 192.168.0.255:47800 139 again: ftab9x seq 1798397023213005
+19:35:00.463458 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 ack
+19:35:01.186387 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: 5pix9x seq 1798397018876005
+19:35:02.850368 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: 5pix9x seq 1798397018876005
+19:35:04.664066 in udp 100.64.0.60:47800 > 100.64.0.10:47800 163 again: 5pix9x seq 1798397018876005
+19:35:04.664087 in udp 100.64.0.60:47800 > 192.168.0.10:47800 163 again: 5pix9x seq 1798397018876005
+19:35:04.664127 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 163 again: 5pix9x seq 1798397018876005
+19:35:04.664142 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 163 again: 5pix9x seq 1798397018876005
+19:35:04.664156 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:04.664165 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 163 again: 5pix9x seq 1798397018876005
+19:35:04.664174 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:04.664178 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 163 again: 5pix9x seq 1798397018876005
+19:35:04.664186 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:04.664191 in udp 100.64.0.60:47800 > 100.64.0.10:47800 139 again: ftab9x seq 1798397023213005
+19:35:04.664200 in udp 100.64.0.60:47800 > 192.168.0.10:47800 139 again: ftab9x seq 1798397023213005
+19:35:04.664213 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 163 again: 5pix9x seq 1798397018876005
+19:35:04.664220 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:04.664225 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 163 again: 5pix9x seq 1798397018876005
+19:35:04.664232 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:04.666762 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:04.666814 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 139 again: ftab9x seq 1798397023213005
+19:35:04.666825 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:04.668250 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:04.668256 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:04.668497 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:04.668532 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 139 again: ftab9x seq 1798397023213005
+19:35:04.709383 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:04.711303 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:23.127329 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 103 {"v":1,"g":"97179a19","from":"ftab9x","seq":1798397023213006,"a":["192.168.0.13"],"k":"ringing","r":[]}
+19:35:23.127329 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 126 {"v":1,"g":"97179a19","from":"ftab9x","seq":1798397023213007,"a":["192.168.0.13"],"k":"stop","by":"ftab9x","at":1798400123183}
+19:35:23.127374 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 ack
+19:35:23.127377 in udp 192.168.0.13:47800 > 192.168.0.10:47800 103 again: ftab9x seq 1798397023213006
+19:35:23.127424 in udp 192.168.0.13:47800 > 192.168.0.10:47800 126 again: ftab9x seq 1798397023213007
+19:35:23.127484 out udp 192.168.0.10:47800 > 255.255.255.255:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.127500 out udp 192.168.0.10:47800 > 192.168.0.255:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.127514 out udp 192.168.0.10:47800 > 239.255.47.80:47803 96 again: ftab9x seq 1798397023213006
+19:35:23.127524 out udp 100.64.0.10:47800 > 100.64.0.60:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.127537 out udp 192.168.0.10:47800 > 192.168.0.160:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.127552 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 96 again: ftab9x seq 1798397023213006
+19:35:23.127560 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 96 again: ftab9x seq 1798397023213006
+19:35:23.127580 bcast-in udp 192.168.0.13:47800 > 255.255.255.255:47800 103 again: ftab9x seq 1798397023213006
+19:35:23.127662 bcast-in udp 192.168.0.13:47800 > 255.255.255.255:47800 126 again: ftab9x seq 1798397023213007
+19:35:23.127691 bcast-in udp 192.168.0.13:47800 > 192.168.0.255:47800 103 again: ftab9x seq 1798397023213006
+19:35:23.127730 out udp 192.168.0.10:47800 > 255.255.255.255:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.127736 bcast-in udp 192.168.0.13:47800 > 192.168.0.255:47800 126 again: ftab9x seq 1798397023213007
+19:35:23.127740 out udp 192.168.0.10:47800 > 192.168.0.255:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.127757 out udp 100.64.0.10:47800 > 100.64.0.60:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.127763 out udp 192.168.0.10:47800 > 239.255.47.80:47803 119 again: ftab9x seq 1798397023213007
+19:35:23.127770 out udp 192.168.0.10:47800 > 192.168.0.160:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.127777 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 119 again: ftab9x seq 1798397023213007
+19:35:23.127784 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 119 again: ftab9x seq 1798397023213007
+19:35:23.131900 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 ack
+19:35:23.131900 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 ack
+19:35:23.203760 bcast-in udp 192.168.0.160:47800 > 255.255.255.255:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.204760 bcast-in udp 192.168.0.160:47800 > 192.168.0.255:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.204797 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:23.206050 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:23.207221 in udp 100.64.0.60:47800 > 100.64.0.10:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.208739 in udp 100.64.0.60:47800 > 192.168.0.10:47800 96 again: ftab9x seq 1798397023213006
+19:35:23.208746 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 96 again: ftab9x seq 1798397023213006
+19:35:23.208756 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:23.229851 bcast-in udp 192.168.0.160:47800 > 255.255.255.255:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.229863 bcast-in udp 192.168.0.160:47800 > 192.168.0.255:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.230857 in udp 100.64.0.60:47800 > 100.64.0.10:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.232129 in udp 100.64.0.60:47800 > 192.168.0.10:47800 119 again: ftab9x seq 1798397023213007
+19:35:23.232135 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 119 again: ftab9x seq 1798397023213007
+19:35:23.232142 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:23.330308 bcast-in udp 192.168.0.160:47800 > 255.255.255.255:47800 120 {"v":1,"g":"97179a19","from":"5pix9x","seq":1798397018876006,"a":["192.168.0.160","100.64.0.60"],"k":"ringing","r":[]}
+19:35:23.330317 bcast-in udp 192.168.0.160:47800 > 192.168.0.255:47800 120 again: 5pix9x seq 1798397018876006
+19:35:23.330409 out udp 192.168.0.10:47800 > 255.255.255.255:47800 96 again: 5pix9x seq 1798397018876006
+19:35:23.330430 out udp 192.168.0.10:47800 > 192.168.0.255:47800 96 again: 5pix9x seq 1798397018876006
+19:35:23.330443 out udp 192.168.0.10:47800 > 239.255.47.80:47803 96 again: 5pix9x seq 1798397018876006
+19:35:23.330449 out udp 192.168.0.10:47800 > 192.168.0.13:47800 96 again: 5pix9x seq 1798397018876006
+19:35:23.330459 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 96 again: 5pix9x seq 1798397018876006
+19:35:23.330469 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 96 again: 5pix9x seq 1798397018876006
+19:35:23.331145 in udp 100.64.0.60:47800 > 100.64.0.10:47800 120 again: 5pix9x seq 1798397018876006
+19:35:23.331160 in udp 100.64.0.60:47800 > 192.168.0.10:47800 120 again: 5pix9x seq 1798397018876006
+19:35:23.331206 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 120 again: 5pix9x seq 1798397018876006
+19:35:23.331217 out tcp 192.168.0.10:47801 > 100.64.0.60:48372 ack
+19:35:23.335991 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 ack
+19:35:23.340495 in tcp 192.168.0.13:46336 > 192.168.0.10:47801 96 again: 5pix9x seq 1798397018876006
+19:35:23.340496 in udp 192.168.0.13:47800 > 192.168.0.10:47800 96 again: 5pix9x seq 1798397018876006
+19:35:23.340544 bcast-in udp 192.168.0.13:47800 > 255.255.255.255:47800 96 again: 5pix9x seq 1798397018876006
+19:35:23.340556 bcast-in udp 192.168.0.13:47800 > 192.168.0.255:47800 96 again: 5pix9x seq 1798397018876006
+19:35:23.378744 in tcp 100.64.0.60:48372 > 192.168.0.10:47801 ack
+19:35:23.381365 out tcp 192.168.0.10:47801 > 192.168.0.13:46336 ack

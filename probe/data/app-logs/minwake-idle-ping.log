@@ -1,0 +1,40 @@
+# The minimal-wake rebuild, idle then a PING, 2026-12-27 (times UTC). Decoded as in minwake-deploy.log.
+# 17:59:35.77 'alarm-sync status' on kaylee (client link over 127.0.0.1, not captured); 17:59:56 the Pixel in deep Doze
+# (deviceidle mState=IDLE, mWakefulness=Dozing), the Tab dozing (mState=ACTIVE, mWakefulness=Dozing);
+# 18:05:00.34 'alarm-sync ping'. Nothing between 17:59:21 and 18:05:00.
+
+18:05:00.738832 out udp 192.168.0.10:47800 > 255.255.255.255:47800 157 {"v":1,"g":"97179a19","from":"7kay9x","seq":1798394105063037,"a":["192.168.0.10","100.64.0.10"],"k":"hello","n":"kaylee","l":true,"q":true,"d":"bd645122"}
+18:05:00.738849 out udp 192.168.0.10:47800 > 192.168.0.255:47800 157 again: 7kay9x seq 1798394105063037
+18:05:00.738866 out udp 192.168.0.10:47800 > 239.255.47.80:47803 157 again: 7kay9x seq 1798394105063037
+18:05:00.738877 out udp 100.64.0.10:47800 > 100.64.0.60:47800 157 again: 7kay9x seq 1798394105063037
+18:05:00.738890 out udp 192.168.0.10:47800 > 192.168.0.13:47800 157 again: 7kay9x seq 1798394105063037
+18:05:00.738898 out udp 192.168.0.10:47800 > 192.168.0.160:47800 157 again: 7kay9x seq 1798394105063037
+18:05:00.738907 out tcp 192.168.0.10:47801 > 100.64.0.60:54360 157 again: 7kay9x seq 1798394105063037
+18:05:00.738915 out tcp 192.168.0.10:47801 > 192.168.0.13:38966 157 again: 7kay9x seq 1798394105063037
+18:05:00.748822 bcast-in udp 192.168.0.160:47800 > 255.255.255.255:47800 133 again: 7kay9x seq 1798394105063037
+18:05:00.768029 bcast-in udp 192.168.0.160:47800 > 192.168.0.255:47800 133 again: 7kay9x seq 1798394105063037
+18:05:00.797393 in tcp 100.64.0.60:54360 > 192.168.0.10:47801 133 again: 7kay9x seq 1798394105063037
+18:05:00.797414 out tcp 192.168.0.10:47801 > 100.64.0.60:54360 ack
+18:05:00.826145 in udp 100.64.0.60:47800 > 192.168.0.10:47800 166 {"v":1,"g":"97179a19","from":"5pix9x","seq":1798394356220003,"local":true,"a":["192.168.0.160","100.64.0.60"],"k":"hello","n":"Pixel 7 Pro","h":true,"d":"bd645122"}
+18:05:00.826610 in udp 100.64.0.60:47800 > 100.64.0.10:47800 166 again: 5pix9x seq 1798394356220003
+18:05:00.827063 in tcp 100.64.0.60:54360 > 192.168.0.10:47801 166 again: 5pix9x seq 1798394356220003
+18:05:00.827077 out tcp 192.168.0.10:47801 > 100.64.0.60:54360 ack
+18:05:00.866590 in tcp 192.168.0.13:38966 > 192.168.0.10:47801 133 again: 7kay9x seq 1798394105063037
+18:05:00.866607 out tcp 192.168.0.10:47801 > 192.168.0.13:38966 ack
+18:05:00.866628 bcast-in udp 192.168.0.13:47800 > 255.255.255.255:47800 133 again: 7kay9x seq 1798394105063037
+18:05:00.866639 bcast-in udp 192.168.0.13:47800 > 192.168.0.255:47800 133 again: 7kay9x seq 1798394105063037
+18:05:00.873343 in tcp 192.168.0.13:38966 > 192.168.0.10:47801 142 {"v":1,"g":"97179a19","from":"ftab9x","seq":1798394360062003,"local":true,"a":["192.168.0.13"],"k":"hello","n":"Galaxy Tab S9","d":"bd645122"}
+18:05:00.873344 in tcp 192.168.0.13:38966 > 192.168.0.10:47801 151 {"v":1,"g":"97179a19","from":"ftab9x","seq":1798394360062004,"local":true,"a":["192.168.0.13"],"k":"hello","n":"Galaxy Tab S9","h":true,"d":"bd645122"}
+18:05:00.873360 out tcp 192.168.0.10:47801 > 192.168.0.13:38966 ack
+18:05:00.873368 out tcp 192.168.0.10:47801 > 192.168.0.13:38966 ack
+18:05:00.873383 in udp 192.168.0.13:47800 > 192.168.0.10:47800 142 again: ftab9x seq 1798394360062003
+18:05:00.873383 in udp 192.168.0.13:47800 > 192.168.0.10:47800 151 again: ftab9x seq 1798394360062004
+
+# alarm-sync status, 17:59:35:
+#   Galaxy Tab S9  together     heard 15 s ago, directly 15 s ago
+#   Pixel 7 Pro    together     heard 19 s ago, directly 19 s ago
+#   kaylee         together     this machine
+# alarm-sync ping, 18:05:00 (printed 18:05:04):
+#   Galaxy Tab S9  together     heard 3 s ago, directly 3 s ago
+#   Pixel 7 Pro    together     heard 3 s ago, directly 3 s ago
+#   kaylee         together     this machine

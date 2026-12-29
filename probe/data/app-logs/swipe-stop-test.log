@@ -1,0 +1,59 @@
+# Swipe right to stop one device (2026-12-28 12:22), build 29974334, every app's notifications off.
+# probe-s1 set on the Tab from kaylee at 12:16:34 (item yfo); both rang at 12:22:00; the owner swiped right on the Tab's row in the Pixel's app;
+# the Tab pressed Stop, the Pixel rang on until stopped by hand at 12:22:13. The Pixel's three "stop sent" lines are the swipe acting three times (fixed after).
+# Also: Android ending the app as its notification permission was revoked (Tab 12:19:56, Pixel 12:20:32), from each device's logcat.
+# Each app's log is stamped by its own clock (the Pixel about 1.5 s fast); kaylee's journal in whole seconds.
+
+kaylee 2026-12-28T12:16:33+00:00 kaylee alarm-sync[906083]: link 17 open with 127.0.0.1
+pixel 2026-12-28T12:16:36.016330Z I clock: set 12:22 "probe-s1 ·yfo" days 0
+tab   2026-12-28T12:16:34.416041Z I clock: set 12:22 "probe-s1 ·yfo" days 0
+kaylee 2026-12-28T12:16:34+00:00 kaylee alarm-sync[906083]: alarm yfo 12:22 armed
+kaylee 2026-12-28T12:16:34+00:00 kaylee alarm-sync[906083]: link 17 closed
+kaylee 2026-12-28T12:16:49+00:00 kaylee alarm-sync[906083]: link 18 open with 127.0.0.1
+kaylee 2026-12-28T12:16:49+00:00 kaylee alarm-sync[906083]: link 18 closed
+kaylee 2026-12-28T12:17:06+00:00 kaylee alarm-sync[906083]: link 19 open with 127.0.0.1
+kaylee 2026-12-28T12:17:07+00:00 kaylee alarm-sync[906083]: link 19 closed
+kaylee 2026-12-28T12:17:12+00:00 kaylee alarm-sync[906083]: link 20 open with 127.0.0.1
+kaylee 2026-12-28T12:17:16+00:00 kaylee alarm-sync[906083]: link 20 closed
+kaylee 2026-12-28T12:19:56+00:00 kaylee alarm-sync[906083]: link 15 closed
+tab   2026-12-28T12:19:57.418481Z I dropping an install of build -1 that Android still holds
+tab   2026-12-28T12:19:57.492424Z I node ftab9x started, build 29974334
+tab   2026-12-28T12:19:57.496491Z I giving build 29974334, built 2026-12-28 12:14 UTC
+tab   2026-12-28T12:19:58.044457Z I networks: wlan0
+tab   2026-12-28T12:19:58.067295Z I link 1 open with 192.168.0.10
+kaylee 2026-12-28T12:19:57+00:00 kaylee alarm-sync[906083]: link 21 open with 192.168.0.13
+kaylee 2026-12-28T12:20:30+00:00 kaylee alarm-sync[906083]: link 16 closed
+pixel 2026-12-28T12:20:33.948167Z I node jd4udr started, build 29974334
+pixel 2026-12-28T12:20:33.949171Z I giving build 29974334, built 2026-12-28 12:14 UTC
+pixel 2026-12-28T12:20:34.510923Z I networks: tun0, wlan0
+pixel 2026-12-28T12:20:34.527759Z I link 1 open with 192.168.0.10
+kaylee 2026-12-28T12:20:32+00:00 kaylee alarm-sync[906083]: link 22 open with 192.168.0.160
+pixel 2026-12-28T12:22:00.442113Z I an alarm started ringing here
+kaylee 2026-12-28T12:21:58+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: apart, ringing 1
+kaylee 2026-12-28T12:21:58+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together, ringing 1
+tab   2026-12-28T12:22:00.476382Z I an alarm started ringing here
+kaylee 2026-12-28T12:22:00+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Pixel 7 Pro: together, ringing 1 | Galaxy Tab S9: apart, ringing 1
+kaylee 2026-12-28T12:22:00+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together, ringing 1 | Pixel 7 Pro: together, ringing 1
+pixel 2026-12-28T12:22:06.234200Z I stop sent to Galaxy Tab S9
+tab   2026-12-28T12:22:04.717158Z I pressed Stop on 0|com.google.android.deskclock|2147483645|null|10384
+tab   2026-12-28T12:22:04.734760Z I pressing Stop on 1 ring(s): stop from Pixel 7 Pro
+tab   2026-12-28T12:22:04.771874Z I a ring ended here
+pixel 2026-12-28T12:22:06.464745Z I stop sent to Galaxy Tab S9
+pixel 2026-12-28T12:22:06.690281Z I stop sent to Galaxy Tab S9
+kaylee 2026-12-28T12:22:04+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Pixel 7 Pro: together, ringing 1 | Galaxy Tab S9: apart
+kaylee 2026-12-28T12:22:04+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together, ringing 1
+kaylee 2026-12-28T12:22:04+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: apart, ringing 1
+kaylee 2026-12-28T12:22:04+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together, ringing 1
+pixel 2026-12-28T12:22:13.683430Z I a ring ended here
+pixel 2026-12-28T12:22:13.692627Z I stop sent to the group
+kaylee 2026-12-28T12:22:11+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+
+## Pixel logcat, permission revoke
+12-28 12:20:32.266 I/sysui_multi_action( 1738): [757,1245,758,4,806,alarmsync.app,1241,android.permission.POST_NOTIFICATIONS]
+12-28 12:20:32.270 I/ActivityManager( 1738): Killing 9967:alarmsync.app/u0a551 (adj 50): PermissionHelper
+12-28 12:20:32.271 I/am_kill ( 1738): [0,9967,alarmsync.app,50,PermissionHelper,197440]
+## Tab logcat, permission revoke
+12-28 12:19:56.198 D/PermissionHelper( 3362): pkg = alarmsync.app, currentlyGranted = true
+12-28 12:19:56.199 I/sysui_multi_action( 3362): [757,1245,758,4,806,alarmsync.app,1241,android.permission.POST_NOTIFICATIONS]
+12-28 12:19:56.202 I/ActivityManager( 3362): Killing 3055:alarmsync.app/u0a246 (adj 200): PermissionHelper
+12-28 12:19:56.202 I/am_kill ( 3362): [0,3055,alarmsync.app,200,PermissionHelper,157020]

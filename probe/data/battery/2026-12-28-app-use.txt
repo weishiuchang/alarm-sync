@@ -1,0 +1,141 @@
+# Alarm Sync's own battery and network use, 2026-12-28 ~13:53, read with adb (read-only).
+# Pixel 7 Pro app uid 10551 (u0a551); Galaxy Tab S9 app uid 10246 (u0a246). Only the app's
+# lines are kept; Wi-Fi names are removed. Commands:
+#   adb shell dumpsys batterystats --charged      (Estimated power use, and the uid's own section)
+#   adb shell 'dumpsys netstats --poll; dumpsys netstats detail'   (UID stats, 2-hour buckets)
+
+== Pixel batterystats --charged
+  Estimated screen off time: 2d 6h 1m 25s 500ms 
+  Estimated screen off device idle time: 2d 6h 22m 48s 200ms 
+  Time on battery: 11h 21m 6s 783ms (75.6%) realtime, 11h 21m 6s 782ms (100.0%) uptime
+    Capacity: 4602, Computed drain: 2253, actual drain: 2253
+  UID u0a551: 51.2 fg: 7.61 (1h 39m 1s 380ms) bg: 0.0292 fgs: 2.39 (1h 51m 25s 451ms) cached: 0.0189 (7s 229ms)
+      screen=41.1 cpu=9.64 cpu:fg=7.25 cpu:bg=0.0290 cpu:fgs=2.34 cpu:cached=0.0186 wifi=0.273 wifi:fg=0.231 wifi:bg=0.0000480 wifi:fgs=0.0419 wifi:cached=0.0000880 GPU=0.135 GPU:fg=0.126 GPU:bg=0.000113 GPU:fgs=0.00883 GPU:cached=0.000187
+      (on battery, screen on) screen=0.189 cpu=1.13 cpu:fg=0.776 cpu:bg=0.00137 cpu:fgs=0.349 cpu:cached=0.00326 wifi=0.0215 wifi:fg=0.0191 wifi:bg=0.0000360 wifi:fgs=0.00220 wifi:cached=0.0000780 GPU=0.00342 GPU:fg=0.00332 GPU:bg=0.00000500 GPU:fgs=0.0000890 GPU:cached=0.0000120
+      (on battery, screen off/doze) cpu=0.0656 cpu:bg=0.0190 cpu:fgs=0.0466 cpu:cached=0.0000690 wifi=0.00143 wifi:fgs=0.00143 GPU=0.000436 GPU:fgs=0.000436
+      (not on battery, screen on) screen=40.9 cpu=6.78 cpu:fg=6.47 cpu:bg=0.00854 cpu:fgs=0.280 cpu:cached=0.0149 wifi=0.214 wifi:fg=0.211 wifi:bg=0.0000120 wifi:fgs=0.00240 wifi:cached=0.0000100 GPU=0.126 GPU:fg=0.123 GPU:bg=0.000108 GPU:fgs=0.00313 GPU:cached=0.000175
+      (not on battery, screen off/doze) cpu=1.67 cpu:bg=0.000154 cpu:fgs=1.67 cpu:cached=0.000394 wifi=0.0359 wifi:fgs=0.0359 GPU=0.00517 GPU:fgs=0.00517
+  u0a551:
+    Wi-Fi network: 20.73KB received, 16.45KB sent (packets 119 received, 104 sent)
+       WiFi Scan time:  0ms (0.0%)
+       WiFi Sleep time:  11h 21m 6s 769ms (100.0%)
+       WiFi Idle time:   0ms (0.0%)
+       WiFi Rx time:     3ms (0.0%)
+       WiFi Tx time:     11ms (0.0%)
+    Wake lock alarm-sync:install realtime
+    Wake lock *launch* realtime
+    Wake lock Icing realtime
+    Wake lock NotificationManagerService:post:alarmsync.app: 1ms partial (1 times) max=1 realtime
+    Wake lock alarm-sync:fetch realtime
+    Wake lock alarm-sync:clock realtime
+    TOTAL wake: 1ms blamed partial, 1ms actual partial realtime
+    Foreground activities: 4m 30s 315ms realtime (6 times) (running)
+    Foreground services: 19m 29s 682ms realtime (5 times)
+    Top for: 4m 44s 947ms 
+    Fg Service for: 19m 30s 232ms 
+    Cached for: 1s 248ms 
+    Total running: 24m 16s 427ms 
+    Total cpu time: u=4m 24s 958ms s=23s 620ms 
+    Proc alarmsync.app:
+      CPU: 2m 37s 30ms usr + 13s 20ms krn ; 15s 250ms fg
+      2 starts
+    Proc tail:
+      CPU: 0ms usr + 10ms krn ; 0ms fg
+    Apk alarmsync.app:
+      Service alarmsync.app.SyncService:
+        Created for: 11h 20m 27s 371ms uptime
+        Starts: 1, launches: 8
+      Service alarmsync.app.ClockScreen:
+        Created for: 0ms uptime
+        Starts: 0, launches: 4
+      Service alarmsync.app.ClockWatcher:
+        Created for: 0ms uptime
+        Starts: 0, launches: 8
+
+== Tab batterystats --charged
+  Time on battery: 1h 45m 5s 680ms (100.0%) realtime, 1h 40m 50s 897ms (96.0%) uptime
+  Time on battery screen off: 9m 40s 658ms (9.2%) realtime, 5m 25s 876ms (5.2%) uptime
+  Time on battery screen doze: 0ms (0.0%)
+    Capacity: 9800, Rated: 8160, Typical: 8400, Computed drain: 1413, actual drain: 1413
+  UID u0a246: 188 fg: 1.08 (17m 26s 339ms) bg: 0.0971 fgs: 2.13 (1h 27m 10s 320ms) cached: 0.0129 (4s 138ms)
+      screen=184 cpu=2.72 cpu:fg=0.969 cpu:bg=0.0918 cpu:fgs=1.65 cpu:cached=0.0122 wifi=0.560 wifi:fg=0.0985 wifi:bg=0.00519 wifi:fgs=0.456 wifi:cached=0.000758 wakelock=0.0385 (406ms) wakelock:fg=0.0160 (169ms) wakelock:bg=0.0000150 wakelock:fgs=0.0225 (237ms) wakelock:cached=0.0000140
+      (on battery, screen on) screen=184 cpu=2.54 cpu:fg=0.969 cpu:bg=0.0667 cpu:fgs=1.49 cpu:cached=0.0101 wifi=0.518 wifi:fg=0.0985 wifi:bg=0.00496 wifi:fgs=0.414 wifi:cached=0.000404 wakelock=0.0364 (384ms) wakelock:fg=0.0160 (169ms) wakelock:bg=0.0000150 wakelock:fgs=0.0204 (215ms) wakelock:cached=0.0000140
+      (on battery, screen off/doze) cpu=0.181 cpu:bg=0.0252 cpu:fgs=0.154 cpu:cached=0.00209 wifi=0.0419 wifi:bg=0.000231 wifi:fgs=0.0413 wifi:cached=0.000354 wakelock=0.00209 (22ms) wakelock:fgs=0.00209 (22ms)
+  u0a246:
+    Wi-Fi network: 279.14MB received, 348.03MB sent (packets 218806 received, 256242 sent)
+       WiFi Scan time:  0ms (0.0%)
+       WiFi Sleep time:  1h 44m 52s 935ms (99.8%)
+       WiFi Idle time:   0ms (0.0%)
+       WiFi Rx time:     6s 935ms (0.1%)
+       WiFi Tx time:     5s 995ms (0.1%)
+    Wake lock alarm-sync:install: 408ms partial (1 times) max=854 actual=854 realtime
+    Wake lock *launch* realtime
+    Wake lock Icing realtime
+    Wake lock NotificationManagerService:post:alarmsync.app: 9ms partial (11 times) max=3 actual=16 realtime
+    Wake lock alarm-sync:fetch realtime
+    Wake lock alarm-sync:clock realtime
+    TOTAL wake: 417ms blamed partial, 870ms actual partial realtime
+    Foreground activities: 17m 1s 822ms realtime (6 times)
+    Foreground services: 1h 27m 30s 16ms realtime (13 times) (running)
+    Top for: 17m 26s 342ms 
+    Fg Service for: 1h 27m 30s 313ms 
+    Cached for: 3s 894ms 
+    Total running: 1h 45m 0s 549ms 
+    Total cpu time: u=1m 11s 77ms s=15s 342ms 
+    Proc alarmsync.app:
+      CPU: 56s 680ms usr + 9s 780ms krn ; 41s 190ms fg
+      10 starts
+    Apk alarmsync.app:
+      Service alarmsync.app.SyncService:
+        Created for: 1h 40m 50s 877ms uptime
+        Starts: 1, launches: 10
+      Service alarmsync.app.ClockWatcher:
+        Created for: 0ms uptime
+        Starts: 0, launches: 10
+
+== Pixel netstats UID stats, uid 10551, tag 0x0 (bucket start, local time)
+wifi  set=DEFAULT    12-28 10:00  rx          52 B      1 p  tx         104 B      2 p
+wifi  set=DEFAULT    12-28 12:00  rx         364 B      7 p  tx         728 B     14 p
+wifi  set=FOREGROUND 12-28 10:00  rx       35168 B    190 p  tx       26172 B    167 p
+wifi  set=FOREGROUND 12-28 12:00  rx   145675242 B 101434 p  tx      610863 B  11279 p
+vpn   set=DEFAULT    12-28 10:00  rx          52 B      1 p  tx         104 B      2 p
+vpn   set=FOREGROUND 12-28 10:00  rx       12790 B     75 p  tx       14701 B    100 p
+vpn   set=FOREGROUND 12-28 12:00  rx    36656348 B  28680 p  tx      428497 B   8058 p
+
+== Tab netstats UID stats, uid 10246, tag 0x0 (bucket start, local time)
+wifi  set=DEFAULT    12-27 14:00  rx           0 B      0 p  tx          52 B      1 p
+wifi  set=DEFAULT    12-27 16:00  rx           0 B      0 p  tx         156 B      3 p
+wifi  set=DEFAULT    12-27 18:00  rx           0 B      0 p  tx         104 B      2 p
+wifi  set=DEFAULT    12-27 22:00  rx           0 B      0 p  tx          52 B      1 p
+wifi  set=DEFAULT    12-28 00:00  rx           0 B      0 p  tx         104 B      2 p
+wifi  set=DEFAULT    12-28 08:00  rx           0 B      0 p  tx         156 B      3 p
+wifi  set=DEFAULT    12-28 10:00  rx          52 B      1 p  tx         312 B      6 p
+wifi  set=DEFAULT    12-28 12:00  rx         468 B      9 p  tx         936 B     18 p
+wifi  set=FOREGROUND 12-27 14:00  rx      886544 B   4939 p  tx      992200 B   5672 p
+wifi  set=FOREGROUND 12-27 16:00  rx       79318 B    461 p  tx      104761 B    594 p
+wifi  set=FOREGROUND 12-27 18:00  rx       20977 B    139 p  tx       20305 B    155 p
+wifi  set=FOREGROUND 12-27 20:00  rx         164 B      0 p  tx         146 B      1 p
+wifi  set=FOREGROUND 12-27 22:00  rx        6728 B     42 p  tx        5849 B     44 p
+wifi  set=FOREGROUND 12-28 00:00  rx       16992 B    107 p  tx       15150 B    109 p
+wifi  set=FOREGROUND 12-28 02:00  rx        1802 B     12 p  tx        1569 B     13 p
+wifi  set=FOREGROUND 12-28 06:00  rx        6412 B     44 p  tx        4052 B     29 p
+wifi  set=FOREGROUND 12-28 08:00  rx   145255174 B  96973 p  tx      495029 B   9349 p
+wifi  set=FOREGROUND 12-28 10:00  rx    38798277 B  71447 p  tx   145483236 B  99537 p
+wifi  set=FOREGROUND 12-28 12:00  rx   146352916 B 109477 p  tx   182495786 B 128131 p
+
+== Tab, the same counters read twice 60 s apart at ~13:58: rx 331425824 -> 331425824, tx 329619955 -> 329619955 (nothing)
+
+== kaylee's journal, builds kaylee fetched from the Tab (adb-installed there, newer than its store):
+  10:39:09 fetching build 29974234 from Galaxy Tab S9, built 2026-12-28 10:34 UTC
+  10:51:42 fetching build 29974251 from Galaxy Tab S9, built 2026-12-28 10:51 UTC
+  11:00:22 fetching build 29974259 from Galaxy Tab S9, built 2026-12-28 10:59 UTC
+  11:42:04 fetching build 29974297 from Galaxy Tab S9, built 2026-12-28 11:37 UTC
+  12:12:30 fetching build 29974332 from Galaxy Tab S9, built 2026-12-28 12:12 UTC
+  12:13:57 fetching build 29974333 from Galaxy Tab S9, built 2026-12-28 12:13 UTC
+  12:15:02 fetching build 29974334 from Galaxy Tab S9, built 2026-12-28 12:14 UTC
+  12:30:50 fetching build 29974349 from Galaxy Tab S9, built 2026-12-28 12:29 UTC
+  12:35:27 fetching build 29974354 from Galaxy Tab S9, built 2026-12-28 12:34 UTC
+
+== Pixel, what held it awake (batterystats --charged): the top partial wake lock and its power line
+  Wake lock u10a523 <work-vpn>::WakelockTag: 6h 31m 7s 643ms (0 times) max=24195657 actual=24195657 (running for 24195657ms) realtime
+  UID u10a523: 313 bg: 313

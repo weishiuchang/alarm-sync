@@ -1,0 +1,50 @@
+# Both apps' own logs (files/log.txt), 2026-12-27 17:54-18:06 UTC, during the minimal-wake deploy and tests.
+
+## Pixel
+2026-12-27T17:44:03.829786Z I aware found a peer
+2026-12-27T17:45:15.669544Z I aware found a peer
+2026-12-27T17:45:36.641680Z I aware found a peer
+2026-12-27T17:46:27.495182Z I aware found a peer
+2026-12-27T17:46:57.379612Z I aware found a peer
+2026-12-27T17:47:12.062629Z I aware found a peer
+2026-12-27T17:47:32.564992Z I aware found a peer
+2026-12-27T17:47:52.429801Z I aware found a peer
+2026-12-27T17:48:49.059317Z I aware found a peer
+2026-12-27T17:49:13.691770Z I aware found a peer
+2026-12-27T17:49:24.700705Z I aware found a peer
+2026-12-27T17:50:23.948668Z I aware found a peer
+2026-12-27T17:50:35.485792Z I aware found a peer
+2026-12-27T17:50:45.977719Z I aware found a peer
+2026-12-27T17:51:01.181655Z I aware found a peer
+2026-12-27T17:51:21.106863Z I aware found a peer
+2026-12-27T17:52:15.095661Z I aware found a peer
+2026-12-27T17:52:46.561691Z I aware found a peer
+2026-12-27T17:53:31.125372Z I aware found a peer
+2026-12-27T17:53:54.719232Z I aware found a peer
+2026-12-27T17:54:14.248563Z I aware found a peer
+2026-12-27T17:55:06.829630Z I link 1 closed
+2026-12-27T17:55:07.848562Z I link 2 open with 192.168.0.10
+2026-12-27T17:55:13.795774Z I node 5pix9x started
+2026-12-27T17:55:13.819856Z I link 1 open with 192.168.0.10
+2026-12-27T17:55:13.845109Z I kaylee asked who is here
+2026-12-27T17:55:14.402393Z I networks: tun2, wlan0
+2026-12-27T17:59:16.229161Z I node 5pix9x started
+2026-12-27T17:59:16.783506Z I networks: tun2, wlan0
+2026-12-27T17:59:16.839799Z I link 1 open with 192.168.0.10
+2026-12-27T17:59:16.850242Z I kaylee asked who is here
+2026-12-27T18:05:01.705133Z I kaylee asked who is here
+
+## Tab
+2026-12-27T17:45:38.984972Z I aware found a peer
+2026-12-27T17:55:05.128911Z I link 5 closed
+2026-12-27T17:55:06.256776Z I link 6 open with 192.168.0.10
+2026-12-27T17:55:18.558957Z I node ftab9x started
+2026-12-27T17:55:18.575624Z I link 1 open with 192.168.0.10
+2026-12-27T17:55:18.582975Z I kaylee asked who is here
+2026-12-27T17:55:19.087052Z I networks: wlan0
+2026-12-27T17:59:20.065877Z I node ftab9x started
+2026-12-27T17:59:20.594770Z I networks: wlan0
+2026-12-27T17:59:20.678154Z I link 1 open with 192.168.0.10
+2026-12-27T17:59:20.761221Z I kaylee asked who is here
+2026-12-27T18:05:00.884735Z I kaylee asked who is here
+2026-12-27T18:05:00.892586Z I kaylee asked who is here

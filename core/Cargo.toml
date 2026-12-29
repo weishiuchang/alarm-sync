@@ -1,0 +1,16 @@
+[package]
+name = "alarm-sync-core"
+description = "The shared core of alarm-sync: state, messages, peers, the silence rule and the socket routes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The Android app's shared library is built with `cargo rustc --crate-type cdylib` (app/build.sh).
+[lib]
+name = "alarm_sync_core"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+uniffi.workspace = true
+if-addrs = "0.16"

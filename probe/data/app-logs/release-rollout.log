@@ -1,0 +1,99 @@
+# 2026-12-28 14:18-14:28: build A (29974456, debug: no Wi-Fi Aware, builds from kaylee alone, the
+# trial) given to every device at once; then kaylee's service given --first "Galaxy Tab S9", and
+# build B (29974459, the first release build, 4.0 MB) tried on the Tab for 5 minutes, then given
+# to the Pixel. kaylee's journal (UK time = UTC), then each device's own app log, on its own clock:
+# the Pixel's reads at least 1.4 s ahead of kaylee's, as it logs its start after kaylee heard it.
+# Read with journalctl, and adb (read-only):
+#   Tab:   adb logcat -d -v time, the alarm-sync lines
+#   Pixel: adb shell cat /sdcard/Android/data/alarmsync.app/files/log.txt, which build B is the
+#          first to keep (earlier builds kept it where only run-as reads), and the Pixel's logcat
+#          no longer held 14:18
+
+== kaylee
+12-28 14:18:05.015087 Stopping alarm-sync.service - alarm-sync peer...
+12-28 14:18:05.016664 Stopped alarm-sync.service - alarm-sync peer.
+12-28 14:18:05.026806 Started alarm-sync.service - alarm-sync peer.
+12-28 14:18:05.040947 alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803; the app on TCP 47802
+12-28 14:18:05.042010 giving build 29974430, built 2026-12-28 13:50 UTC
+12-28 14:18:05.042215 Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+12-28 14:18:06.070815 link 1 open with 100.64.0.60
+12-28 14:18:06.085095 Pixel 7 Pro runs build 29974430
+12-28 14:18:06.137492 link 2 open with 192.168.0.13
+12-28 14:18:06.141673 Galaxy Tab S9 runs build 29974430
+12-28 14:18:35.041986 giving build 29974456, built 2026-12-28 14:16 UTC
+12-28 14:18:35.681755 gave build 29974456 (33 MB) to 192.168.0.13
+12-28 14:18:36.250038 gave build 29974456 (33 MB) to 100.64.0.60
+12-28 14:18:41.596463 link 2 closed
+12-28 14:18:44.596458 link 3 open with 192.168.0.13
+12-28 14:18:44.599000 Galaxy Tab S9 runs build 29974456
+12-28 14:18:46.653937 link 1 closed
+12-28 14:18:48.783771 link 4 open with 100.64.0.60
+12-28 14:18:48.798147 Pixel 7 Pro runs build 29974456
+12-28 14:19:15.313489 Stopping alarm-sync.service - alarm-sync peer...
+12-28 14:19:15.314903 Stopped alarm-sync.service - alarm-sync peer.
+12-28 14:19:15.316063 Started alarm-sync.service - alarm-sync peer.
+12-28 14:19:15.333722 alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803; the app on TCP 47802
+12-28 14:19:15.334760 giving build 29974456, built 2026-12-28 14:16 UTC
+12-28 14:19:15.334897 Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+12-28 14:19:16.335583 link 1 open with 127.0.0.1
+12-28 14:19:16.362738 link 2 open with 100.64.0.60
+12-28 14:19:16.370432 Pixel 7 Pro runs build 29974456
+12-28 14:19:16.798196 link 1 closed
+12-28 14:19:17.157242 link 3 open with 192.168.0.13
+12-28 14:19:17.161694 Galaxy Tab S9 runs build 29974456
+12-28 14:21:45.334364 trying build 29974459, built 2026-12-28 14:19 UTC, on Galaxy Tab S9 first
+12-28 14:21:45.461647 gave build 29974459 (3 MB) to 192.168.0.13
+12-28 14:22:34.166380 link 3 closed
+12-28 14:22:35.278797 link 4 open with 192.168.0.13
+12-28 14:22:35.279254 Galaxy Tab S9 runs build 29974459
+12-28 14:22:35.279254 Galaxy Tab S9 runs build 29974459: every device gets it once Galaxy Tab S9 has run it 5 minutes
+12-28 14:23:01.090514 link 5 open with 127.0.0.1
+12-28 14:23:01.491649 link 5 closed
+12-28 14:27:35.278309 build 29974459 ran 5 minutes on Galaxy Tab S9: giving it to every device
+12-28 14:27:35.849613 gave build 29974459 (3 MB) to 100.64.0.60
+12-28 14:27:43.501841 link 2 closed
+12-28 14:27:44.727549 link 6 open with 100.64.0.60
+12-28 14:27:44.728014 Pixel 7 Pro runs build 29974459
+
+== Tab (logcat)
+12-28 14:18:05.297 I/alarm-sync(11338): link 1 closed
+12-28 14:18:06.312 I/alarm-sync(11338): link 2 open with 192.168.0.10
+12-28 14:18:06.337 I/alarm-sync(11338): kaylee asked who is here
+12-28 14:18:35.310 I/alarm-sync(11338): kaylee gives build 29974456
+12-28 14:18:35.316 I/alarm-sync(11338): fetching build 29974456 from kaylee, built 2026-12-28 14:16 UTC
+12-28 14:18:36.017 I/alarm-sync(11338): fetched build 29974456
+12-28 14:18:36.019 I/alarm-sync(11338): installing build 29974456
+12-28 14:18:37.034 I/alarm-sync(11338): committing build 29974456
+12-28 14:18:44.171 I/alarm-sync(21591): dropping an install of build -1 that Android still holds
+12-28 14:18:44.199 I/alarm-sync(21591): running build 29974456, built 2026-12-28 14:16 UTC
+12-28 14:18:44.201 I/alarm-sync(21591): node 3tab9x started, build 29974456
+12-28 14:18:44.226 I/alarm-sync(21591): installed build 29974456
+12-28 14:18:44.749 I/alarm-sync(21591): networks: wlan0
+12-28 14:18:44.770 I/alarm-sync(21591): link 1 open with 192.168.0.10
+12-28 14:18:44.773 I/alarm-sync(21591): kaylee gives build 29974456
+12-28 14:18:44.780 I/alarm-sync(21591): kaylee asked who is here
+12-28 14:19:15.529 I/alarm-sync(21591): link 1 closed
+12-28 14:19:17.332 I/alarm-sync(21591): link 2 open with 192.168.0.10
+12-28 14:19:17.355 I/alarm-sync(21591): kaylee asked who is here
+12-28 14:21:45.557 I/alarm-sync(21591): kaylee gives build 29974459
+12-28 14:21:45.562 I/alarm-sync(21591): fetching build 29974459 from kaylee, built 2026-12-28 14:19 UTC
+12-28 14:21:45.706 I/alarm-sync(21591): fetched build 29974459
+12-28 14:21:45.709 I/alarm-sync(21591): installing build 29974459
+12-28 14:21:45.909 I/alarm-sync(21591): committing build 29974459
+12-28 14:22:34.782 I/alarm-sync(22841): dropping an install of build -1 that Android still holds
+12-28 14:22:34.822 I/alarm-sync(22841): node 3tab9x started, build 29974459
+12-28 14:22:34.828 I/alarm-sync(22841): running build 29974459, built 2026-12-28 14:19 UTC
+12-28 14:22:34.914 I/alarm-sync(22841): installed build 29974459
+12-28 14:22:35.432 I/alarm-sync(22841): networks: wlan0
+12-28 14:22:35.452 I/alarm-sync(22841): link 1 open with 192.168.0.10
+12-28 14:22:35.456 I/alarm-sync(22841): kaylee gives build 29974459
+12-28 14:22:35.461 I/alarm-sync(22841): kaylee asked who is here
+
+== Pixel (log.txt, UTC)
+2026-12-28T14:27:46.035149Z I node rpix9x started, build 29974459
+2026-12-28T14:27:46.036304Z I running build 29974459, built 2026-12-28 14:19 UTC
+2026-12-28T14:27:46.133909Z I installed build 29974459
+2026-12-28T14:27:46.636365Z I networks: rmnet16, tun2, wlan0
+2026-12-28T14:27:46.650229Z I link 1 open with 192.168.0.10
+2026-12-28T14:27:46.656853Z I kaylee gives build 29974459
+2026-12-28T14:27:46.663022Z I kaylee asked who is here

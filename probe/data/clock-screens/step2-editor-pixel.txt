@@ -1,0 +1,268 @@
+# Clock 9.3's alarm editor on the Pixel, 2026-12-27 21:13-21:18 (probe app: a11y-click, a11y-dump, adb input keyevent 4 for Back).
+
+## pixel-03-click
+cmd: a11y-click Alarm probe-multi
+a11y click "Alarm probe-multi" on #alarm_card text=null cd=Alarm probe-multi. Monday to Friday 23:45 Alarm is currently enabled. : done
+a11y tap [Mon-Fri, probe-multi, 23:45, ON] cd=Alarm probe-multi. Monday to Friday 23:45 Alarm is currently enabled. 
+a11y screen:
+a11y|           #clock "23:45" cd="23:45"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Tomorrow" cd="Tomorrow"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-multi"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-04-editor
+cmd: a11y-dump
+a11y screen:
+a11y|           #clock "23:45" cd="23:45"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Tomorrow" cd="Tomorrow"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-multi"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-05-tick
+cmd: a11y-click Saturday
+a11y click "Saturday" on #day_button_6 text=S cd=Saturday: done
+a11y tap [S] cd=Saturday id=#day_button_6 [on]
+a11y screen:
+a11y|           #clock "23:45" cd="23:45"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [on]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Tomorrow" cd="Tomorrow"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-multi"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-06-after-back
+cmd: a11y-dump
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm probe-multi. Monday to Friday 23:45 Alarm is currently enabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:45 Alarm is currently disabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [off]
+a11y|         #alarm_card cd="Alarm Today 23:50 Alarm is currently enabled. "
+a11y|             #digital_clock "23:50" cd="23:50"
+a11y|             #onoff cd="23:50 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:55 Alarm is currently disabled. "
+a11y|             #digital_clock "23:55" cd="23:55"
+a11y|             #onoff cd="23:55 alarm" [off]
+a11y|       #fab cd="Add alarm"
+
+## pixel-07-reopen
+cmd: a11y-dump
+a11y screen:
+a11y|           #clock "23:45" cd="23:45"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Tomorrow" cd="Tomorrow"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-multi"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-08-tick
+cmd: a11y-click Saturday
+a11y click "Saturday" on #day_button_6 text=S cd=Saturday: done
+a11y tap [S] cd=Saturday id=#day_button_6 [on]
+a11y screen:
+a11y|           #clock "23:45" cd="23:45"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [on]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Tomorrow" cd="Tomorrow"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-multi"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-09-save
+cmd: a11y-click Save
+a11y click "Save" on #save_button text=Save cd=null: done
+NEXT ALARM Sun 2026-12-27 22:50:00 owner=com.google.android.deskclock (changed)
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm probe-multi. Monday to Saturday 23:45 Alarm is currently enabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:45 Alarm is currently disabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [off]
+a11y|         #alarm_card cd="Alarm Today 23:50 Alarm is currently enabled. "
+a11y|             #digital_clock "23:50" cd="23:50"
+a11y|             #onoff cd="23:50 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:55 Alarm is currently disabled. "
+a11y|             #digital_clock "23:55" cd="23:55"
+a11y|             #onoff cd="23:55 alarm" [off]
+a11y|       #fab cd="Add alarm"
+a11y|         #snackbar_text "Alarm set for 1 day, 2 hours, and 30 minutes from now."
+
+## pixel-10-after-save
+cmd: a11y-dump
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm probe-multi. Monday to Saturday 23:45 Alarm is currently enabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:45 Alarm is currently disabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [off]
+a11y|         #alarm_card cd="Alarm Today 23:50 Alarm is currently enabled. "
+a11y|             #digital_clock "23:50" cd="23:50"
+a11y|             #onoff cd="23:50 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:55 Alarm is currently disabled. "
+a11y|             #digital_clock "23:55" cd="23:55"
+a11y|             #onoff cd="23:55 alarm" [off]
+a11y|       #fab cd="Add alarm"
+
+## pixel-11-unlabelled-editor
+cmd: a11y-dump
+a11y screen:
+a11y|           #clock "23:50" cd="23:50"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [off]
+a11y|           #day_button_2 "T" cd="Tuesday" [off]
+a11y|           #day_button_3 "W" cd="Wednesday" [off]
+a11y|           #day_button_4 "T" cd="Thursday" [off]
+a11y|           #day_button_5 "F" cd="Friday" [off]
+a11y|           #day_button_6 "S" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Today" cd="Today"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "Alarm"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-12-delete
+cmd: a11y-click Delete
+a11y click "Delete" on #delete_button text=Delete cd=null: done
+NEXT ALARM Sun 2026-12-27 22:50:00 owner=com.google.android.deskclock (changed)
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm probe-today. Sunday, Wednesday 23:40 Alarm is currently enabled. "
+a11y|             #digital_clock "23:40" cd="23:40"
+a11y|             #onoff cd="23:40 alarm" [on]
+a11y|         #alarm_card cd="Alarm probe-multi. Monday to Saturday 23:45 Alarm is currently enabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:45 Alarm is currently disabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [off]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:55 Alarm is currently disabled. "
+a11y|             #digital_clock "23:55" cd="23:55"
+a11y|             #onoff cd="23:55 alarm" [off]
+a11y|       #fab cd="Add alarm"
+a11y|         #snackbar_text "Alarm deleted"
+a11y|         #snackbar_action "Undo"
+
+## pixel-13-undo
+cmd: a11y-click Undo
+a11y click "Undo" on #snackbar_action text=Undo cd=null: done
+a11y tap [Undo] id=#snackbar_action
+NEXT ALARM Sun 2026-12-27 22:50:00 owner=com.google.android.deskclock (changed)
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm probe-multi. Monday to Saturday 23:45 Alarm is currently enabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:45 Alarm is currently disabled. "
+a11y|             #digital_clock "23:45" cd="23:45"
+a11y|             #onoff cd="23:45 alarm" [off]
+a11y|         #alarm_card cd="Alarm Today 23:50 Alarm is currently enabled. "
+a11y|             #digital_clock "23:50" cd="23:50"
+a11y|             #onoff cd="23:50 alarm" [on]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:55 Alarm is currently disabled. "
+a11y|             #digital_clock "23:55" cd="23:55"
+a11y|             #onoff cd="23:55 alarm" [off]
+a11y|       #fab cd="Add alarm"
+a11y|         #snackbar_text "Alarm set for 2 hours and 33 minutes from now."

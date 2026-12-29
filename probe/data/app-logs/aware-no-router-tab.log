@@ -1,0 +1,409 @@
+11:53:59.508 aware-auto for 900 s as tab
+11:53:59.515 aware available=true maxServiceInfo=270 instantMode=false freePublish=5 freeSubscribe=5 freeDataPaths=5
+11:53:59.524 default network up: 109
+11:53:59.525 default network 109 wifi=true internet=true
+11:54:01.468 PING from pixel #15 via aware-publish
+11:54:02.001 PONG from pixel #9 via aware-subscribe rtt=475ms offset=353ms (pixel minus tab)
+11:54:03.182 PING from pixel #17 via aware-publish
+11:54:03.699 PONG from pixel #10 via aware-subscribe rtt=172ms offset=474ms (pixel minus tab)
+11:54:05.147 PING from pixel #19 via aware-publish
+11:54:05.801 PONG from pixel #11 via aware-subscribe rtt=272ms offset=518ms (pixel minus tab)
+11:54:07.239 PING from pixel #21 via aware-publish
+11:54:07.898 PONG from pixel #12 via aware-subscribe rtt=366ms offset=560ms (pixel minus tab)
+11:54:09.337 PING from pixel #23 via aware-publish
+11:54:09.989 PONG from pixel #13 via aware-subscribe rtt=455ms offset=608ms (pixel minus tab)
+11:54:11.435 PING from pixel #25 via aware-publish
+11:54:11.967 PONG from pixel #14 via aware-subscribe rtt=428ms offset=327ms (pixel minus tab)
+11:54:13.537 PING from pixel #27 via aware-publish
+11:54:14.188 PONG from pixel #15 via aware-subscribe rtt=647ms offset=699ms (pixel minus tab)
+11:54:15.233 PING from pixel #29 via aware-publish
+11:54:15.760 PONG from pixel #16 via aware-subscribe rtt=216ms offset=497ms (pixel minus tab)
+11:54:17.202 PING from pixel #31 via aware-publish
+11:54:17.859 PONG from pixel #17 via aware-subscribe rtt=310ms offset=524ms (pixel minus tab)
+11:54:19.299 PING from pixel #33 via aware-publish
+11:54:19.833 PONG from pixel #18 via aware-subscribe rtt=280ms offset=632ms (pixel minus tab)
+11:54:21.394 PING from pixel #35 via aware-publish
+11:54:22.053 PONG from pixel #19 via aware-subscribe rtt=498ms offset=626ms (pixel minus tab)
+11:54:23.493 PING from pixel #37 via aware-publish
+11:54:24.025 PONG from pixel #20 via aware-subscribe rtt=467ms offset=340ms (pixel minus tab)
+11:54:25.589 PING from pixel #39 via aware-publish
+11:54:26.114 PONG from pixel #21 via aware-subscribe rtt=547ms offset=387ms (pixel minus tab)
+11:54:27.294 PING from pixel #41 via aware-publish
+11:54:27.819 PONG from pixel #22 via aware-subscribe rtt=247ms offset=510ms (pixel minus tab)
+11:54:29.257 PING from pixel #43 via aware-publish
+11:54:30.307 PONG from pixel #23 via aware-subscribe rtt=729ms offset=480ms (pixel minus tab)
+11:54:31.360 PING from pixel #45 via aware-publish
+11:54:32.013 PONG from pixel #24 via aware-subscribe rtt=429ms offset=589ms (pixel minus tab)
+11:54:33.457 PING from pixel #47 via aware-publish
+11:54:34.502 PONG from pixel #25 via aware-subscribe rtt=916ms offset=659ms (pixel minus tab)
+11:54:35.550 PING from pixel #49 via aware-publish
+11:54:36.207 PONG from pixel #26 via aware-subscribe rtt=618ms offset=684ms (pixel minus tab)
+11:54:37.652 PING from pixel #51 via aware-publish
+11:54:37.785 PONG from pixel #27 via aware-subscribe rtt=189ms offset=473ms (pixel minus tab)
+11:54:39.357 PING from pixel #53 via aware-publish
+11:54:40.272 PONG from pixel #28 via aware-subscribe rtt=672ms offset=448ms (pixel minus tab)
+11:54:41.316 PING from pixel #55 via aware-publish
+11:54:41.974 PONG from pixel #29 via aware-subscribe rtt=371ms offset=563ms (pixel minus tab)
+11:54:43.422 PING from pixel #57 via aware-publish
+11:54:44.068 PONG from pixel #30 via aware-subscribe rtt=461ms offset=607ms (pixel minus tab)
+11:54:45.512 PING from pixel #59 via aware-publish
+11:54:46.035 PONG from pixel #31 via aware-subscribe rtt=425ms offset=334ms (pixel minus tab)
+11:54:47.610 PING from pixel #61 via aware-publish
+11:54:48.135 PONG from pixel #32 via aware-subscribe rtt=522ms offset=379ms (pixel minus tab)
+11:54:49.707 PING from pixel #63 via aware-publish
+11:54:49.835 PONG from pixel #33 via aware-subscribe rtt=217ms offset=522ms (pixel minus tab)
+11:54:51.416 PING from pixel #65 via aware-publish
+11:54:51.939 PONG from pixel #34 via aware-subscribe rtt=316ms offset=538ms (pixel minus tab)
+11:54:53.387 PING from pixel #67 via aware-publish
+11:54:54.426 PONG from pixel #35 via aware-subscribe rtt=796ms offset=510ms (pixel minus tab)
+11:54:55.471 PING from pixel #69 via aware-publish
+11:54:56.135 PONG from pixel #36 via aware-subscribe rtt=501ms offset=623ms (pixel minus tab)
+11:54:57.569 PING from pixel #71 via aware-publish
+11:54:58.097 PONG from pixel #37 via aware-subscribe rtt=463ms offset=357ms (pixel minus tab)
+11:54:59.135 default network lost: 109
+11:54:59.665 PING from pixel #73 via aware-publish
+11:55:00.193 PONG from pixel #38 via aware-subscribe rtt=557ms offset=400ms (pixel minus tab)
+11:55:01.771 PING from pixel #75 via aware-publish
+11:55:01.895 PONG from pixel #39 via aware-subscribe rtt=252ms offset=505ms (pixel minus tab)
+11:55:03.474 PING from pixel #77 via aware-publish
+11:55:03.999 PONG from pixel #40 via aware-subscribe rtt=350ms offset=546ms (pixel minus tab)
+11:55:05.442 PING from pixel #79 via aware-publish
+11:55:05.969 PONG from pixel #41 via aware-subscribe rtt=317ms offset=652ms (pixel minus tab)
+11:55:07.533 PING from pixel #81 via aware-publish
+11:55:08.185 PONG from pixel #42 via aware-subscribe rtt=530ms offset=642ms (pixel minus tab)
+11:55:09.632 PING from pixel #83 via aware-publish
+11:55:09.766 PONG from pixel #43 via aware-subscribe rtt=109ms offset=551ms (pixel minus tab)
+11:55:11.729 PING from pixel #85 via aware-publish
+11:55:11.860 PONG from pixel #44 via aware-subscribe rtt=195ms offset=471ms (pixel minus tab)
+11:55:13.826 PING from pixel #87 via aware-publish
+11:55:13.957 PONG from pixel #45 via aware-subscribe rtt=286ms offset=530ms (pixel minus tab)
+11:55:15.923 PING from pixel #89 via aware-publish
+11:55:16.058 PONG from pixel #46 via aware-subscribe rtt=382ms offset=565ms (pixel minus tab)
+11:55:17.662 PING from pixel #91 via aware-publish
+11:55:18.154 PONG from pixel #47 via aware-subscribe rtt=475ms offset=620ms (pixel minus tab)
+11:55:19.617 PING from pixel #93 via aware-publish
+11:55:20.115 PONG from pixel #48 via aware-subscribe rtt=432ms offset=341ms (pixel minus tab)
+11:55:21.690 PING from pixel #95 via aware-publish
+11:55:22.214 PONG from pixel #49 via aware-subscribe rtt=527ms offset=382ms (pixel minus tab)
+11:55:23.786 PING from pixel #97 via aware-publish
+11:55:24.306 PONG from pixel #50 via aware-subscribe rtt=611ms offset=425ms (pixel minus tab)
+11:55:25.881 PING from pixel #99 via aware-publish
+11:55:26.009 PONG from pixel #51 via aware-subscribe rtt=306ms offset=536ms (pixel minus tab)
+11:55:27.586 PING from pixel #101 via aware-publish
+11:55:28.109 PONG from pixel #52 via aware-subscribe rtt=404ms offset=587ms (pixel minus tab)
+11:55:29.562 PING from pixel #103 via aware-publish
+11:55:30.207 PONG from pixel #53 via aware-subscribe rtt=499ms offset=630ms (pixel minus tab)
+11:55:31.645 PING from pixel #105 via aware-publish
+11:55:32.173 PONG from pixel #54 via aware-subscribe rtt=463ms offset=358ms (pixel minus tab)
+11:55:33.742 PING from pixel #107 via aware-publish
+11:55:34.289 PONG from pixel #55 via aware-subscribe rtt=573ms offset=397ms (pixel minus tab)
+11:55:35.852 PING from pixel #109 via aware-publish
+11:55:35.975 PONG from pixel #56 via aware-subscribe rtt=249ms offset=504ms (pixel minus tab)
+11:55:37.949 PING from pixel #111 via aware-publish
+11:55:38.070 PONG from pixel #57 via aware-subscribe rtt=337ms offset=548ms (pixel minus tab)
+11:55:40.039 PING from pixel #113 via aware-publish
+11:55:40.168 PONG from pixel #58 via aware-subscribe rtt=429ms offset=593ms (pixel minus tab)
+11:55:41.747 PING from pixel #115 via aware-publish
+11:55:42.265 PONG from pixel #59 via aware-subscribe rtt=520ms offset=640ms (pixel minus tab)
+11:55:43.741 PING from pixel #117 via aware-publish
+11:55:44.229 PONG from pixel #60 via aware-subscribe rtt=482ms offset=370ms (pixel minus tab)
+11:55:45.807 PING from pixel #119 via aware-publish
+11:55:45.939 PONG from pixel #61 via aware-subscribe rtt=187ms offset=472ms (pixel minus tab)
+11:55:47.911 PING from pixel #121 via aware-publish
+11:55:48.031 PONG from pixel #62 via aware-subscribe rtt=270ms offset=521ms (pixel minus tab)
+11:55:50.008 PING from pixel #123 via aware-publish
+11:55:50.131 PONG from pixel #63 via aware-subscribe rtt=365ms offset=565ms (pixel minus tab)
+11:55:52.097 PING from pixel #125 via aware-publish
+11:55:52.227 PONG from pixel #64 via aware-subscribe rtt=455ms offset=605ms (pixel minus tab)
+11:55:53.806 PING from pixel #127 via aware-publish
+11:55:54.326 PONG from pixel #65 via aware-subscribe rtt=550ms offset=649ms (pixel minus tab)
+11:55:55.769 PING from pixel #129 via aware-publish
+11:55:56.299 PONG from pixel #66 via aware-subscribe rtt=520ms offset=374ms (pixel minus tab)
+11:55:57.870 PING from pixel #131 via aware-publish
+11:55:57.997 PONG from pixel #67 via aware-subscribe rtt=215ms offset=484ms (pixel minus tab)
+11:55:59.965 PING from pixel #133 via aware-publish
+11:56:00.089 PONG from pixel #68 via aware-subscribe rtt=301ms offset=533ms (pixel minus tab)
+11:56:02.066 PING from pixel #135 via aware-publish
+11:56:02.186 PONG from pixel #69 via aware-subscribe rtt=391ms offset=586ms (pixel minus tab)
+11:56:04.162 PING from pixel #137 via aware-publish
+11:56:04.283 PONG from pixel #70 via aware-subscribe rtt=477ms offset=629ms (pixel minus tab)
+11:56:05.867 PING from pixel #139 via aware-publish
+11:56:06.251 PONG from pixel #71 via aware-subscribe rtt=441ms offset=343ms (pixel minus tab)
+11:56:07.823 PING from pixel #141 via aware-publish
+11:56:08.350 PONG from pixel #72 via aware-subscribe rtt=536ms offset=384ms (pixel minus tab)
+11:56:09.925 PING from pixel #143 via aware-publish
+11:56:10.057 PONG from pixel #73 via aware-subscribe rtt=239ms offset=491ms (pixel minus tab)
+11:56:12.023 PING from pixel #145 via aware-publish
+11:56:12.151 PONG from pixel #74 via aware-subscribe rtt=328ms offset=542ms (pixel minus tab)
+11:56:14.126 PING from pixel #147 via aware-publish
+11:56:14.250 PONG from pixel #75 via aware-subscribe rtt=420ms offset=593ms (pixel minus tab)
+11:56:16.221 PING from pixel #149 via aware-publish
+11:56:16.343 PONG from pixel #76 via aware-subscribe rtt=506ms offset=640ms (pixel minus tab)
+11:56:17.919 PING from pixel #151 via aware-publish
+11:56:18.313 PONG from pixel #77 via aware-subscribe rtt=471ms offset=351ms (pixel minus tab)
+11:56:20.015 PING from pixel #153 via aware-publish
+11:56:20.411 PONG from pixel #78 via aware-subscribe rtt=565ms offset=397ms (pixel minus tab)
+11:56:21.985 PING from pixel #155 via aware-publish
+11:56:22.109 PONG from pixel #79 via aware-subscribe rtt=259ms offset=513ms (pixel minus tab)
+11:56:24.085 PING from pixel #157 via aware-publish
+11:56:24.213 PONG from pixel #80 via aware-subscribe rtt=356ms offset=557ms (pixel minus tab)
+11:56:26.177 PING from pixel #159 via aware-publish
+11:56:26.303 PONG from pixel #81 via aware-subscribe rtt=437ms offset=606ms (pixel minus tab)
+11:56:28.276 PING from pixel #161 via aware-publish
+11:56:28.406 PONG from pixel #82 via aware-subscribe rtt=531ms offset=648ms (pixel minus tab)
+11:56:29.978 PING from pixel #163 via aware-publish
+11:56:30.367 PONG from pixel #83 via aware-subscribe rtt=485ms offset=362ms (pixel minus tab)
+11:56:32.080 PING from pixel #165 via aware-publish
+11:56:32.083 PONG from pixel #84 via aware-subscribe rtt=194ms offset=506ms (pixel minus tab)
+11:56:34.046 PING from pixel #167 via aware-publish
+11:56:34.170 PONG from pixel #85 via aware-subscribe rtt=277ms offset=522ms (pixel minus tab)
+11:56:36.145 PING from pixel #169 via aware-publish
+11:56:36.275 PONG from pixel #86 via aware-subscribe rtt=377ms offset=562ms (pixel minus tab)
+11:56:38.246 PING from pixel #171 via aware-publish
+11:56:38.364 PONG from pixel #87 via aware-subscribe rtt=461ms offset=623ms (pixel minus tab)
+11:56:40.331 PING from pixel #173 via aware-publish
+11:56:40.464 PONG from pixel #88 via aware-subscribe rtt=555ms offset=660ms (pixel minus tab)
+11:56:42.036 PING from pixel #175 via aware-publish
+11:56:42.428 PONG from pixel #89 via aware-subscribe rtt=515ms offset=376ms (pixel minus tab)
+11:56:44.132 PING from pixel #177 via aware-publish
+11:56:44.523 PONG from pixel #90 via aware-subscribe rtt=607ms offset=427ms (pixel minus tab)
+11:56:46.099 PING from pixel #179 via aware-publish
+11:56:46.231 PONG from pixel #91 via aware-subscribe rtt=312ms offset=535ms (pixel minus tab)
+11:56:48.197 PING from pixel #181 via aware-publish
+11:56:48.325 PONG from pixel #92 via aware-subscribe rtt=397ms offset=584ms (pixel minus tab)
+11:56:50.298 PING from pixel #183 via aware-publish
+11:56:50.429 PONG from pixel #93 via aware-subscribe rtt=495ms offset=625ms (pixel minus tab)
+11:56:52.398 PING from pixel #185 via aware-publish
+11:56:52.520 PONG from pixel #94 via aware-subscribe rtt=580ms offset=671ms (pixel minus tab)
+11:56:54.100 PING from pixel #187 via aware-publish
+11:56:54.485 PONG from pixel #95 via aware-subscribe rtt=538ms offset=394ms (pixel minus tab)
+11:56:56.197 PING from pixel #189 via aware-publish
+11:56:56.199 PONG from pixel #96 via aware-subscribe rtt=245ms offset=553ms (pixel minus tab)
+11:56:58.159 PING from pixel #191 via aware-publish
+11:56:58.289 PONG from pixel #97 via aware-subscribe rtt=332ms offset=545ms (pixel minus tab)
+11:57:00.253 PING from pixel #193 via aware-publish
+11:57:00.387 PONG from pixel #98 via aware-subscribe rtt=428ms offset=590ms (pixel minus tab)
+11:57:02.357 PING from pixel #195 via aware-publish
+11:57:02.483 PONG from pixel #99 via aware-subscribe rtt=518ms offset=642ms (pixel minus tab)
+11:57:04.449 PING from pixel #197 via aware-publish
+11:57:04.581 PONG from pixel #100 via aware-subscribe rtt=612ms offset=681ms (pixel minus tab)
+11:57:06.163 PING from pixel #199 via aware-publish
+11:57:06.548 PONG from pixel #101 via aware-subscribe rtt=573ms offset=410ms (pixel minus tab)
+11:57:08.252 PING from pixel #201 via aware-publish
+11:57:08.255 PONG from pixel #102 via aware-subscribe rtt=276ms offset=550ms (pixel minus tab)
+11:57:10.217 PING from pixel #203 via aware-publish
+11:57:10.343 PONG from pixel #103 via aware-subscribe rtt=361ms offset=566ms (pixel minus tab)
+11:57:12.316 PING from pixel #205 via aware-publish
+11:57:12.448 PONG from pixel #104 via aware-subscribe rtt=461ms offset=608ms (pixel minus tab)
+11:57:14.417 PING from pixel #207 via aware-publish
+11:57:14.547 PONG from pixel #105 via aware-subscribe rtt=555ms offset=650ms (pixel minus tab)
+11:57:16.510 PING from pixel #209 via aware-publish
+11:57:16.512 PONG from pixel #106 via aware-subscribe rtt=515ms offset=448ms (pixel minus tab)
+11:57:18.603 PING from pixel #211 via aware-publish
+11:57:18.606 PONG from pixel #107 via aware-subscribe rtt=604ms offset=445ms (pixel minus tab)
+11:57:20.312 PING from pixel #213 via aware-publish
+11:57:20.315 PONG from pixel #108 via aware-subscribe rtt=309ms offset=598ms (pixel minus tab)
+11:57:22.286 PING from pixel #215 via aware-publish
+11:57:22.406 PONG from pixel #109 via aware-subscribe rtt=396ms offset=579ms (pixel minus tab)
+11:57:24.376 PING from pixel #217 via aware-publish
+11:57:24.498 PONG from pixel #110 via aware-subscribe rtt=482ms offset=630ms (pixel minus tab)
+11:57:26.468 PONG from pixel #111 via aware-subscribe rtt=447ms offset=400ms (pixel minus tab)
+11:57:26.472 PING from pixel #219 via aware-publish
+11:57:28.565 PING from pixel #221 via aware-publish
+11:57:28.569 PONG from pixel #112 via aware-subscribe rtt=543ms offset=394ms (pixel minus tab)
+11:57:30.274 PONG from pixel #113 via aware-subscribe rtt=242ms offset=502ms (pixel minus tab)
+11:57:30.277 PING from pixel #223 via aware-publish
+11:57:32.365 PING from pixel #225 via aware-publish
+11:57:32.368 PONG from pixel #114 via aware-subscribe rtt=331ms offset=606ms (pixel minus tab)
+11:57:34.343 PING from pixel #227 via aware-publish
+11:57:34.463 PONG from pixel #115 via aware-subscribe rtt=422ms offset=601ms (pixel minus tab)
+11:57:36.431 PING from pixel #229 via aware-publish
+11:57:36.561 PONG from pixel #116 via aware-subscribe rtt=515ms offset=635ms (pixel minus tab)
+11:57:38.528 PONG from pixel #117 via aware-subscribe rtt=479ms offset=418ms (pixel minus tab)
+11:57:38.532 PING from pixel #231 via aware-publish
+11:57:40.239 PONG from pixel #118 via aware-subscribe rtt=186ms offset=532ms (pixel minus tab)
+11:57:40.626 PING from pixel #233 via aware-publish
+11:57:42.339 PONG from pixel #119 via aware-subscribe rtt=278ms offset=590ms (pixel minus tab)
+11:57:42.343 PING from pixel #235 via aware-publish
+11:57:44.431 PING from pixel #237 via aware-publish
+11:57:44.433 PONG from pixel #120 via aware-subscribe rtt=368ms offset=628ms (pixel minus tab)
+11:57:46.395 PING from pixel #239 via aware-publish
+11:57:46.524 PONG from pixel #121 via aware-subscribe rtt=453ms offset=610ms (pixel minus tab)
+11:57:48.489 PING from pixel #241 via aware-publish
+11:57:48.619 PONG from pixel #122 via aware-subscribe rtt=541ms offset=655ms (pixel minus tab)
+11:57:50.598 PONG from pixel #123 via aware-subscribe rtt=516ms offset=405ms (pixel minus tab)
+11:57:50.601 PING from pixel #243 via aware-publish
+11:57:52.296 PONG from pixel #124 via aware-subscribe rtt=210ms offset=532ms (pixel minus tab)
+11:57:52.686 PING from pixel #245 via aware-publish
+11:57:54.392 PONG from pixel #125 via aware-subscribe rtt=301ms offset=580ms (pixel minus tab)
+11:57:54.396 PING from pixel #247 via aware-publish
+11:57:56.486 PING from pixel #249 via aware-publish
+11:57:56.488 PONG from pixel #126 via aware-subscribe rtt=391ms offset=642ms (pixel minus tab)
+11:57:58.453 PING from pixel #251 via aware-publish
+11:57:58.582 PONG from pixel #127 via aware-subscribe rtt=480ms offset=622ms (pixel minus tab)
+11:58:00.550 PING from pixel #253 via aware-publish
+11:58:00.684 PONG from pixel #128 via aware-subscribe rtt=578ms offset=667ms (pixel minus tab)
+11:58:02.642 PONG from pixel #129 via aware-subscribe rtt=532ms offset=442ms (pixel minus tab)
+11:58:02.646 PING from pixel #255 via aware-publish
+11:58:04.346 PONG from pixel #130 via aware-subscribe rtt=232ms offset=561ms (pixel minus tab)
+11:58:04.739 PING from pixel #257 via aware-publish
+11:58:06.450 PING from pixel #259 via aware-publish
+11:58:06.453 PONG from pixel #131 via aware-subscribe rtt=333ms offset=608ms (pixel minus tab)
+11:58:08.544 PING from pixel #261 via aware-publish
+11:58:08.546 PONG from pixel #132 via aware-subscribe rtt=419ms offset=645ms (pixel minus tab)
+11:58:10.518 PING from pixel #263 via aware-publish
+11:58:10.639 PONG from pixel #133 via aware-subscribe rtt=507ms offset=638ms (pixel minus tab)
+11:58:12.612 PING from pixel #265 via aware-publish
+11:58:12.741 PONG from pixel #134 via aware-subscribe rtt=605ms offset=679ms (pixel minus tab)
+11:58:14.707 PONG from pixel #135 via aware-subscribe rtt=560ms offset=455ms (pixel minus tab)
+11:58:14.710 PING from pixel #267 via aware-publish
+11:58:16.410 PONG from pixel #136 via aware-subscribe rtt=260ms offset=562ms (pixel minus tab)
+11:58:16.799 PING from pixel #269 via aware-publish
+11:58:18.506 PING from pixel #271 via aware-publish
+11:58:18.508 PONG from pixel #137 via aware-subscribe rtt=355ms offset=627ms (pixel minus tab)
+11:58:20.602 PONG from pixel #138 via aware-subscribe rtt=443ms offset=662ms (pixel minus tab)
+11:58:20.605 PING from pixel #273 via aware-publish
+11:58:22.572 PING from pixel #275 via aware-publish
+11:58:22.696 PONG from pixel #139 via aware-subscribe rtt=530ms offset=655ms (pixel minus tab)
+11:58:24.672 PONG from pixel #140 via aware-subscribe rtt=501ms offset=421ms (pixel minus tab)
+11:58:24.674 PING from pixel #277 via aware-publish
+11:58:26.763 PONG from pixel #141 via aware-subscribe rtt=585ms offset=472ms (pixel minus tab)
+11:58:26.767 PING from pixel #279 via aware-publish
+11:58:28.469 PONG from pixel #142 via aware-subscribe rtt=287ms offset=591ms (pixel minus tab)
+11:58:28.861 PING from pixel #281 via aware-publish
+11:58:30.568 PING from pixel #283 via aware-publish
+11:58:30.571 PONG from pixel #143 via aware-subscribe rtt=386ms offset=628ms (pixel minus tab)
+11:58:32.532 PING from pixel #285 via aware-publish
+11:58:32.662 PONG from pixel #144 via aware-subscribe rtt=468ms offset=609ms (pixel minus tab)
+11:58:34.625 PING from pixel #287 via aware-publish
+11:58:34.757 PONG from pixel #145 via aware-subscribe rtt=553ms offset=655ms (pixel minus tab)
+11:58:36.726 PONG from pixel #146 via aware-subscribe rtt=517ms offset=434ms (pixel minus tab)
+11:58:36.731 PING from pixel #289 via aware-publish
+11:58:38.434 PONG from pixel #147 via aware-subscribe rtt=218ms offset=541ms (pixel minus tab)
+11:58:38.827 PING from pixel #291 via aware-publish
+11:58:40.528 PONG from pixel #148 via aware-subscribe rtt=305ms offset=581ms (pixel minus tab)
+11:58:40.921 PING from pixel #293 via aware-publish
+11:58:42.627 PONG from pixel #149 via aware-subscribe rtt=401ms offset=581ms (pixel minus tab)
+11:58:42.631 PING from pixel #295 via aware-publish
+11:58:44.724 PING from pixel #297 via aware-publish
+11:58:44.729 PONG from pixel #150 via aware-subscribe rtt=500ms offset=643ms (pixel minus tab)
+11:58:46.696 PING from pixel #299 via aware-publish
+11:58:46.818 PONG from pixel #151 via aware-subscribe rtt=582ms offset=670ms (pixel minus tab)
+11:58:48.783 PONG from pixel #152 via aware-subscribe rtt=541ms offset=447ms (pixel minus tab)
+11:58:48.787 PING from pixel #301 via aware-publish
+11:58:50.487 PONG from pixel #153 via aware-subscribe rtt=239ms offset=562ms (pixel minus tab)
+11:58:50.881 PING from pixel #303 via aware-publish
+11:58:52.580 PONG from pixel #154 via aware-subscribe rtt=327ms offset=610ms (pixel minus tab)
+11:58:52.585 PING from pixel #305 via aware-publish
+11:58:54.687 PING from pixel #307 via aware-publish
+11:58:54.689 PONG from pixel #155 via aware-subscribe rtt=434ms offset=664ms (pixel minus tab)
+11:58:56.782 PING from pixel #309 via aware-publish
+11:58:56.784 PONG from pixel #156 via aware-subscribe rtt=524ms offset=657ms (pixel minus tab)
+11:58:58.753 PONG from pixel #157 via aware-subscribe rtt=489ms offset=411ms (pixel minus tab)
+11:58:58.757 PING from pixel #311 via aware-publish
+11:59:00.448 PONG from pixel #158 via aware-subscribe rtt=177ms offset=471ms (pixel minus tab)
+11:59:00.841 PING from pixel #313 via aware-publish
+11:59:02.552 PONG from pixel #159 via aware-subscribe rtt=273ms offset=568ms (pixel minus tab)
+11:59:02.939 PING from pixel #315 via aware-publish
+11:59:04.649 PONG from pixel #160 via aware-subscribe rtt=364ms offset=617ms (pixel minus tab)
+11:59:04.652 PING from pixel #317 via aware-publish
+11:59:06.745 PONG from pixel #161 via aware-subscribe rtt=451ms offset=675ms (pixel minus tab)
+11:59:06.748 PING from pixel #319 via aware-publish
+11:59:08.707 PING from pixel #321 via aware-publish
+11:59:08.838 PONG from pixel #162 via aware-subscribe rtt=541ms offset=650ms (pixel minus tab)
+11:59:10.802 PONG from pixel #163 via aware-subscribe rtt=500ms offset=431ms (pixel minus tab)
+11:59:10.805 PING from pixel #323 via aware-publish
+11:59:12.507 PONG from pixel #164 via aware-subscribe rtt=203ms offset=542ms (pixel minus tab)
+11:59:12.904 PING from pixel #325 via aware-publish
+11:59:14.611 PONG from pixel #165 via aware-subscribe rtt=299ms offset=535ms (pixel minus tab)
+11:59:15.001 PING from pixel #327 via aware-publish
+11:59:16.704 PONG from pixel #166 via aware-subscribe rtt=388ms offset=636ms (pixel minus tab)
+11:59:16.708 PING from pixel #329 via aware-publish
+11:59:18.800 PONG from pixel #167 via aware-subscribe rtt=477ms offset=617ms (pixel minus tab)
+11:59:18.804 PING from pixel #331 via aware-publish
+11:59:20.766 PING from pixel #333 via aware-publish
+11:59:20.894 PONG from pixel #168 via aware-subscribe rtt=564ms offset=662ms (pixel minus tab)
+11:59:22.865 PONG from pixel #169 via aware-subscribe rtt=531ms offset=439ms (pixel minus tab)
+11:59:22.868 PING from pixel #335 via aware-publish
+11:59:24.571 PONG from pixel #170 via aware-subscribe rtt=233ms offset=558ms (pixel minus tab)
+11:59:24.960 PING from pixel #337 via aware-publish
+11:59:26.662 PONG from pixel #171 via aware-subscribe rtt=321ms offset=606ms (pixel minus tab)
+11:59:27.058 PING from pixel #339 via aware-publish
+11:59:28.762 PONG from pixel #172 via aware-subscribe rtt=415ms offset=642ms (pixel minus tab)
+11:59:28.766 PING from pixel #341 via aware-publish
+11:59:30.856 PING from pixel #343 via aware-publish
+11:59:30.859 PONG from pixel #173 via aware-subscribe rtt=506ms offset=693ms (pixel minus tab)
+11:59:32.834 PING from pixel #345 via aware-publish
+11:59:32.951 PONG from pixel #174 via aware-subscribe rtt=592ms offset=685ms (pixel minus tab)
+11:59:34.920 PING from pixel #347 via aware-publish
+11:59:34.922 PONG from pixel #175 via aware-subscribe rtt=561ms offset=454ms (pixel minus tab)
+11:59:36.617 PONG from pixel #176 via aware-subscribe rtt=252ms offset=582ms (pixel minus tab)
+11:59:37.018 PING from pixel #349 via aware-publish
+11:59:38.728 PONG from pixel #177 via aware-subscribe rtt=357ms offset=625ms (pixel minus tab)
+11:59:39.118 PING from pixel #351 via aware-publish
+11:59:40.825 PONG from pixel #178 via aware-subscribe rtt=448ms offset=603ms (pixel minus tab)
+11:59:40.830 PING from pixel #353 via aware-publish
+11:59:42.789 PING from pixel #355 via aware-publish
+11:59:42.918 PONG from pixel #179 via aware-subscribe rtt=536ms offset=650ms (pixel minus tab)
+11:59:44.883 PONG from pixel #180 via aware-subscribe rtt=495ms offset=427ms (pixel minus tab)
+11:59:44.886 PING from pixel #357 via aware-publish
+11:59:46.591 PONG from pixel #181 via aware-subscribe rtt=198ms offset=535ms (pixel minus tab)
+11:59:46.978 PING from pixel #359 via aware-publish
+11:59:48.685 PONG from pixel #182 via aware-subscribe rtt=289ms offset=588ms (pixel minus tab)
+11:59:49.079 PING from pixel #361 via aware-publish
+11:59:50.786 PONG from pixel #183 via aware-subscribe rtt=384ms offset=645ms (pixel minus tab)
+11:59:51.175 PING from pixel #363 via aware-publish
+11:59:52.883 PING from pixel #365 via aware-publish
+11:59:52.887 PONG from pixel #184 via aware-subscribe rtt=481ms offset=683ms (pixel minus tab)
+11:59:54.981 PING from pixel #367 via aware-publish
+11:59:54.984 PONG from pixel #185 via aware-subscribe rtt=571ms offset=722ms (pixel minus tab)
+11:59:56.946 PONG from pixel #186 via aware-subscribe rtt=523ms offset=433ms (pixel minus tab)
+11:59:56.950 PING from pixel #369 via aware-publish
+11:59:58.646 PONG from pixel #187 via aware-subscribe rtt=215ms offset=547ms (pixel minus tab)
+11:59:59.035 PING from pixel #371 via aware-publish
+12:00:00.618 PONG from pixel #188 via aware-subscribe rtt=184ms offset=592ms (pixel minus tab)
+12:00:01.132 PING from pixel #373 via aware-publish
+12:00:02.840 PONG from pixel #189 via aware-subscribe rtt=402ms offset=582ms (pixel minus tab)
+12:00:03.244 PING from pixel #375 via aware-publish
+12:00:04.941 PONG from pixel #190 via aware-subscribe rtt=498ms offset=623ms (pixel minus tab)
+12:00:04.945 PING from pixel #377 via aware-publish
+12:00:06.903 PING from pixel #379 via aware-publish
+12:00:06.905 PONG from pixel #191 via aware-subscribe rtt=457ms offset=622ms (pixel minus tab)
+12:00:08.464 aware message #388 failed
+12:00:09.000 PING from pixel #381 via aware-publish
+12:00:09.251 default network up: 110
+12:00:09.252 default network 110 wifi=true internet=false
+12:00:09.482 default network 110 wifi=true internet=true
+12:00:10.704 PONG from pixel #193 via aware-subscribe rtt=244ms offset=502ms (pixel minus tab)
+12:00:11.093 PING from pixel #383 via aware-publish
+12:00:11.829 default network 110 wifi=true internet=true
+12:00:12.797 PONG from pixel #194 via aware-subscribe rtt=332ms offset=551ms (pixel minus tab)
+12:00:13.191 PING from pixel #385 via aware-publish
+12:00:14.898 PONG from pixel #195 via aware-subscribe rtt=430ms offset=593ms (pixel minus tab)
+12:00:14.902 PING from pixel #387 via aware-publish
+12:00:16.874 PONG from pixel #196 via aware-subscribe rtt=403ms offset=698ms (pixel minus tab)
+12:00:16.994 PING from pixel #389 via aware-publish
+12:00:18.961 PONG from pixel #197 via aware-subscribe rtt=487ms offset=368ms (pixel minus tab)
+12:00:18.963 PING from pixel #391 via aware-publish
+12:00:20.664 PONG from pixel #198 via aware-subscribe rtt=186ms offset=474ms (pixel minus tab)
+12:00:21.061 PING from pixel #393 via aware-publish
+12:00:22.764 PONG from pixel #199 via aware-subscribe rtt=282ms offset=523ms (pixel minus tab)
+12:00:23.157 PING from pixel #395 via aware-publish
+12:00:24.866 PONG from pixel #200 via aware-subscribe rtt=380ms offset=565ms (pixel minus tab)
+12:00:25.257 PING from pixel #397 via aware-publish
+12:00:26.960 PONG from pixel #201 via aware-subscribe rtt=472ms offset=619ms (pixel minus tab)
+12:00:26.963 PING from pixel #399 via aware-publish
+12:00:29.055 PING from pixel #401 via aware-publish
+12:00:29.057 PONG from pixel #202 via aware-subscribe rtt=567ms offset=665ms (pixel minus tab)
+12:00:31.021 PONG from pixel #203 via aware-subscribe rtt=526ms offset=382ms (pixel minus tab)
+12:00:31.024 PING from pixel #403 via aware-publish
+12:00:32.725 PONG from pixel #204 via aware-subscribe rtt=224ms offset=500ms (pixel minus tab)
+12:00:33.120 PING from pixel #405 via aware-publish
+12:00:34.822 PONG from pixel #205 via aware-subscribe rtt=318ms offset=544ms (pixel minus tab)
+12:00:35.212 PING from pixel #407 via aware-publish
+12:00:36.916 PONG from pixel #206 via aware-subscribe rtt=406ms offset=595ms (pixel minus tab)
+12:00:37.311 PING from pixel #409 via aware-publish
+12:00:39.014 PONG from pixel #207 via aware-subscribe rtt=499ms offset=646ms (pixel minus tab)
+12:00:39.017 PING from pixel #411 via aware-publish
+12:00:40.983 PONG from pixel #208 via aware-subscribe rtt=465ms offset=438ms (pixel minus tab)
+12:00:40.986 PING from pixel #413 via aware-publish

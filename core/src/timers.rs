@@ -1,0 +1,1497 @@
+//! The group's shared timers, and what Google Clock should hold for them on each device.
+//!
+//! A timer is shared from the moment it starts until it is reset, deleted, or stopped after it
+//! rang. Its origin holds it as its own timer, the one a person started in Clock. Every other
+//! device together with the origin holds a copy: a timer the app starts with `SET_TIMER` for the
+//! time left, labelled `<label> ·<id>`. A copy started that way deletes itself once it has rung
+//! and been stopped. An origin that has lost its own timer (stopped by a stop from elsewhere
+//! while a person added a minute there, or a timer made on kaylee for it) holds a copy too.
+//!
+//! A [`TimerBook`] holds the timers and this device's ledger of the timers in its Clock. It turns
+//! what the app sees of Clock's timers into timer changes, and works out the next request.
+//!
+//! Clock can change a timer in only a few ways, and only some of them from the background:
+//! - `SET_TIMER` starts one, for whole seconds;
+//! - its timers notification has buttons for one timer only while that timer is the only one
+//!   running or paused (Pause and Add 1 min; Resume and Reset). With several it has only "Reset
+//!   all", which resets paused ones too, and no request makes a paused timer;
+//! - Clock's screen, while it is open, has every button on every timer's card.
+//!
+//! So a timer here that no longer matches its shared timer is changed in place when it can be:
+//! on Clock's screen, or by its notification's buttons when it is the only one. Otherwise, if
+//! every timer here is a copy, the app resets them all and starts again those still wanted; if
+//! not, it leaves the person's own timers alone, starts a right copy beside the wrong one, and
+//! presses Stop on the wrong one the moment it rings. Reset copies stay in Clock's list, and only
+//! Clock's screen deletes them, so the app does that the next time Clock is open.
+//!
+//! Illustrative, a timer as it travels: the Pixel's "Pasta", 10 minutes from 12:00 UTC:
+//!
+//! ```json
+//! {"id":"m2d","o":"5pix9x","l":"Pasta","e":1798372200000,"s":[1798371600000,0,"5pix9x"]}
+//! ```
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::hlc::Hlc;
+use crate::items::{ClockRequest, Ctx, TAG, tag_of};
+use crate::msg::{self, Stamp};
+
+/// How far apart two ends may be and still be the same: Clock starts a timer for whole seconds,
+/// and device clocks differ by up to 2 s.
+pub const TIMER_SLACK_MS: i64 = 3_000;
+
+/// The least time left for which a copy is started.
+pub const MIN_START_MS: i64 = 2_000;
+
+/// How long an ended timer is kept, so that a device coming back can't bring it back.
+pub const KEEP_TIMER_MS: i64 = 86_400_000;
+
+/// The label a copy of an unlabelled timer carries before its tag.
+pub const NO_TIMER_LABEL: &str = "Timer";
+
+/// What one press of Add 1 min adds.
+const MINUTE_MS: i64 = 60_000;
+
+/// The most presses of Add 1 min used to bring a timer here to its shared end; past that, the
+/// timer is replaced.
+const MAX_ADD_PRESSES: i64 = 10;
+
+/// One shared timer, as every device holds it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Timer {
+    /// Three letters and digits, made by whoever started it; also the tag in its copies'
+    /// labels.
+    pub id: String,
+    /// The device it belongs to: where it was started, or the device it was made on kaylee for.
+    pub o: String,
+    /// The label, as [`msg::label`] cuts it; empty if none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub l: String,
+    /// When it reaches zero, in milliseconds since 1970, while it runs; 0 while paused.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub e: i64,
+    /// What is left, in milliseconds, while paused; 0 while it runs.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub p: i64,
+    /// True once it has ended: reset, deleted, or stopped after it rang.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub rm: bool,
+    /// When a person last changed it: the larger stamp wins.
+    pub s: Stamp,
+}
+
+impl Timer {
+    /// Checks whether it runs: not ended, and not paused.
+    pub fn running(&self) -> bool {
+        !self.rm && self.p == 0 && self.e > 0
+    }
+
+    /// Checks whether it is paused.
+    pub fn paused(&self) -> bool {
+        !self.rm && self.p > 0
+    }
+
+    /// Checks whether it has yet to ring: paused, or running with its end ahead.
+    pub fn live(&self, now: i64) -> bool {
+        self.paused() || (self.running() && self.e > now)
+    }
+
+    /// Gets the label its copies carry: its own, or "Timer", then the tag.
+    pub fn copy_label(&self) -> String {
+        let l = if self.l.is_empty() {
+            NO_TIMER_LABEL
+        } else {
+            &self.l
+        };
+        format!("{l}{TAG}{}", self.id)
+    }
+
+    /// Checks whether it can be forgotten: ended, or rung, more than [`KEEP_TIMER_MS`] ago.
+    fn old(&self, now: i64) -> bool {
+        let since = if self.rm || self.p == 0 {
+            self.s.0.max(self.e)
+        } else {
+            return false;
+        };
+        now - since >= KEEP_TIMER_MS
+    }
+}
+
+/// What a timer in Clock is doing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
+pub enum TimerState {
+    /// Counting down.
+    Running,
+    /// Paused.
+    Paused,
+    /// Reset: in Clock's list at its full length, not counting.
+    Reset,
+    /// Ringing: it reached zero, and no one has stopped it yet.
+    Ringing,
+}
+
+/// One timer as the app sees it in Clock: on its notifications, or on its screen.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SeenTimer {
+    /// Its label as Clock shows it; empty where Clock hides it, as the notification does for a
+    /// paused timer.
+    pub label: String,
+    /// What it is doing.
+    pub state: TimerState,
+    /// When it reaches zero, in milliseconds since 1970, while it runs or rings; 0 otherwise.
+    pub end: i64,
+    /// What is left, in milliseconds, while it is paused; 0 otherwise.
+    pub left: i64,
+}
+
+/// A button on a timer, on Clock's notification or on its card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum TimerButton {
+    /// Pause.
+    Pause,
+    /// Resume: "Resume" on the notification, "Start" on the card.
+    Resume,
+    /// Add 1 min: "+1:00" on the card.
+    AddMinute,
+    /// Reset: it stays in Clock's list at its full length.
+    Reset,
+    /// The notification's "Reset all" while several timers run: resets every one that hasn't
+    /// rung, paused ones too.
+    ResetAll,
+    /// Delete, on the card only.
+    Delete,
+}
+
+/// One timer in this device's Clock, as the app last saw or left it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClockTimer {
+    /// Its label in Clock.
+    pub l: String,
+    /// When it reaches zero, in milliseconds since 1970, while it runs or rings; 0 otherwise.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub e: i64,
+    /// What is left, in milliseconds, while it is paused; 0 otherwise. With `e`, also 0 for a
+    /// reset copy left in Clock's list.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub p: i64,
+    /// The id of the shared timer it stands for; empty for one that stands for none (a copy
+    /// reset, or one whose timer ended while this device was away), which the app removes.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub t: String,
+    /// True for a person's own timer; false for a copy the app started.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub own: bool,
+    /// True once a person's hand ended its ring on this device.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub stopped: bool,
+}
+
+impl ClockTimer {
+    /// Checks whether it is a reset copy left in Clock's list.
+    fn reset(&self) -> bool {
+        self.e == 0 && self.p == 0
+    }
+
+    /// Checks whether it rang: its end has come, so it rings or has rung.
+    fn rang(&self, now: i64) -> bool {
+        self.e > 0 && self.e <= now
+    }
+
+    /// Checks whether it has yet to ring: running with its end ahead, or paused. Only these
+    /// show on Clock's timers notification, and count for its buttons.
+    fn unexpired(&self, now: i64) -> bool {
+        self.p > 0 || self.e > now
+    }
+
+    /// Gets how much is left, in milliseconds; a reset one sorts last.
+    fn left(&self, now: i64) -> i64 {
+        match (self.e, self.p) {
+            (0, 0) => i64::MAX / 4,
+            (0, p) => p,
+            (e, _) => e - now,
+        }
+    }
+
+    /// Gets what it does, as a card on Clock's screen shows it.
+    fn state(&self, now: i64) -> TimerState {
+        if self.reset() {
+            TimerState::Reset
+        } else if self.p > 0 {
+            TimerState::Paused
+        } else if self.e <= now {
+            TimerState::Ringing
+        } else {
+            TimerState::Running
+        }
+    }
+}
+
+/// What a request changes in the ledger once it takes effect.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TimerAfter {
+    /// The timer that was so is now so, or gone from Clock (`None`).
+    Set(ClockTimer, Option<ClockTimer>),
+    /// A copy started.
+    Add(ClockTimer),
+    /// Every timer that hadn't rung was reset: the copies stay in Clock's list, reset.
+    ResetAll,
+}
+
+/// One request to Clock about timers, and what it changes once it takes effect.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TimerOp {
+    /// The id of the shared timer it is for; empty for tidying that no timer is held by.
+    pub timer: String,
+    /// The request.
+    pub req: ClockRequest,
+    /// What it changes in the ledger.
+    pub then: TimerAfter,
+}
+
+/// What Clock should hold here for one timer in its ledger.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Want {
+    /// Running, reaching zero then.
+    Run(i64),
+    /// Paused.
+    Pause,
+    /// Left as it is: it rings now, or is about to.
+    Keep,
+    /// Nothing: it goes.
+    Gone,
+}
+
+/// The ways this device can change one timer in Clock now.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reach {
+    /// On Clock's screen.
+    Screen,
+    /// With the notification's buttons, as it is the only timer.
+    Alone,
+    /// Neither: only "Reset all", if every timer here is a copy.
+    None,
+}
+
+/// The group's timers, and this device's ledger of the timers in its Clock.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimerBook {
+    /// Every timer, by id.
+    #[serde(default)]
+    pub timers: BTreeMap<String, Timer>,
+    /// The timers in this device's Clock that the app knows of: those that stand for a shared
+    /// timer, and copies left over to remove.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub clock: Vec<ClockTimer>,
+}
+
+impl TimerBook {
+    /// Merges a timer heard from another device and returns true if it changed anything.
+    ///
+    /// * `now` - Now, in milliseconds since 1970: a timer that ended more than
+    ///   [`KEEP_TIMER_MS`] ago is not taken back.
+    pub fn merge(&mut self, now: i64, t: Timer) -> bool {
+        if t.old(now) {
+            return false;
+        }
+        match self.timers.get(&t.id) {
+            Some(o) if o.s >= t.s => false,
+            _ => {
+                self.timers.insert(t.id.clone(), t);
+                true
+            }
+        }
+    }
+
+    /// Takes in Clock's timers as the app sees them, and returns the timers a person changed
+    /// here, to share.
+    ///
+    /// * `seen` - The timers seen.
+    /// * `whole` - True if `seen` is every timer that runs, is paused or rings, as Clock's
+    ///   notifications show them: one missing went. False if it is what Clock's screen shows,
+    ///   which may be only some.
+    pub fn seen(
+        &mut self,
+        ctx: &Ctx,
+        hlc: &mut Hlc,
+        seen: &[SeenTimer],
+        whole: bool,
+    ) -> Vec<Timer> {
+        let now = ctx.now;
+        let mut used = vec![false; self.clock.len()];
+        let mut pairs: Vec<(Option<usize>, &SeenTimer)> = Vec::new();
+        let labelled = seen.iter().filter(|s| !s.label.is_empty());
+        let hidden = seen.iter().filter(|s| s.label.is_empty());
+        for s in labelled.chain(hidden) {
+            let best = self
+                .clock
+                .iter()
+                .enumerate()
+                .filter(|(i, c)| !used[*i] && matches(c, s, now))
+                .min_by_key(|(_, c)| (c.left(now) - seen_left(s, now)).abs())
+                .map(|(i, _)| i);
+            if let Some(i) = best {
+                used[i] = true;
+            }
+            pairs.push((best, s));
+        }
+        let mut changed: BTreeMap<String, Timer> = BTreeMap::new();
+        let mut gone: Vec<usize> = Vec::new();
+        let mut found: Vec<ClockTimer> = Vec::new();
+        for (i, s) in pairs {
+            let (t, drop) = match i {
+                Some(i) => self.update(ctx, hlc, i, s),
+                None => {
+                    let (c, t) = self.found(ctx, hlc, s);
+                    found.extend(c);
+                    (t, false)
+                }
+            };
+            changed.extend(t.map(|t| (t.id.clone(), t)));
+            if drop && let Some(i) = i {
+                gone.push(i);
+            }
+        }
+        if whole {
+            for i in 0..used.len() {
+                if used[i] || self.clock[i].reset() {
+                    continue;
+                }
+                let (t, drop) = self.went(ctx, hlc, i);
+                changed.extend(t.map(|t| (t.id.clone(), t)));
+                if drop {
+                    gone.push(i);
+                }
+            }
+        }
+        gone.sort_unstable();
+        gone.dedup();
+        for i in gone.into_iter().rev() {
+            self.clock.remove(i);
+        }
+        self.clock.extend(found);
+        changed.into_values().collect()
+    }
+
+    /// Updates a ledger timer from how it is seen, and returns its shared timer if that changed
+    /// (a difference the ledger doesn't expect is a person's doing), and true if the ledger
+    /// should forget the timer.
+    fn update(
+        &mut self,
+        ctx: &Ctx,
+        hlc: &mut Hlc,
+        i: usize,
+        s: &SeenTimer,
+    ) -> (Option<Timer>, bool) {
+        let now = ctx.now;
+        let c = self.clock[i].clone();
+        let mut next = c.clone();
+        match s.state {
+            TimerState::Reset => {
+                if c.reset() {
+                    return (None, false);
+                }
+                // A person reset it.
+                let t = self.end_timer(ctx, hlc, &c);
+                if !c.own {
+                    self.clock[i] = left_over(&c);
+                }
+                return (t, c.own);
+            }
+            TimerState::Running => {
+                next.e = s.end;
+                next.p = 0;
+                next.stopped = false;
+            }
+            TimerState::Paused => {
+                next.e = 0;
+                next.p = s.left;
+            }
+            TimerState::Ringing => {
+                if c.e > 0 && (c.e - s.end).abs() <= TIMER_SLACK_MS {
+                    return (None, false);
+                }
+                next.e = s.end;
+                next.p = 0;
+            }
+        }
+        if !s.label.is_empty() {
+            next.l = s.label.clone();
+        }
+        let person = match (c.state(now), s.state) {
+            (TimerState::Running, TimerState::Running) => (c.e - s.end).abs() > TIMER_SLACK_MS,
+            (TimerState::Ringing, TimerState::Running) => s.end > now,
+            (TimerState::Paused, TimerState::Paused)
+            | (TimerState::Reset, _)
+            | (_, TimerState::Ringing) => false,
+            _ => true,
+        };
+        if !person {
+            // Clock's own figure is the better one.
+            if c.state(now) == s.state || s.state == TimerState::Ringing {
+                self.clock[i] = next;
+            }
+            return (None, false);
+        }
+        self.clock[i] = next.clone();
+        let Some(t) = self.timers.get_mut(&c.t).filter(|t| !t.rm) else {
+            return (None, false);
+        };
+        t.e = next.e;
+        t.p = next.p;
+        t.s = hlc.stamp(now, ctx.me);
+        (Some(t.clone()), false)
+    }
+
+    /// Takes in a timer seen that the ledger doesn't hold, and returns its ledger entry and,
+    /// for one a person started here, its new shared timer.
+    fn found(
+        &mut self,
+        ctx: &Ctx,
+        hlc: &mut Hlc,
+        s: &SeenTimer,
+    ) -> (Option<ClockTimer>, Option<Timer>) {
+        let now = ctx.now;
+        let entry = |t: &str, own: bool| ClockTimer {
+            l: s.label.clone(),
+            e: if s.state == TimerState::Paused {
+                0
+            } else {
+                s.end
+            },
+            p: if s.state == TimerState::Paused {
+                s.left
+            } else {
+                0
+            },
+            t: t.to_string(),
+            own,
+            stopped: false,
+        };
+        if let Some(tag) = tag_of(&s.label) {
+            // A copy: held again if its timer still wants it, otherwise removed.
+            let wanted = self.timers.get(tag).is_some_and(|t| t.live(now))
+                && !self.clock.iter().any(|c| c.t == tag);
+            return match s.state {
+                TimerState::Ringing => (None, None),
+                TimerState::Reset => (Some(left_over(&entry("", false))), None),
+                _ => (Some(entry(if wanted { tag } else { "" }, false)), None),
+            };
+        }
+        if !matches!(s.state, TimerState::Running | TimerState::Paused) {
+            // A person's reset timer is no shared timer, and one ringing unseen before is
+            // left to ring.
+            return (None, None);
+        }
+        let id = self.new_id(now, ctx.me);
+        let t = Timer {
+            id: id.clone(),
+            o: ctx.me.to_string(),
+            l: msg::label(&s.label),
+            e: if s.state == TimerState::Running {
+                s.end
+            } else {
+                0
+            },
+            p: if s.state == TimerState::Paused {
+                s.left.max(1)
+            } else {
+                0
+            },
+            rm: false,
+            s: hlc.stamp(now, ctx.me),
+        };
+        self.timers.insert(id.clone(), t.clone());
+        (Some(entry(&id, true)), Some(t))
+    }
+
+    /// Takes note that a ledger timer is gone from Clock's notifications, and returns its shared
+    /// timer if a person ended it, and true if the ledger should forget the timer. A timer that
+    /// rang went because its ring was stopped; one that hadn't, because a person reset or
+    /// deleted it. A copy that hadn't rung is kept as left over, to delete on Clock's screen.
+    fn went(&mut self, ctx: &Ctx, hlc: &mut Hlc, i: usize) -> (Option<Timer>, bool) {
+        let now = ctx.now;
+        let c = self.clock[i].clone();
+        if c.rang(now + TIMER_SLACK_MS) {
+            // Stopped: a copy deletes itself; a person's own timer is reset in Clock's list,
+            // where it was before it ran.
+            let t = if c.stopped {
+                self.end_timer(ctx, hlc, &c)
+            } else {
+                None
+            };
+            return (t, true);
+        }
+        let t = self.end_timer(ctx, hlc, &c);
+        if !c.own {
+            self.clock[i] = left_over(&c);
+        }
+        (t, c.own)
+    }
+
+    /// Ends the shared timer a ledger timer stands for, as a person ended it here, unless the
+    /// shared timer already moved on from it. Returns it if it changed.
+    fn end_timer(&mut self, ctx: &Ctx, hlc: &mut Hlc, c: &ClockTimer) -> Option<Timer> {
+        if c.t.is_empty() {
+            return None;
+        }
+        let t = self.timers.get_mut(&c.t)?;
+        let same = if c.p > 0 {
+            t.paused()
+        } else {
+            t.running() && (t.e - c.e).abs() <= TIMER_SLACK_MS
+        };
+        if t.rm || !same {
+            return None;
+        }
+        t.rm = true;
+        t.s = hlc.stamp(ctx.now, ctx.me);
+        Some(t.clone())
+    }
+
+    /// Takes note that a person's hand ended a timer's ring on this device: once Clock's
+    /// notifications no longer show it, the timer has ended everywhere.
+    ///
+    /// * `label` - The ring's label.
+    /// * `at` - When it started ringing.
+    pub fn person_stopped(&mut self, label: &str, at: i64) {
+        if let Some(c) = self
+            .clock
+            .iter_mut()
+            .filter(|c| c.l == label && c.e > 0 && c.e <= at + TIMER_SLACK_MS)
+            .min_by_key(|c| (c.e - at).abs())
+        {
+            c.stopped = true;
+        }
+    }
+
+    /// Checks whether a timer that starts ringing here must be stopped at once: it no longer
+    /// stands for a shared timer that ends now. The app couldn't change or remove it in time.
+    ///
+    /// * `label` - The ring's label.
+    /// * `at` - When it started ringing.
+    pub fn must_silence(&self, ctx: &Ctx, label: &str, at: i64) -> bool {
+        let Some(c) = self
+            .clock
+            .iter()
+            .filter(|c| c.l == label && c.e > 0)
+            .min_by_key(|c| (c.e - at).abs())
+        else {
+            return false;
+        };
+        if (c.e - at).abs() > TIMER_SLACK_MS {
+            return false;
+        }
+        match self.timers.get(&c.t) {
+            _ if c.t.is_empty() => true,
+            None => false,
+            Some(t) => {
+                // Its end has come, so the timer no longer counts as live: only whether the
+                // two devices share now matters.
+                let held = c.own || t.o == ctx.me || (ctx.syncing && (ctx.together)(&t.o));
+                t.rm || !t.running() || (t.e - c.e).abs() > TIMER_SLACK_MS || !held
+            }
+        }
+    }
+
+    /// Applies what a request changed, once it took effect.
+    ///
+    /// * `op` - The request.
+    /// * `now` - When it took effect, in milliseconds since 1970.
+    pub fn done(&mut self, op: &TimerOp, now: i64) {
+        match &op.then {
+            TimerAfter::Set(was, to) => {
+                if let Some(i) = self.find(was, now) {
+                    match to {
+                        Some(to) => self.clock[i] = to.clone(),
+                        None => {
+                            self.clock.remove(i);
+                        }
+                    }
+                }
+            }
+            TimerAfter::Add(c) => {
+                // A reset copy with the same label and length is started again, not a new one.
+                if let Some(i) = self.clock.iter().position(|o| o.reset() && o.l == c.l) {
+                    self.clock.remove(i);
+                }
+                self.clock.push(c.clone());
+            }
+            TimerAfter::ResetAll => {
+                for c in &mut self.clock {
+                    if !c.own && c.unexpired(now) {
+                        *c = left_over(c);
+                    }
+                }
+                self.clock.retain(|c| !(c.own && c.unexpired(now)));
+            }
+        }
+    }
+
+    /// Gets the ledger timer a request was worked out for: the same label, shared timer and
+    /// kind, the nearest in time left.
+    fn find(&self, was: &ClockTimer, now: i64) -> Option<usize> {
+        (0..self.clock.len())
+            .filter(|&i| {
+                let c = &self.clock[i];
+                (c.l.as_str(), c.t.as_str(), c.own, c.reset())
+                    == (was.l.as_str(), was.t.as_str(), was.own, was.reset())
+            })
+            .min_by_key(|&i| (self.clock[i].left(now) - was.left(now)).abs())
+    }
+
+    /// Forgets timers that ended more than [`KEEP_TIMER_MS`] ago, and ledger timers that rang
+    /// over an hour ago and were never seen to go. Returns true if anything went.
+    pub fn expire(&mut self, now: i64) -> bool {
+        let before = (self.timers.len(), self.clock.len());
+        self.timers.retain(|_, t| !t.old(now));
+        self.clock
+            .retain(|c| !(c.e > 0 && now - c.e > 3_600_000 && c.p == 0));
+        before != (self.timers.len(), self.clock.len())
+    }
+
+    /// Checks whether a timer should be shared with this device now: live, made elsewhere, and
+    /// its origin together with this one.
+    fn shares(ctx: &Ctx, t: &Timer) -> bool {
+        t.live(ctx.now) && t.o != ctx.me && ctx.syncing && (ctx.together)(&t.o)
+    }
+
+    /// Gets what Clock should hold here for each ledger timer, the ledger timer that stands for
+    /// each shared timer, and the shared timers wanted here that nothing stands for yet.
+    fn plan(&self, ctx: &Ctx) -> (Vec<Want>, Vec<&Timer>) {
+        let now = ctx.now;
+        let reach = self.reach(ctx);
+        let mut wants = vec![Want::Gone; self.clock.len()];
+        let mut starts = Vec::new();
+        for t in self.timers.values() {
+            let wanted = t.live(now) && (t.o == ctx.me || Self::shares(ctx, t));
+            let mine: Vec<usize> = (0..self.clock.len())
+                .filter(|&i| self.clock[i].t == t.id && !self.clock[i].reset())
+                .collect();
+            // A timer that rings, or is about to, is left to the stop rule.
+            for &i in &mine {
+                let c = &self.clock[i];
+                if c.rang(now) || (c.e > 0 && c.e - now <= MIN_START_MS && fits_end(t, c)) {
+                    wants[i] = Want::Keep;
+                }
+            }
+            if !wanted {
+                continue;
+            }
+            let fit = |i: &usize| {
+                let c = &self.clock[*i];
+                wants[*i] == Want::Gone && fits(t, c, now, reach)
+            };
+            // A person's own timer first, then the copy nearest to the shared timer.
+            let best = mine
+                .iter()
+                .filter(|i| fit(i))
+                .min_by_key(|&&i| {
+                    let c = &self.clock[i];
+                    (!c.own, (c.left(now) - left_of(t, now)).abs())
+                })
+                .copied();
+            match best {
+                Some(i) => {
+                    wants[i] = if t.paused() {
+                        Want::Pause
+                    } else {
+                        Want::Run(t.e)
+                    }
+                }
+                None if t.running() && t.e - now > MIN_START_MS => starts.push(t),
+                None => {}
+            }
+        }
+        (wants, starts)
+    }
+
+    /// Gets how this device can change one timer in Clock now.
+    fn reach(&self, ctx: &Ctx) -> Reach {
+        if ctx.clock_open {
+            Reach::Screen
+        } else if self.clock.iter().filter(|c| c.unexpired(ctx.now)).count() == 1 {
+            Reach::Alone
+        } else {
+            Reach::None
+        }
+    }
+
+    /// Gets every request Clock needs now for timers, in the order to make them: changes to
+    /// timers here, then copies to start, then copies left over to delete. The app makes one at
+    /// a time; after each, the list is worked out again.
+    pub fn ops(&self, ctx: &Ctx) -> Vec<TimerOp> {
+        let now = ctx.now;
+        let reach = self.reach(ctx);
+        let (wants, starts) = self.plan(ctx);
+        let mut ops = Vec::new();
+        let mut reset_all = false;
+        for (c, want) in self.clock.iter().zip(&wants) {
+            if c.reset() {
+                continue;
+            }
+            let op = match (*want, c.state(now)) {
+                (Want::Run(e), TimerState::Running) if (e - c.e).abs() <= TIMER_SLACK_MS => None,
+                (Want::Run(e), TimerState::Running) => Some(press(
+                    c,
+                    now,
+                    reach,
+                    TimerButton::AddMinute,
+                    ClockTimer {
+                        e: c.e + MINUTE_MS,
+                        ..c.clone()
+                    },
+                    e,
+                )),
+                (Want::Run(e), TimerState::Paused) => Some(press(
+                    c,
+                    now,
+                    reach,
+                    TimerButton::Resume,
+                    ClockTimer {
+                        e: now + c.p,
+                        p: 0,
+                        ..c.clone()
+                    },
+                    e,
+                )),
+                (Want::Pause, TimerState::Running) => Some(press(
+                    c,
+                    now,
+                    reach,
+                    TimerButton::Pause,
+                    ClockTimer {
+                        e: 0,
+                        p: (c.e - now).max(1),
+                        ..c.clone()
+                    },
+                    0,
+                )),
+                (Want::Gone, TimerState::Ringing) => None,
+                (Want::Gone, _) => match reach {
+                    Reach::None => {
+                        // Every timer here a copy: reset them all and start again those still
+                        // wanted. Otherwise the person's own timers are left alone, and this
+                        // one is stopped when it rings.
+                        reset_all = !self.clock.iter().any(|o| o.own && o.unexpired(now));
+                        None
+                    }
+                    _ => Some(remove(c, reach, now)),
+                },
+                // Kept, paused already, or ringing or reset with nothing to press.
+                _ => None,
+            };
+            ops.extend(op.flatten().map(|req_then| TimerOp {
+                timer: c.t.clone(),
+                req: req_then.0,
+                then: req_then.1,
+            }));
+        }
+        if reset_all && ops.is_empty() {
+            ops.push(TimerOp {
+                timer: String::new(),
+                req: ClockRequest::PressTimer {
+                    label: String::new(),
+                    button: TimerButton::ResetAll,
+                },
+                then: TimerAfter::ResetAll,
+            });
+            return ops;
+        }
+        for t in starts {
+            let secs = ((t.e - now + 500) / 1000).clamp(1, 86_400);
+            ops.push(TimerOp {
+                timer: t.id.clone(),
+                req: ClockRequest::StartTimer {
+                    seconds: secs as u32,
+                    label: t.copy_label(),
+                },
+                then: TimerAfter::Add(ClockTimer {
+                    l: t.copy_label(),
+                    e: now + secs * 1000,
+                    p: 0,
+                    t: t.id.clone(),
+                    own: false,
+                    stopped: false,
+                }),
+            });
+        }
+        if ctx.clock_open {
+            for c in self.clock.iter().filter(|c| c.reset()) {
+                ops.push(TimerOp {
+                    timer: String::new(),
+                    req: ClockRequest::TimerCard {
+                        label: c.l.clone(),
+                        state: TimerState::Reset,
+                        button: TimerButton::Delete,
+                    },
+                    then: TimerAfter::Set(c.clone(), None),
+                });
+            }
+        }
+        ops
+    }
+
+    /// Gets the copies this device holds, by the id of the device each timer belongs to: they
+    /// go once that device has been apart 5 minutes.
+    pub fn copies_from(&self) -> Vec<&str> {
+        self.clock
+            .iter()
+            .filter(|c| !c.own && !c.reset())
+            .filter_map(|c| self.timers.get(&c.t).map(|t| t.o.as_str()))
+            .collect()
+    }
+
+    /// Checks whether this device's Clock holds a timer for a shared timer now.
+    pub fn holds(&self, id: &str, now: i64) -> bool {
+        self.clock
+            .iter()
+            .any(|c| c.t == id && (c.unexpired(now) || c.rang(now)))
+    }
+
+    /// Starts a shared timer, as kaylee's command and MCP tools do: it belongs to `o`.
+    ///
+    /// * `o` - The id of the device it belongs to.
+    /// * `label` - Its label; empty for none.
+    /// * `secs` - How long it runs, in seconds.
+    pub fn start(&mut self, ctx: &Ctx, hlc: &mut Hlc, o: &str, label: &str, secs: u32) -> Timer {
+        let id = self.new_id(ctx.now, ctx.me);
+        let t = Timer {
+            id: id.clone(),
+            o: o.to_string(),
+            l: msg::label(label),
+            e: ctx.now + i64::from(secs) * 1000,
+            p: 0,
+            rm: false,
+            s: hlc.stamp(ctx.now, ctx.me),
+        };
+        self.timers.insert(id, t.clone());
+        t
+    }
+
+    /// Pauses, resumes or ends a shared timer, as kaylee's command and MCP tools do, and returns
+    /// it if it changed.
+    pub fn set(&mut self, ctx: &Ctx, hlc: &mut Hlc, id: &str, to: TimerChange) -> Option<Timer> {
+        let now = ctx.now;
+        let t = self.timers.get_mut(id)?;
+        match to {
+            TimerChange::Pause if t.running() && t.e > now => {
+                t.p = t.e - now;
+                t.e = 0;
+            }
+            TimerChange::Resume if t.paused() => {
+                t.e = now + t.p;
+                t.p = 0;
+            }
+            TimerChange::End if !t.rm => t.rm = true,
+            _ => return None,
+        }
+        t.s = hlc.stamp(now, ctx.me);
+        Some(t.clone())
+    }
+
+    /// Makes an id no timer has: three letters and digits.
+    fn new_id(&self, now: i64, me: &str) -> String {
+        const ABC: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
+        (0u32..)
+            .map(|n| {
+                let mut x = crate::msg::fnv32(format!("t{me}{now}{n}").as_bytes());
+                (0..3)
+                    .map(|_| {
+                        let c = ABC[(x % 36) as usize] as char;
+                        x /= 36;
+                        c
+                    })
+                    .collect::<String>()
+            })
+            .find(|id| !self.timers.contains_key(id))
+            .expect("an id is free")
+    }
+}
+
+/// A change kaylee's command and MCP tools make to a shared timer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TimerChange {
+    /// Pause it.
+    Pause,
+    /// Resume it.
+    Resume,
+    /// End it, as Reset does.
+    End,
+}
+
+/// Checks whether a ledger timer may be the one a timer seen is: the same label, or, for one
+/// whose label Clock hides, a timer that hasn't rung.
+fn matches(c: &ClockTimer, s: &SeenTimer, now: i64) -> bool {
+    if s.label.is_empty() {
+        return s.state == TimerState::Paused && c.unexpired(now);
+    }
+    c.l == s.label && (s.state == TimerState::Reset) == c.reset()
+}
+
+/// Gets how much a timer seen has left, in milliseconds.
+fn seen_left(s: &SeenTimer, now: i64) -> i64 {
+    match s.state {
+        TimerState::Paused => s.left,
+        TimerState::Reset => i64::MAX / 4,
+        _ => s.end - now,
+    }
+}
+
+/// Gets how much a shared timer has left, in milliseconds.
+fn left_of(t: &Timer, now: i64) -> i64 {
+    if t.paused() { t.p } else { t.e - now }
+}
+
+/// Checks whether a ledger timer ends when its shared timer does.
+fn fits_end(t: &Timer, c: &ClockTimer) -> bool {
+    t.running() && (t.e - c.e).abs() <= TIMER_SLACK_MS
+}
+
+/// Checks whether a ledger timer can stand for its shared timer: it matches it, or this device
+/// can make it match now. Only Add 1 min changes a running timer's end, and only forward.
+fn fits(t: &Timer, c: &ClockTimer, now: i64, reach: Reach) -> bool {
+    let can = reach != Reach::None;
+    match c.state(now) {
+        TimerState::Running if t.running() => {
+            let d = t.e - c.e;
+            if d.abs() <= TIMER_SLACK_MS {
+                return true;
+            }
+            let n = (d + MINUTE_MS / 2).div_euclid(MINUTE_MS);
+            can && (1..=MAX_ADD_PRESSES).contains(&n) && (d - n * MINUTE_MS).abs() <= TIMER_SLACK_MS
+        }
+        TimerState::Paused if t.paused() => true,
+        TimerState::Running | TimerState::Paused => can,
+        _ => false,
+    }
+}
+
+/// Gets the request that presses a button on one timer, on Clock's screen or its notification,
+/// and what it leaves; none if this device can't reach the timer now. Add 1 min is pressed only
+/// while the end is still short of `goal`.
+fn press(
+    c: &ClockTimer,
+    now: i64,
+    reach: Reach,
+    button: TimerButton,
+    to: ClockTimer,
+    goal: i64,
+) -> Option<(ClockRequest, TimerAfter)> {
+    if button == TimerButton::AddMinute && c.e + MINUTE_MS > goal + TIMER_SLACK_MS {
+        return None;
+    }
+    let req = match reach {
+        Reach::Screen => ClockRequest::TimerCard {
+            label: c.l.clone(),
+            state: c.state(now),
+            button,
+        },
+        Reach::Alone => ClockRequest::PressTimer {
+            label: c.l.clone(),
+            button,
+        },
+        Reach::None => return None,
+    };
+    Some((req, TimerAfter::Set(c.clone(), Some(to))))
+}
+
+/// Gets the request that takes one timer out of Clock: on Clock's screen a copy is deleted and
+/// a person's own timer reset; on the notification, a running timer is paused first, then
+/// reset.
+fn remove(c: &ClockTimer, reach: Reach, now: i64) -> Option<(ClockRequest, TimerAfter)> {
+    match reach {
+        Reach::Screen => Some((
+            ClockRequest::TimerCard {
+                label: c.l.clone(),
+                state: c.state(now),
+                button: if c.own {
+                    TimerButton::Reset
+                } else {
+                    TimerButton::Delete
+                },
+            },
+            TimerAfter::Set(c.clone(), None),
+        )),
+        Reach::Alone if c.p == 0 => Some((
+            ClockRequest::PressTimer {
+                label: c.l.clone(),
+                button: TimerButton::Pause,
+            },
+            TimerAfter::Set(
+                c.clone(),
+                Some(ClockTimer {
+                    e: 0,
+                    p: (c.e - now).max(1),
+                    ..c.clone()
+                }),
+            ),
+        )),
+        Reach::Alone => Some((
+            ClockRequest::PressTimer {
+                label: c.l.clone(),
+                button: TimerButton::Reset,
+            },
+            TimerAfter::Set(c.clone(), (!c.own).then(|| left_over(c))),
+        )),
+        Reach::None => None,
+    }
+}
+
+/// Gets a copy as Clock keeps it once reset: in its list at its full length, standing for no
+/// timer, to be deleted on Clock's screen.
+fn left_over(c: &ClockTimer) -> ClockTimer {
+    ClockTimer {
+        l: c.l.clone(),
+        e: 0,
+        p: 0,
+        t: String::new(),
+        own: false,
+        stopped: false,
+    }
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
+fn is_zero(n: &i64) -> bool {
+    *n == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::items::Zone;
+
+    /// Sunday 27 December 2026, 12:00 UTC.
+    const NOON: i64 = 1_798_372_800_000;
+    const MIN: i64 = 60_000;
+
+    struct T {
+        zone: Zone,
+        all: fn(&str) -> bool,
+    }
+
+    impl T {
+        fn new() -> T {
+            T {
+                zone: Zone::fixed(0),
+                all: |_| true,
+            }
+        }
+
+        fn ctx<'a>(&'a self, me: &'a str, now: i64) -> Ctx<'a> {
+            Ctx {
+                me,
+                now,
+                zone: &self.zone,
+                syncing: true,
+                clock_open: false,
+                upcoming: Some(&[]),
+                together: &self.all,
+            }
+        }
+
+        fn open<'a>(&'a self, me: &'a str, now: i64) -> Ctx<'a> {
+            Ctx {
+                clock_open: true,
+                ..self.ctx(me, now)
+            }
+        }
+    }
+
+    fn running(label: &str, end: i64) -> SeenTimer {
+        SeenTimer {
+            label: label.into(),
+            state: TimerState::Running,
+            end,
+            left: 0,
+        }
+    }
+
+    /// A paused timer as the notification shows it: without its label.
+    fn paused(left: i64) -> SeenTimer {
+        SeenTimer {
+            label: String::new(),
+            state: TimerState::Paused,
+            end: 0,
+            left,
+        }
+    }
+
+    fn ringing(label: &str, end: i64) -> SeenTimer {
+        SeenTimer {
+            state: TimerState::Ringing,
+            ..running(label, end)
+        }
+    }
+
+    /// Makes the first request, as if Clock took it, and returns it.
+    fn take(b: &mut TimerBook, c: &Ctx) -> Option<ClockRequest> {
+        let op = b.ops(c).into_iter().next()?;
+        b.done(&op, c.now);
+        Some(op.req)
+    }
+
+    /// The Pixel starts "Pasta" for 10 minutes; the Tab gets it. Returns both books and the id.
+    fn pasta(t: &T) -> (TimerBook, TimerBook, String) {
+        let (mut px, mut tab) = (TimerBook::default(), TimerBook::default());
+        let mut hlc = Hlc::default();
+        let got = px.seen(
+            &t.ctx("px", NOON),
+            &mut hlc,
+            &[running("Pasta", NOON + 10 * MIN)],
+            true,
+        );
+        assert_eq!(got.len(), 1);
+        let id = got[0].id.clone();
+        assert!(tab.merge(NOON, got[0].clone()));
+        (px, tab, id)
+    }
+
+    #[test]
+    fn a_timer_started_by_hand_starts_on_the_devices_together() {
+        let t = T::new();
+        let (px, mut tab, id) = pasta(&t);
+        // The Pixel holds its own timer: nothing to ask of Clock.
+        assert!(px.ops(&t.ctx("px", NOON + 500)).is_empty());
+        let req = take(&mut tab, &t.ctx("tb", NOON + 500));
+        assert_eq!(
+            req,
+            Some(ClockRequest::StartTimer {
+                seconds: 600,
+                label: format!("Pasta ·{id}"),
+            })
+        );
+        // Clock's notification then shows it, a little later than the app reckoned.
+        let mut hlc = Hlc::default();
+        let got = tab.seen(
+            &t.ctx("tb", NOON + 900),
+            &mut hlc,
+            &[running(&format!("Pasta ·{id}"), NOON + 10 * MIN + 700)],
+            true,
+        );
+        assert!(got.is_empty());
+        assert!(tab.ops(&t.ctx("tb", NOON + 1000)).is_empty());
+        assert!(tab.holds(&id, NOON + 1000));
+    }
+
+    #[test]
+    fn a_pause_resume_and_added_minute_reach_the_copy() {
+        let t = T::new();
+        let (mut px, mut tab, id) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let mut hlc = Hlc::default();
+        // Paused on the Pixel with 7 minutes left: its notification hides the label.
+        let now = NOON + 3 * MIN;
+        let got = px.seen(&t.ctx("px", now), &mut hlc, &[paused(7 * MIN)], true);
+        assert_eq!(got.len(), 1);
+        assert!(got[0].paused());
+        assert!(tab.merge(now, got[0].clone()));
+        // The copy is the Tab's only timer: its notification's Pause.
+        let req = take(&mut tab, &t.ctx("tb", now + 200));
+        assert_eq!(
+            req,
+            Some(ClockRequest::PressTimer {
+                label: format!("Pasta ·{id}"),
+                button: TimerButton::Pause,
+            })
+        );
+        assert!(tab.ops(&t.ctx("tb", now + 300)).is_empty());
+        // Resumed on the Pixel a minute later.
+        let now = NOON + 4 * MIN;
+        let got = px.seen(
+            &t.ctx("px", now),
+            &mut hlc,
+            &[running("Pasta", now + 7 * MIN)],
+            true,
+        );
+        assert_eq!(got[0].e, now + 7 * MIN);
+        tab.merge(now, got[0].clone());
+        let req = take(&mut tab, &t.ctx("tb", now + 200));
+        assert!(matches!(
+            req,
+            Some(ClockRequest::PressTimer {
+                button: TimerButton::Resume,
+                ..
+            })
+        ));
+        // A minute added on the Pixel.
+        let now = NOON + 5 * MIN;
+        let got = px.seen(
+            &t.ctx("px", now),
+            &mut hlc,
+            &[running("Pasta", NOON + 12 * MIN)],
+            true,
+        );
+        assert_eq!(got[0].e, NOON + 12 * MIN);
+        tab.merge(now, got[0].clone());
+        let req = take(&mut tab, &t.ctx("tb", now + 200));
+        assert!(matches!(
+            req,
+            Some(ClockRequest::PressTimer {
+                button: TimerButton::AddMinute,
+                ..
+            })
+        ));
+        assert!(tab.ops(&t.ctx("tb", now + 300)).is_empty());
+    }
+
+    #[test]
+    fn a_reset_elsewhere_removes_the_copy_and_clock_screen_deletes_what_is_left() {
+        let t = T::new();
+        let (mut px, mut tab, id) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let mut hlc = Hlc::default();
+        // Reset on the Pixel: gone from its notifications before it rang.
+        let now = NOON + 2 * MIN;
+        let got = px.seen(&t.ctx("px", now), &mut hlc, &[], true);
+        assert!(got[0].rm);
+        assert!(px.clock.is_empty());
+        tab.merge(now, got[0].clone());
+        // Alone on the Tab: paused, then reset with the notification's buttons.
+        let label = format!("Pasta ·{id}");
+        let req = take(&mut tab, &t.ctx("tb", now + 200));
+        assert_eq!(
+            req,
+            Some(ClockRequest::PressTimer {
+                label: label.clone(),
+                button: TimerButton::Pause,
+            })
+        );
+        let req = take(&mut tab, &t.ctx("tb", now + 400));
+        assert_eq!(
+            req,
+            Some(ClockRequest::PressTimer {
+                label: label.clone(),
+                button: TimerButton::Reset,
+            })
+        );
+        // Reset, it stays in Clock's list until Clock is open.
+        assert!(tab.ops(&t.ctx("tb", now + 600)).is_empty());
+        let req = take(&mut tab, &t.open("tb", now + 9 * MIN));
+        assert_eq!(
+            req,
+            Some(ClockRequest::TimerCard {
+                label,
+                state: TimerState::Reset,
+                button: TimerButton::Delete,
+            })
+        );
+        assert!(tab.clock.is_empty());
+    }
+
+    #[test]
+    fn a_stop_by_hand_ends_the_timer_and_a_stop_by_the_app_does_not() {
+        let t = T::new();
+        let (mut px, mut tab, id) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let label = format!("Pasta ·{id}");
+        let end = NOON + 10 * MIN;
+        let mut hlc = Hlc::default();
+        let now = end + 100;
+        assert!(
+            tab.seen(
+                &t.ctx("tb", now),
+                &mut hlc,
+                &[ringing(&label, end + 500)],
+                true
+            )
+            .is_empty()
+        );
+        assert!(
+            px.seen(&t.ctx("px", now), &mut hlc, &[ringing("Pasta", end)], true)
+                .is_empty()
+        );
+        // A person stops the Tab's; the Tab's app then presses the Pixel's.
+        tab.person_stopped(&label, end + 400);
+        let now = end + 4_000;
+        let got = tab.seen(&t.ctx("tb", now), &mut hlc, &[], true);
+        assert_eq!(got.len(), 1);
+        assert!(got[0].rm);
+        assert!(px.seen(&t.ctx("px", now), &mut hlc, &[], true).is_empty());
+        assert!(tab.clock.is_empty() && px.clock.is_empty());
+    }
+
+    #[test]
+    fn a_minute_added_to_a_ringing_copy_reaches_the_origin_as_a_new_copy() {
+        let t = T::new();
+        let (mut px, mut tab, id) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let label = format!("Pasta ·{id}");
+        let end = NOON + 10 * MIN;
+        let mut hlc = Hlc::default();
+        tab.seen(
+            &t.ctx("tb", end + 100),
+            &mut hlc,
+            &[ringing(&label, end)],
+            true,
+        );
+        px.seen(
+            &t.ctx("px", end + 100),
+            &mut hlc,
+            &[ringing("Pasta", end)],
+            true,
+        );
+        // On the Tab, a person presses Add 1 min on the ring: the Tab's stop silences the
+        // Pixel, whose own timer is reset by it.
+        let now = end + 5_000;
+        let got = tab.seen(
+            &t.ctx("tb", now),
+            &mut hlc,
+            &[running(&label, now + MIN)],
+            true,
+        );
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].e, now + MIN);
+        assert!(px.seen(&t.ctx("px", now), &mut hlc, &[], true).is_empty());
+        px.merge(now, got[0].clone());
+        // The Pixel lost its own timer, so it starts a copy for itself.
+        let req = take(&mut px, &t.ctx("px", now + 300));
+        assert_eq!(req, Some(ClockRequest::StartTimer { seconds: 60, label }));
+    }
+
+    #[test]
+    fn several_timers_with_one_of_the_persons_are_left_alone_and_the_wrong_one_silenced() {
+        let t = T::new();
+        let (mut px, mut tab, id) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let label = format!("Pasta ·{id}");
+        let mut hlc = Hlc::default();
+        // The Tab's own "Rice" runs too, so its notification offers only "Reset all".
+        let now = NOON + MIN;
+        let rice = tab.seen(
+            &t.ctx("tb", now),
+            &mut hlc,
+            &[
+                running(&label, NOON + 10 * MIN),
+                running("Rice", NOON + 20 * MIN),
+            ],
+            true,
+        );
+        assert_eq!(rice.len(), 1);
+        // Paused on the Pixel: the Tab can't pause its copy, and won't reset "Rice".
+        let now = NOON + 2 * MIN;
+        let got = px.seen(&t.ctx("px", now), &mut hlc, &[paused(8 * MIN)], true);
+        tab.merge(now, got[0].clone());
+        assert!(tab.ops(&t.ctx("tb", now + 200)).is_empty());
+        // So when the copy rings, it is stopped at once; "Rice" rings as it should.
+        assert!(tab.must_silence(&t.ctx("tb", NOON + 10 * MIN), &label, NOON + 10 * MIN + 300));
+        assert!(!tab.must_silence(&t.ctx("tb", NOON + 20 * MIN), "Rice", NOON + 20 * MIN + 300));
+        // On Clock's screen, the Tab pauses it.
+        let req = take(&mut tab, &t.open("tb", now + MIN));
+        assert_eq!(
+            req,
+            Some(ClockRequest::TimerCard {
+                label,
+                state: TimerState::Running,
+                button: TimerButton::Pause,
+            })
+        );
+    }
+
+    #[test]
+    fn several_copies_are_reset_together_and_those_still_wanted_started_again() {
+        let t = T::new();
+        let (mut px, mut tab, id) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let mut hlc = Hlc::default();
+        // A second timer of the Pixel's, "Rice", copied too.
+        let now = NOON + MIN;
+        let got = px.seen(
+            &t.ctx("px", now),
+            &mut hlc,
+            &[
+                running("Pasta", NOON + 10 * MIN),
+                running("Rice", now + 20 * MIN),
+            ],
+            true,
+        );
+        let rice = got[0].clone();
+        tab.merge(now, rice.clone());
+        take(&mut tab, &t.ctx("tb", now + 200));
+        assert_eq!(tab.clock.len(), 2);
+        // Pasta reset on the Pixel: the Tab has only copies, so it resets all, then starts
+        // Rice again with its time left.
+        let now = NOON + 2 * MIN;
+        let got = px.seen(
+            &t.ctx("px", now),
+            &mut hlc,
+            &[running("Rice", rice.e)],
+            true,
+        );
+        assert!(got[0].rm && got[0].id == id);
+        tab.merge(now, got[0].clone());
+        let req = take(&mut tab, &t.ctx("tb", now + 200));
+        assert_eq!(
+            req,
+            Some(ClockRequest::PressTimer {
+                label: String::new(),
+                button: TimerButton::ResetAll,
+            })
+        );
+        let req = take(&mut tab, &t.ctx("tb", now + 400));
+        assert_eq!(
+            req,
+            Some(ClockRequest::StartTimer {
+                seconds: ((rice.e - now - 400 + 500) / 1000) as u32,
+                label: format!("Rice ·{}", rice.id),
+            })
+        );
+        assert!(tab.ops(&t.ctx("tb", now + 600)).is_empty());
+    }
+
+    #[test]
+    fn a_timer_kaylee_starts_for_a_device_is_held_there_as_a_copy() {
+        let t = T::new();
+        let mut kaylee = TimerBook::default();
+        let mut hlc = Hlc::default();
+        let tm = kaylee.start(&t.ctx("ky", NOON), &mut hlc, "px", "Taxi", 300);
+        let mut px = TimerBook::default();
+        px.merge(NOON, tm.clone());
+        let req = take(&mut px, &t.ctx("px", NOON + 300));
+        assert_eq!(
+            req,
+            Some(ClockRequest::StartTimer {
+                seconds: 300,
+                label: format!("Taxi ·{}", tm.id),
+            })
+        );
+        // Paused on kaylee: the Pixel pauses it.
+        let p = kaylee.set(
+            &t.ctx("ky", NOON + MIN),
+            &mut hlc,
+            &tm.id,
+            TimerChange::Pause,
+        );
+        assert_eq!(p.as_ref().map(|p| p.p), Some(4 * MIN));
+        px.merge(NOON + MIN, p.unwrap());
+        assert!(matches!(
+            take(&mut px, &t.ctx("px", NOON + MIN + 200)),
+            Some(ClockRequest::PressTimer {
+                button: TimerButton::Pause,
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn the_later_change_wins_and_old_timers_are_not_taken_back() {
+        let t = T::new();
+        let (_, mut tab, id) = pasta(&t);
+        let mut later = tab.timers[&id].clone();
+        later.rm = true;
+        later.s = Stamp(NOON + MIN, 0, "tb".into());
+        assert!(tab.merge(NOON + MIN, later.clone()));
+        let mut earlier = later.clone();
+        earlier.rm = false;
+        earlier.s = Stamp(NOON + 1, 0, "px".into());
+        assert!(!tab.merge(NOON + MIN, earlier));
+        let mut fresh = TimerBook::default();
+        assert!(!fresh.merge(NOON + KEEP_TIMER_MS + 11 * MIN, later));
+        assert!(tab.expire(NOON + KEEP_TIMER_MS + 11 * MIN));
+        assert!(tab.timers.is_empty());
+    }
+}

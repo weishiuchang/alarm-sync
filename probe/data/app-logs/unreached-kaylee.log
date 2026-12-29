@@ -1,0 +1,128 @@
+# "Can't reach kaylee" on the devices, 2026-12-28 (no ring, nothing armed). kaylee's peer was
+# stopped twice for about 75 s (systemctl --user stop alarm-sync), with both devices at home:
+#   1. 08:25:39-08:27:10, build of 08:24: the status's first line still counted kaylee as in sync.
+#   2. 08:29:36-08:30:52, build of 08:29: it leaves kaylee out of that line.
+# The status notification's title and text were read with `dumpsys notification --noredact`,
+# keeping only this app's two lines, about 78 s and 75 s into each stop and once both had
+# relinked. Then each device's own app log (its own clock: Pixel ~1.5 s ahead of the Tab) and
+# kaylee's journal for the window.
+
+## Status notification, stop 1 (08:26:57)
+Tab:   title "In sync with Pixel 7 Pro and kaylee"  text "Can't reach kaylee since 8:25 AM"
+Pixel: title "In sync with Galaxy Tab S9 and kaylee"  text "Can't reach kaylee since 08:25"
+## After kaylee was back (relinked 08:27:43)
+Tab:   title "In sync with Pixel 7 Pro and kaylee"  (no text)
+Pixel: title "In sync with Galaxy Tab S9 and kaylee"  (no text)
+## Status notification, stop 2 (08:30:51)
+Tab:   title "In sync with Pixel 7 Pro"  text "Can't reach kaylee since 8:29 AM"
+Pixel: title "In sync with Galaxy Tab S9"  text "Can't reach kaylee since 08:29"
+## After kaylee was back (relinked 08:31:42)
+Tab:   title "In sync with Pixel 7 Pro and kaylee"  (no text)
+Pixel: title "In sync with Galaxy Tab S9 and kaylee"  (no text)
+
+## pixel app log
+2026-12-28T08:24:52.336925Z I node 5pix9x started
+2026-12-28T08:24:53.169051Z I networks: rmnet16, tun2, wlan0
+2026-12-28T08:24:53.182386Z I link 1 open with 192.168.0.10
+2026-12-28T08:24:53.217550Z I kaylee asked who is here
+2026-12-28T08:25:24.899677Z I link 1 closed
+2026-12-28T08:25:25.909167Z I link 2 open with 192.168.0.10
+2026-12-28T08:25:25.950530Z I kaylee asked who is here
+2026-12-28T08:25:40.736892Z I link 2 closed
+2026-12-28T08:25:41.768659Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 1 s
+2026-12-28T08:25:42.790851Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 2 s
+2026-12-28T08:25:44.801763Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 4 s
+2026-12-28T08:25:48.820393Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 8 s
+2026-12-28T08:25:56.832271Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 16 s
+2026-12-28T08:26:12.863513Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 32 s
+2026-12-28T08:26:44.883615Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 60 s
+2026-12-28T08:27:44.908323Z I link 10 open with 192.168.0.10
+2026-12-28T08:27:44.965577Z I kaylee asked who is here
+2026-12-28T08:29:27.185040Z I node 5pix9x started
+2026-12-28T08:29:27.842624Z I networks: rmnet16, tun2, wlan0
+2026-12-28T08:29:27.856185Z I link 1 open with 192.168.0.10
+2026-12-28T08:29:27.892396Z I kaylee asked who is here
+2026-12-28T08:29:37.998930Z I link 1 closed
+2026-12-28T08:29:39.018252Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 1 s
+2026-12-28T08:29:40.033919Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 2 s
+2026-12-28T08:29:42.049812Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 4 s
+2026-12-28T08:29:46.086930Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 8 s
+2026-12-28T08:29:54.099671Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 16 s
+2026-12-28T08:30:10.119308Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 32 s
+2026-12-28T08:30:42.146687Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 60 s
+2026-12-28T08:31:42.161243Z I link 9 open with 192.168.0.10
+2026-12-28T08:31:42.189662Z I kaylee asked who is here
+
+## tab app log
+2026-12-28T08:24:42.169138Z I node ftab9x started
+2026-12-28T08:24:42.705214Z I networks: wlan0
+2026-12-28T08:24:42.724055Z I link 1 open with 192.168.0.10
+2026-12-28T08:24:42.741440Z I kaylee asked who is here
+2026-12-28T08:25:23.462569Z I link 1 closed
+2026-12-28T08:25:24.559138Z I link 2 open with 192.168.0.10
+2026-12-28T08:25:24.681006Z I kaylee asked who is here
+2026-12-28T08:25:39.253550Z I link 2 closed
+2026-12-28T08:25:40.429319Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 1 s
+2026-12-28T08:25:41.537597Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 2 s
+2026-12-28T08:25:43.581084Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 4 s
+2026-12-28T08:25:47.753932Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 8 s
+2026-12-28T08:25:55.871758Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 16 s
+2026-12-28T08:26:11.908808Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 32 s
+2026-12-28T08:26:43.991688Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 60 s
+2026-12-28T08:27:44.024413Z I link 10 open with 192.168.0.10
+2026-12-28T08:27:44.063201Z I kaylee asked who is here
+2026-12-28T08:29:16.299257Z I node ftab9x started
+2026-12-28T08:29:16.821809Z I networks: wlan0
+2026-12-28T08:29:16.861288Z I link 1 open with 192.168.0.10
+2026-12-28T08:29:16.891913Z I kaylee asked who is here
+2026-12-28T08:29:36.499886Z I link 1 closed
+2026-12-28T08:29:37.670573Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 1 s
+2026-12-28T08:29:38.722124Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 2 s
+2026-12-28T08:29:40.778553Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 4 s
+2026-12-28T08:29:44.815080Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 8 s
+2026-12-28T08:29:53.011387Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 16 s
+2026-12-28T08:30:09.047274Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 32 s
+2026-12-28T08:30:41.131357Z I no link to 7kay9x at 192.168.0.10, 100.64.0.10: trying again in 60 s
+2026-12-28T08:31:41.202451Z I link 9 open with 192.168.0.10
+2026-12-28T08:31:41.246643Z I kaylee asked who is here
+
+## kaylee journal
+2026-12-28T08:24:29.200945+00:00 kaylee alarm-sync[409277]: link 5 open with 127.0.0.1
+2026-12-28T08:24:29.601786+00:00 kaylee alarm-sync[409277]: link 5 closed
+2026-12-28T08:24:41.323093+00:00 kaylee alarm-sync[409277]: link 2 closed
+2026-12-28T08:24:42.576333+00:00 kaylee alarm-sync[409277]: link 6 open with 192.168.0.13
+2026-12-28T08:24:48.741003+00:00 kaylee alarm-sync[409277]: link 3 closed
+2026-12-28T08:24:51.541135+00:00 kaylee alarm-sync[409277]: link 7 open with 100.64.0.60
+2026-12-28T08:25:03.444874+00:00 kaylee alarm-sync[409277]: link 8 open with 127.0.0.1
+2026-12-28T08:25:03.845760+00:00 kaylee alarm-sync[409277]: link 8 closed
+2026-12-28T08:25:23.246927+00:00 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+2026-12-28T08:25:23.248411+00:00 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+2026-12-28T08:25:23.249593+00:00 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+2026-12-28T08:25:23.270848+00:00 kaylee alarm-sync[675103]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803
+2026-12-28T08:25:23.271825+00:00 kaylee alarm-sync[675103]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+2026-12-28T08:25:24.265535+00:00 kaylee alarm-sync[675103]: link 1 open with 100.64.0.60
+2026-12-28T08:25:24.269791+00:00 kaylee alarm-sync[675103]: link 2 open with 127.0.0.1
+2026-12-28T08:25:24.487214+00:00 kaylee alarm-sync[675103]: link 3 open with 192.168.0.13
+2026-12-28T08:25:24.937858+00:00 kaylee alarm-sync[675103]: link 2 closed
+2026-12-28T08:25:28.943580+00:00 kaylee alarm-sync[675103]: link 4 open with 127.0.0.1
+2026-12-28T08:25:29.344412+00:00 kaylee alarm-sync[675103]: link 4 closed
+2026-12-28T08:25:39.084975+00:00 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+2026-12-28T08:25:39.086368+00:00 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+2026-12-28T08:27:10.333351+00:00 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+2026-12-28T08:27:10.349666+00:00 kaylee alarm-sync[676412]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803
+2026-12-28T08:27:10.350677+00:00 kaylee alarm-sync[676412]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+2026-12-28T08:27:43.255422+00:00 kaylee alarm-sync[676412]: link 1 open with 100.64.0.60
+2026-12-28T08:27:43.869443+00:00 kaylee alarm-sync[676412]: link 2 open with 192.168.0.13
+2026-12-28T08:29:08.877618+00:00 kaylee alarm-sync[676412]: link 3 open with 127.0.0.1
+2026-12-28T08:29:09.278452+00:00 kaylee alarm-sync[676412]: link 3 closed
+2026-12-28T08:29:15.363825+00:00 kaylee alarm-sync[676412]: link 2 closed
+2026-12-28T08:29:16.714306+00:00 kaylee alarm-sync[676412]: link 4 open with 192.168.0.13
+2026-12-28T08:29:24.065776+00:00 kaylee alarm-sync[676412]: link 1 closed
+2026-12-28T08:29:26.209904+00:00 kaylee alarm-sync[676412]: link 5 open with 100.64.0.60
+2026-12-28T08:29:36.344306+00:00 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+2026-12-28T08:29:36.345900+00:00 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+2026-12-28T08:30:52.335124+00:00 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+2026-12-28T08:30:52.350894+00:00 kaylee alarm-sync[681515]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803
+2026-12-28T08:30:52.351895+00:00 kaylee alarm-sync[681515]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+2026-12-28T08:31:40.513029+00:00 kaylee alarm-sync[681515]: link 1 open with 100.64.0.60
+2026-12-28T08:31:41.045815+00:00 kaylee alarm-sync[681515]: link 2 open with 192.168.0.13

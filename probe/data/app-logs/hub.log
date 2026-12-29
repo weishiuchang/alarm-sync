@@ -1,0 +1,69 @@
+09:34:01.316 hub on udp 47800, tcp 47801, control 127.0.0.1:47802
+09:35:13.190 link up: pixel from 100.64.0.60 HELLO pixel Home_Alarms
+09:35:17.054 PING from pixel #4 via udp:100.64.0.60
+09:35:17.358 PING from pixel #5 via udp:100.64.0.60
+09:35:34.672 link up: tab from 192.168.0.13 HELLO tab Home_Alarms
+09:35:39.822 PING from tab #12 via udp:192.168.0.13
+09:35:40.140 PING from tab #13 via udp:192.168.0.13
+09:36:10.287 PING from pixel #12 via udp:192.168.0.160
+09:36:10.287 PING from pixel #13 via udp:192.168.0.160
+09:36:10.523 PING from tab #15 via udp:192.168.0.13
+09:36:10.524 PING from tab #14 via udp:192.168.0.13
+09:36:10.794 PING from pixel #14 via udp:192.168.0.160
+09:36:10.794 PING from pixel #15 via udp:192.168.0.160
+09:36:11.413 PING from tab #17 via udp:192.168.0.13
+09:36:11.413 PING from tab #16 via udp:192.168.0.13
+09:36:20.079 control: pinged ['pixel', 'tab']
+09:36:20.098 PONG from pixel #1 via tcp:pixel rtt=19ms offset=441ms (pixel minus kaylee)
+09:36:20.305 PONG from tab #2 via tcp:tab rtt=225ms offset=155ms (tab minus kaylee)
+09:36:21.638 control: pinged ['pixel', 'tab']
+09:36:21.648 PONG from tab #4 via tcp:tab rtt=10ms offset=44ms (tab minus kaylee)
+09:36:21.660 PONG from pixel #3 via tcp:pixel rtt=22ms offset=434ms (pixel minus kaylee)
+09:36:37.173 PING from tab #20 via udp:192.168.0.13
+09:36:37.173 PING from tab #21 via udp:192.168.0.13
+09:36:38.432 PING from tab #22 via udp:192.168.0.13
+09:36:38.432 PING from tab #23 via udp:192.168.0.13
+09:42:03.808 SIL pixel:30 via udp:192.168.0.160 -431ms after it was sent (pixel's clock) FIRST
+09:42:03.808   forwarded to tab by tcp
+09:42:03.811 SIL pixel:30 via udp:192.168.0.160 -427ms after it was sent (pixel's clock) 
+09:42:03.815 SIL pixel:30 via tcp:pixel -423ms after it was sent (pixel's clock) 
+09:42:04.006 SIL pixel:30 via udp:192.168.0.160 -232ms after it was sent (pixel's clock) 
+09:42:04.006 SIL pixel:30 via udp:192.168.0.160 -232ms after it was sent (pixel's clock) 
+09:42:04.452 SIL pixel:30 via udp:192.168.0.160 213ms after it was sent (pixel's clock) 
+09:42:04.452 SIL pixel:30 via udp:192.168.0.160 213ms after it was sent (pixel's clock) 
+09:43:32.557 control: pinged ['pixel', 'tab']
+09:43:32.591 PONG from tab #6 via tcp:tab rtt=35ms offset=57ms (tab minus kaylee)
+09:43:33.160 PONG from pixel #5 via tcp:pixel rtt=604ms offset=739ms (pixel minus kaylee)
+09:43:54.318 control: pinged ['pixel', 'tab']
+09:43:54.335 PONG from pixel #7 via tcp:pixel rtt=17ms offset=449ms (pixel minus kaylee)
+09:43:54.396 PONG from tab #8 via tcp:tab rtt=79ms offset=79ms (tab minus kaylee)
+09:45:07.369 control: pinged ['pixel', 'tab']
+09:45:07.472 PONG from tab #10 via tcp:tab rtt=104ms offset=88ms (tab minus kaylee)
+09:45:07.478 PONG from pixel #9 via tcp:pixel rtt=109ms offset=489ms (pixel minus kaylee)
+09:45:28.969 control: pinged ['pixel', 'tab']
+09:45:29.018 PONG from tab #12 via tcp:tab rtt=50ms offset=63ms (tab minus kaylee)
+09:45:29.024 PONG from pixel #11 via tcp:pixel rtt=56ms offset=467ms (pixel minus kaylee)
+09:46:27.076 link error pixel [Errno 104] Connection reset by peer
+09:46:27.076 link down: pixel
+09:46:29.626 link error tab [Errno 104] Connection reset by peer
+09:46:29.627 link down: tab
+09:46:33.309 link up: pixel from 100.64.0.60 HELLO pixel Home_Alarms
+09:46:33.485 link up: tab from 192.168.0.13 HELLO tab Home_Alarms
+10:19:19.052 link error tab [Errno 104] Connection reset by peer
+10:19:19.052 link down: tab
+10:19:22.084 link up: tab from 192.168.0.13 HELLO tab Home_Alarms
+10:19:59.554 PING from pixel #6 via udp:192.168.0.160
+10:19:59.554 PING from pixel #7 via udp:192.168.0.160
+10:19:59.698 PING from tab #7 via udp:192.168.0.13
+10:19:59.698 PING from tab #6 via udp:192.168.0.13
+10:20:00.056 PING from pixel #8 via udp:192.168.0.160
+10:20:00.058 PING from pixel #9 via udp:192.168.0.160
+10:20:00.201 PING from tab #9 via udp:192.168.0.13
+10:20:00.201 PING from tab #8 via udp:192.168.0.13
+10:20:09.996 control: pinged ['pixel', 'tab']
+10:20:10.003 PONG from tab #14 via tcp:tab rtt=6ms offset=46ms (tab minus kaylee)
+10:20:10.057 PONG from pixel #13 via tcp:pixel rtt=61ms offset=481ms (pixel minus kaylee)
+10:20:10.113 PING from tab #12 via udp:192.168.0.13
+10:20:10.429 PING from tab #13 via udp:192.168.0.13
+10:22:51.243 link down: pixel
+10:22:51.344 link down: tab

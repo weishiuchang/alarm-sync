@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_description">Alarm Sync probe: reads Google Clock\'s alarm list while you edit it, so alarms set by hand can be synced. Sees no other app.</string>
+</resources>

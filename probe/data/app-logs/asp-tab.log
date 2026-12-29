@@ -1,0 +1,326 @@
+--------- beginning of main
+12-27 09:38:04.902 I/ASP     (14632): cmd: nsd
+12-27 09:38:04.908 I/ASP     (14632): nsd discovery started
+12-27 09:38:05.428 I/ASP     (14632): nsd found alarmsync-pixel after 526ms
+12-27 09:38:05.433 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 531ms
+12-27 09:38:05.433 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 531ms
+12-27 09:38:05.438 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 536ms
+12-27 09:38:06.653 I/ASP     (14632): nsd registered alarmsync-tab in 1750ms
+12-27 09:38:13.163 I/ASP     (14632): cmd: nsd off
+12-27 09:38:13.164 I/ASP     (14632): nsd off
+12-27 09:38:15.254 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:15.255 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:15.257 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:15.919 I/ASP     (14632): cmd: nsd
+12-27 09:38:15.927 I/ASP     (14632): nsd discovery started
+12-27 09:38:16.788 I/ASP     (14632): nsd found alarmsync-pixel after 867ms
+12-27 09:38:16.788 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 867ms
+12-27 09:38:16.789 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 868ms
+12-27 09:38:16.791 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 870ms
+12-27 09:38:16.793 I/ASP     (14632): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 872ms
+12-27 09:38:17.700 I/ASP     (14632): nsd registered alarmsync-tab in 1779ms
+12-27 09:38:24.204 I/ASP     (14632): cmd: nsd off
+12-27 09:38:24.205 I/ASP     (14632): nsd off
+12-27 09:38:24.494 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:24.494 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:24.495 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:24.497 I/ASP     (14632): nsd lost (resolve)
+12-27 09:38:31.589 I/ASP     (14632): cmd: aware
+12-27 09:38:32.163 I/ASP     (14632): aware attached in 574ms
+12-27 09:38:32.238 I/ASP     (14632): aware publishing (649ms)
+12-27 09:38:32.259 I/ASP     (14632): aware subscribed (670ms)
+12-27 09:38:32.787 I/ASP     (14632): PING from pixel #21 via aware-publish
+12-27 09:38:35.782 I/ASP     (14632): aware found peer 101 group=Home Alarms after 4192ms
+12-27 09:38:39.978 I/ASP     (14632): PONG from pixel #29 via aware-subscribe rtt=4196ms offset=-1433ms (pixel minus tab)
+12-27 09:38:44.235 I/ASP     (14632): PING from pixel #22 via aware-publish
+12-27 09:38:44.235 I/ASP     (14632): PING from pixel #23 via aware-publish
+12-27 09:38:45.653 I/ASP     (14632): PING from pixel #24 via aware-publish
+12-27 09:38:45.703 I/ASP     (14632): cmd: aware-ping 3
+12-27 09:38:48.170 I/ASP     (14632): cmd: l2-listen
+12-27 09:38:48.180 I/ASP     (14632): l2cap listening on psm 145
+12-27 09:38:48.215 I/ASP     (14632): ble advertising type 5 #0 (started in 35ms)
+12-27 09:38:48.630 I/ASP     (14632): PONG from pixel #30 via aware-subscribe rtt=2925ms offset=1625ms (pixel minus tab)
+12-27 09:38:52.921 I/ASP     (14632): PONG from pixel #31 via aware-subscribe rtt=4796ms offset=2441ms (pixel minus tab)
+12-27 09:38:52.921 I/ASP     (14632): PONG from pixel #32 via aware-subscribe rtt=4500ms offset=2296ms (pixel minus tab)
+12-27 09:39:05.497 I/ASP     (14632): cmd: l2-listen
+12-27 09:39:05.498 I/ASP     (14632): l2cap listening on psm 145
+12-27 09:39:05.533 I/ASP     (14632): ble advertising type 5 #0 (started in 32ms)
+12-27 09:39:06.052 I/ASP     (14632): l2cap accepted from 72:9F:C0:A2:0F:79
+12-27 09:39:06.053 I/ASP     (14632): PING from pixel #25 via l2cap-in
+12-27 09:39:06.498 I/ASP     (14632): PING from pixel #26 via l2cap-in
+12-27 09:39:07.011 I/ASP     (14632): PING from pixel #27 via l2cap-in
+12-27 09:39:07.536 I/ASP     (14632): PING from pixel #28 via l2cap-in
+12-27 09:39:16.442 I/ASP     (14632): cmd: aware-off
+12-27 09:39:16.445 I/ASP     (14632): aware closed
+12-27 09:39:16.453 I/ASP     (14632): aware publish ended
+12-27 09:39:16.454 I/ASP     (14632): aware subscribe ended
+12-27 09:39:16.457 I/ASP     (14632): aware session terminated
+12-27 09:39:44.394 I/ASP     (14632): cmd: aware
+12-27 09:39:44.899 I/ASP     (14632): aware attached in 503ms
+12-27 09:39:44.958 I/ASP     (14632): aware publishing (564ms)
+12-27 09:39:44.965 I/ASP     (14632): aware subscribed (571ms)
+12-27 09:39:45.349 I/ASP     (14632): cmd: ble-scan bal
+12-27 09:39:45.355 I/ASP     (14632): ble scan stopped
+12-27 09:39:45.362 I/ASP     (14632): ble scan started, mode bal
+12-27 09:39:45.432 I/ASP     (14632): PING from pixel #29 via aware-publish
+12-27 09:39:45.679 I/ASP     (14632): cmd: relay on routes=udp,bcast,hub,ble,aware peers=192.168.0.160
+12-27 09:39:45.681 I/ASP     (14632): relay on, routes=[udp, bcast, hub, ble, aware] peers=[192.168.0.160]
+12-27 09:39:48.549 I/ASP     (14632): aware found peer 103 group=Home Alarms after 4155ms
+12-27 09:39:48.819 I/ASP     (14632): PONG from pixel #33 via aware-subscribe rtt=269ms offset=519ms (pixel minus tab)
+12-27 09:42:00.312 I/ASP     (14632): RING START alarm id=2147483645 ch=Firing flags=0x1e8 title=probe-a4 [Snooze sem=0 broadcast] [Stop sem=0 broadcast] (posted id=2147483645)
+12-27 09:42:03.944 I/ASP     (14632): SIL pixel:30 via aware-publish, -294ms after it was sent (pixel's clock) FIRST
+12-27 09:42:03.952 I/ASP     (14632): PRESSED Stop on alarm id=2147483645 (SIL pixel:30 via aware-publish)
+12-27 09:42:03.952 I/ASP     (14632): pressed 1
+12-27 09:42:03.961 I/ASP     (14632): SIL pixel:30 via hub, -277ms after it was sent (pixel's clock)
+12-27 09:42:03.961 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, -277ms after it was sent (pixel's clock)
+12-27 09:42:04.000 I/ASP     (14632): RING END alarm id=2147483645 ch=Firing flags=0x1e8 title=probe-a4 [Snooze sem=0 broadcast] [Stop sem=0 broadcast] (removed id=2147483645 reason=8), 50ms after our press
+12-27 09:42:04.045 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, -193ms after it was sent (pixel's clock)
+12-27 09:42:04.045 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, -193ms after it was sent (pixel's clock)
+12-27 09:42:04.050 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, -188ms after it was sent (pixel's clock)
+12-27 09:42:04.354 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, 116ms after it was sent (pixel's clock)
+12-27 09:42:04.354 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, 116ms after it was sent (pixel's clock)
+12-27 09:42:04.498 I/ASP     (14632): SIL pixel:30 via udp:192.168.0.160, 260ms after it was sent (pixel's clock)
+12-27 09:42:05.536 I/ASP     (14632): SIL pixel:30 via ble, 1298ms after it was sent (pixel's clock)
+12-27 09:43:12.066 I/ASP     (14632): cmd: aware-off
+12-27 09:43:12.070 I/ASP     (14632): aware closed
+12-27 09:43:12.072 I/ASP     (14632): aware publish ended
+12-27 09:43:12.074 I/ASP     (14632): aware subscribe ended
+12-27 09:43:12.083 I/ASP     (14632): aware session terminated
+12-27 09:43:12.304 I/ASP     (14632): cmd: relay off
+12-27 09:43:12.305 I/ASP     (14632): relay off
+12-27 09:43:32.632 I/ASP     (14632): PING from kaylee #6 via hub
+12-27 09:43:36.152 I/ASP     (14632): PING from pixel #31 via udp:192.168.0.160
+12-27 09:43:37.330 I/ASP     (14632): PING from pixel #32 via udp:192.168.0.160
+12-27 09:43:40.366 I/ASP     (14632): BLE PING from pixel #33 via ble rssi=-37, heard -203ms after it was sent (pixel's clock)
+12-27 09:43:40.377 I/ASP     (14632): ble advertising type 2 #33 (started in 11ms)
+12-27 09:43:46.380 I/ASP     (14632): tcp accepted from 192.168.0.160
+12-27 09:43:46.384 I/ASP     (14632): PING from pixel #34 via tcp-in:192.168.0.160
+12-27 09:43:47.025 I/ASP     (14632): PING from pixel #35 via tcp-in:192.168.0.160
+12-27 09:43:54.435 I/ASP     (14632): PING from kaylee #8 via hub
+12-27 09:45:07.510 I/ASP     (14632): PING from kaylee #10 via hub
+12-27 09:45:10.654 I/ASP     (14632): cmd: udp 192.168.0.160 2 1000
+12-27 09:45:10.670 I/ASP     (14632): PONG from pixel #34 via udp:192.168.0.160 rtt=15ms offset=404ms (pixel minus tab)
+12-27 09:45:13.345 I/ASP     (14632): PONG from pixel #35 via udp:192.168.0.160 rtt=603ms offset=395ms (pixel minus tab)
+12-27 09:45:14.771 I/ASP     (14632): cmd: ble-ping 1
+12-27 09:45:14.805 I/ASP     (14632): ble advertising type 1 #36 (started in 33ms)
+12-27 09:45:16.290 I/ASP     (14632): BLE PONG from pixel #36 via ble rssi=-40 rtt=1518ms
+12-27 09:45:20.949 I/ASP     (14632): cmd: tcp 192.168.0.160 2 500
+12-27 09:45:21.988 I/ASP     (14632): tcp connected to 192.168.0.160 in 1037ms from 192.168.0.13
+12-27 09:45:22.874 I/ASP     (14632): PONG from pixel #37 via tcp-out:192.168.0.160 rtt=886ms offset=541ms (pixel minus tab)
+12-27 09:45:23.526 I/ASP     (14632): PONG from pixel #38 via tcp-out:192.168.0.160 rtt=652ms offset=681ms (pixel minus tab)
+12-27 09:45:26.555 I/ASP     (14632): tcp-out:192.168.0.160 ended: java.net.SocketException: Socket closed
+12-27 09:45:29.057 I/ASP     (14632): PING from kaylee #12 via hub
+12-27 09:46:30.393 I/ASP     (16493): probe started as tab sdk=37
+12-27 09:46:30.394 I/ASP     (16493): tcp listening on 47801
+12-27 09:46:30.395 I/ASP     (16493): listener connected
+12-27 09:46:30.400 I/ASP     (16493): multicast listening on 239.255.47.80:47803
+12-27 09:46:30.401 I/ASP     (16493): udp listening on 47800
+12-27 09:46:33.516 I/ASP     (16493): cmd: hub 192.168.0.10
+12-27 09:46:33.526 I/ASP     (16493): hub connected to 192.168.0.10 in 8ms from 192.168.0.13
+12-27 09:46:33.770 I/ASP     (16493): cmd: perm
+12-27 09:46:33.777 I/ASP     (16493): perms: ACCESS_LOCAL_NETWORK=yes NEARBY_WIFI_DEVICES=yes BLUETOOTH_SCAN=yes BLUETOOTH_ADVERTISE=yes BLUETOOTH_CONNECT=yes POST_NOTIFICATIONS=yes batteryUnrestricted=false listener=true listenerConnected=true
+12-27 10:19:19.096 I/ASP     (16493): hub link down: java.net.SocketException: Software caused connection abort
+12-27 10:19:22.126 I/ASP     (16493): hub connected to 192.168.0.10 in 28ms from 192.168.0.13
+12-27 10:19:54.243 I/ASP     (16493): PING from pixel #1 via udp:192.168.0.160
+12-27 10:19:54.337 I/ASP     (16493): cmd: udp 192.168.0.160 3 300
+12-27 10:19:54.354 I/ASP     (16493): PONG from pixel #1 via udp:192.168.0.160 rtt=15ms offset=431ms (pixel minus tab)
+12-27 10:19:54.616 I/ASP     (16493): PING from pixel #2 via udp:192.168.0.160
+12-27 10:19:54.654 I/ASP     (16493): PONG from pixel #2 via udp:192.168.0.160 rtt=14ms offset=430ms (pixel minus tab)
+12-27 10:19:54.923 I/ASP     (16493): PING from pixel #3 via udp:192.168.0.160
+12-27 10:19:54.956 I/ASP     (16493): PONG from pixel #3 via udp:192.168.0.160 rtt=15ms offset=430ms (pixel minus tab)
+12-27 10:19:56.267 I/ASP     (16493): tcp accepted from 192.168.0.160
+12-27 10:19:56.273 I/ASP     (16493): PING from pixel #4 via tcp-in:192.168.0.160
+12-27 10:19:56.341 I/ASP     (16493): cmd: tcp 192.168.0.160 2 300
+12-27 10:19:56.357 I/ASP     (16493): tcp connected to 192.168.0.160 in 14ms from 192.168.0.13
+12-27 10:19:56.374 I/ASP     (16493): PONG from pixel #4 via tcp-out:192.168.0.160 rtt=14ms offset=432ms (pixel minus tab)
+12-27 10:19:56.664 I/ASP     (16493): PING from pixel #5 via tcp-in:192.168.0.160
+12-27 10:19:56.672 I/ASP     (16493): PONG from pixel #5 via tcp-out:192.168.0.160 rtt=12ms offset=430ms (pixel minus tab)
+12-27 10:19:58.972 I/ASP     (16493): tcp-out:192.168.0.160 ended: java.net.SocketException: Socket closed
+12-27 10:19:59.730 I/ASP     (16493): cmd: bcast 2
+12-27 10:19:59.740 I/ASP     (16493): broadcasting to [/255.255.255.255, /192.168.0.255]
+12-27 10:19:59.745 I/ASP     (16493): PONG from kaylee #7 via udp:192.168.0.10 rtt=5ms offset=-44ms (kaylee minus tab)
+12-27 10:19:59.745 I/ASP     (16493): PONG from kaylee #6 via udp:192.168.0.10 rtt=5ms offset=-44ms (kaylee minus tab)
+12-27 10:19:59.834 I/ASP     (16493): PING from pixel #6 via udp:192.168.0.160
+12-27 10:19:59.837 I/ASP     (16493): PING from pixel #7 via udp:192.168.0.160
+12-27 10:19:59.843 I/ASP     (16493): PONG from pixel #7 via udp:192.168.0.160 rtt=103ms offset=470ms (pixel minus tab)
+12-27 10:19:59.844 I/ASP     (16493): PONG from pixel #6 via udp:192.168.0.160 rtt=104ms offset=472ms (pixel minus tab)
+12-27 10:20:00.141 I/ASP     (16493): PING from pixel #8 via udp:192.168.0.160
+12-27 10:20:00.142 I/ASP     (16493): PING from pixel #9 via udp:192.168.0.160
+12-27 10:20:00.249 I/ASP     (16493): PONG from kaylee #9 via udp:192.168.0.10 rtt=8ms offset=-44ms (kaylee minus tab)
+12-27 10:20:00.251 I/ASP     (16493): PONG from kaylee #8 via udp:192.168.0.10 rtt=10ms offset=-45ms (kaylee minus tab)
+12-27 10:20:00.557 I/ASP     (16493): PONG from pixel #9 via udp:192.168.0.160 rtt=315ms offset=476ms (pixel minus tab)
+12-27 10:20:00.557 I/ASP     (16493): PONG from pixel #8 via udp:192.168.0.160 rtt=316ms offset=478ms (pixel minus tab)
+12-27 10:20:01.479 I/ASP     (16493): PING from pixel #10 via mcast:192.168.0.160
+12-27 10:20:01.577 I/ASP     (16493): cmd: mcast 2
+12-27 10:20:01.991 I/ASP     (16493): PING from pixel #11 via mcast:192.168.0.160
+12-27 10:20:03.520 I/ASP     (16493): cmd: nsd
+12-27 10:20:03.561 I/ASP     (16493): nsd discovery started
+12-27 10:20:04.447 I/ASP     (16493): nsd found alarmsync-pixel after 913ms
+12-27 10:20:04.457 I/ASP     (16493): nsd resolved alarmsync-pixel [/192.168.0.160, /fe80::70da:d8ff:fec4:518a%wlan0]:47801 group=Home Alarms after 923ms
+12-27 10:20:04.459 I/ASP     (16493): nsd registered alarmsync-tab in 925ms
+12-27 10:20:09.862 I/ASP     (16493): cmd: nsd off
+12-27 10:20:09.864 I/ASP     (16493): nsd off
+12-27 10:20:09.973 I/ASP     (16493): nsd lost (resolve)
+12-27 10:20:10.045 I/ASP     (16493): PING from kaylee #14 via hub
+12-27 10:20:10.155 I/ASP     (16493): cmd: udp 192.168.0.10 2 300
+12-27 10:20:10.159 I/ASP     (16493): PONG from kaylee #12 via udp:192.168.0.10 rtt=3ms offset=-45ms (kaylee minus tab)
+12-27 10:20:10.476 I/ASP     (16493): PONG from kaylee #13 via udp:192.168.0.10 rtt=19ms offset=-38ms (kaylee minus tab)
+12-27 10:20:12.727 I/ASP     (16493): cmd: aware
+12-27 10:20:12.904 I/ASP     (16493): aware attached in 177ms
+12-27 10:20:13.237 I/ASP     (16493): aware publishing (509ms)
+12-27 10:20:13.248 I/ASP     (16493): aware subscribed (521ms)
+12-27 10:20:13.761 I/ASP     (16493): PING from pixel #12 via aware-publish
+12-27 10:20:16.901 I/ASP     (16493): aware found peer 105 group=Home Alarms after 4174ms
+12-27 10:20:17.173 I/ASP     (16493): PONG from pixel #14 via aware-subscribe rtt=272ms offset=545ms (pixel minus tab)
+12-27 10:20:20.923 I/ASP     (16493): cmd: aware-ping 2
+12-27 10:20:21.104 I/ASP     (16493): PONG from pixel #15 via aware-subscribe rtt=180ms offset=507ms (pixel minus tab)
+12-27 10:20:21.751 I/ASP     (16493): PONG from pixel #16 via aware-subscribe rtt=327ms offset=465ms (pixel minus tab)
+12-27 10:20:24.292 I/ASP     (16493): cmd: aware-off
+12-27 10:20:24.294 I/ASP     (16493): aware closed
+12-27 10:20:24.296 I/ASP     (16493): aware publish ended
+12-27 10:20:24.296 I/ASP     (16493): aware subscribe ended
+12-27 10:20:24.297 I/ASP     (16493): aware session terminated
+12-27 10:20:26.043 I/ASP     (16493): cmd: l2-listen
+12-27 10:20:26.054 I/ASP     (16493): l2cap listening on psm 146
+12-27 10:20:26.094 I/ASP     (16493): ble advertising type 5 #0 (started in 38ms)
+12-27 10:20:47.455 I/ASP     (16493): cmd: ble-scan bal
+12-27 10:20:47.462 I/ASP     (16493): ble scan started, mode bal
+12-27 10:20:47.615 I/ASP     (16493): cmd: relay on routes=ble
+12-27 10:20:47.615 I/ASP     (16493): relay on, routes=[ble] peers=[]
+12-27 10:20:47.645 I/ASP     (16493): l2cap accepted from 47:18:39:49:1A:7F
+12-27 10:20:47.646 I/ASP     (16493): PING from pixel #13 via l2cap-in
+12-27 10:20:48.113 I/ASP     (16493): PING from pixel #14 via l2cap-in
+12-27 10:20:48.606 I/ASP     (16493): PING from pixel #15 via l2cap-in
+12-27 10:22:18.160 I/ASP     (16493): RING START timer id=2147483640 ch=Firing flags=0x401ea [Stop sem=0 broadcast] [Add 1 min sem=0 broadcast] (posted id=2147483640)
+12-27 10:22:18.166 I/ASP     (16493): ble scan stopped
+12-27 10:22:18.171 I/ASP     (16493): ble scan started, mode fast
+12-27 10:22:25.165 I/ASP     (16493): RING END timer id=2147483640 ch=Firing flags=0x401ea [Stop sem=0 broadcast] [Add 1 min sem=0 broadcast] (removed id=2147483640 reason=8), not by us
+12-27 10:22:25.165 I/ASP     (16493): USER STOP detected
+12-27 10:22:25.168 I/ASP     (16493): SIL sent: SIL tab 17 1798366945165
+12-27 10:22:25.172 I/ASP     (16493): ble scan stopped
+12-27 10:22:25.175 I/ASP     (16493): ble scan started, mode bal
+12-27 10:22:25.178 I/ASP     (16493): pressed 0
+12-27 10:22:25.193 I/ASP     (16493): ble advertising type 3 #17 (started in 27ms)
+12-27 10:22:50.943 I/ASP     (16493): cmd: relay off
+12-27 10:22:50.944 I/ASP     (16493): relay off
+12-27 10:22:51.196 I/ASP     (16493): cmd: ble-stop
+12-27 10:22:51.200 I/ASP     (16493): ble scan stopped
+12-27 10:22:51.385 I/ASP     (16493): cmd: hub off
+12-27 10:22:51.387 I/ASP     (16493): hub off
+12-27 10:22:51.388 I/ASP     (16493): hub link down: java.net.SocketException: Socket closed
+12-27 10:22:52.661 I/ASP     (16493): cmd: quit
+12-27 10:22:52.661 I/ASP     (16493): quitting
+12-27 10:22:53.810 I/ASP     (20449): listener connected
+12-27 10:23:01.813 I/ASP     (20506): listener connected
+--------- beginning of main
+12-27 10:29:03.726 I/ASP     (21542): cmd: cal-list
+12-27 10:29:03.750 I/ASP     (21542): calendar id=1 account=My calendar type=LOCAL name=My calendar primary=1 sync=1 access=700
+12-27 10:29:03.751 I/ASP     (21542): calendar id=2 account=local.samsungbirthday type=LOCAL name=Contacts' important dates primary=1 sync=1 access=200
+12-27 10:29:03.751 I/ASP     (21542): calendar id=3 account=<account-1> type=com.osp.app.signin name=Samsung Calendar primary=1 sync=1 access=700
+12-27 10:29:03.751 I/ASP     (21542): calendar id=4 account=<account-1> type=com.google name=Holidays in United States primary=0 sync=1 access=200
+12-27 10:29:03.751 I/ASP     (21542): calendar id=5 account=<account-1> type=com.google name=<calendar-1> primary=0 sync=0 access=200
+12-27 10:29:03.751 I/ASP     (21542): calendar id=6 account=<account-1> type=com.google name=<account-5> primary=0 sync=0 access=100
+12-27 10:29:03.751 I/ASP     (21542): calendar id=7 account=<account-1> type=com.google name=Holidays in United Kingdom primary=0 sync=1 access=200
+12-27 10:29:03.751 I/ASP     (21542): calendar id=8 account=<account-1> type=com.google name=<account-1> primary=1 sync=1 access=700
+12-27 10:29:03.752 I/ASP     (21542): calendar id=9 account=<account-1> type=com.google name=<calendar-2> primary=0 sync=1 access=700
+12-27 10:29:12.930 I/ASP     (21542): cmd: cal-use 8
+12-27 10:29:12.939 I/ASP     (21542): cal: using calendar 8 (<account-1>)
+12-27 10:29:13.551 I/ASP     (21542): cmd: cal-watch
+12-27 10:29:13.562 I/ASP     (21542): cal: watching
+12-27 10:34:26.353 I/ASP     (21542): cmd: cal-send
+12-27 10:34:26.407 I/ASP     (21542): cal sent alarmsync-probe SIL tab 1 1798367666354 as event 349
+12-27 10:34:26.409 I/ASP     (21542): cal: sync requested
+12-27 10:34:32.601 I/ASP     (21542): cal got alarmsync-probe SIL pixel 1 1798367356715, 315886ms after it was written (pixel's clock; change)
+12-27 10:34:32.602 I/ASP     (21542): SIL pixel:1 via calendar, 315886ms after it was sent (pixel's clock) FIRST
+12-27 10:34:32.718 I/ASP     (21542): cal: event 349 uploaded to Google 6311ms after it was written
+12-27 10:42:59.631 I/ASP     (21542): cmd: cal-watch off
+12-27 10:42:59.635 I/ASP     (21542): cal: not watching
+12-27 10:43:00.416 I/ASP     (21542): cmd: cal-clean
+12-27 10:43:00.455 I/ASP     (21542): cal: deleted 2 test events
+12-27 10:43:00.456 I/ASP     (21542): cal: sync requested
+--------- beginning of main
+12-27 11:23:25.918 I/ASP     (24818): cmd: next
+12-27 11:23:25.920 I/ASP     (24818): NEXT ALARM none (asked)
+12-27 11:23:26.006 I/ASP     (24818): cmd: clock-alarm 12 50 probe-arm1
+12-27 11:23:26.048 I/ASP     (24818): clock: sent android.intent.action.SET_ALARM (overlay permission NOT granted)
+12-27 11:23:26.165 I/ASP     (24818): NEXT ALARM Sun 2026-12-27 12:50:00 owner=null (changed)
+12-27 11:23:26.306 I/ASP     (24818): CLOCK POSTED timer id=1 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast] text=Sun 12:50 PM - probe-arm1
+12-27 11:23:26.310 I/ASP     (24818): CLOCK POSTED timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+12-27 11:23:32.740 I/ASP     (24818): cmd: clock-alarm 12 50 probe-arm1
+12-27 11:23:32.786 I/ASP     (24818): clock: sent android.intent.action.SET_ALARM (overlay permission granted)
+12-27 11:23:53.594 I/ASP     (24818): cmd: clock-alarm 12 52 probe-arm2
+12-27 11:23:53.610 I/ASP     (24818): clock: sent android.intent.action.SET_ALARM (overlay permission NOT granted)
+12-27 11:24:05.874 I/ASP     (24818): cmd: clock-alarm 12 52 probe-arm2
+12-27 11:24:05.909 I/ASP     (24818): clock: sent android.intent.action.SET_ALARM (overlay permission granted)
+12-27 11:24:05.922 I/ASP     (24818): NEXT ALARM Sun 2026-12-27 12:50:00 owner=com.google.android.deskclock (changed)
+12-27 11:24:06.138 I/ASP     (24818): CLOCK POSTED timer id=2 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast] text=Sun 12:52 PM - probe-arm2
+12-27 11:24:06.141 I/ASP     (24818): CLOCK POSTED timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+12-27 11:24:11.697 I/ASP     (24818): accessibility connected
+12-27 11:24:23.508 I/ASP     (24818): cmd: press Dismiss alarm
+12-27 11:24:23.519 I/ASP     (24818): PRESSED 'Dismiss alarm' on timer id=1 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+12-27 11:24:23.551 I/ASP     (24818): NEXT ALARM Sun 2026-12-27 12:50:00 owner=com.google.android.deskclock (changed)
+12-27 11:24:23.563 I/ASP     (24818): NEXT ALARM Sun 2026-12-27 12:52:00 owner=com.google.android.deskclock (changed)
+12-27 11:24:23.590 I/ASP     (24818): CLOCK REMOVED reason=8 timer id=1 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+12-27 11:24:23.803 I/ASP     (24818): CLOCK POSTED timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+12-27 11:24:26.763 I/ASP     (24818): cmd: next
+12-27 11:24:26.766 I/ASP     (24818): NEXT ALARM Sun 2026-12-27 12:52:00 owner=com.google.android.deskclock (asked)
+12-27 11:24:26.876 I/ASP     (24818): cmd: clock-dismiss label probe-arm2
+12-27 11:24:26.916 I/ASP     (24818): clock: sent android.intent.action.DISMISS_ALARM (overlay permission NOT granted)
+12-27 11:24:26.947 I/ASP     (24818): NEXT ALARM none (changed)
+12-27 11:24:26.958 I/ASP     (24818): CLOCK REMOVED reason=8 timer id=2 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+12-27 11:24:26.960 I/ASP     (24818): CLOCK REMOVED reason=24 timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+12-27 11:24:31.080 I/ASP     (24818): cmd: next
+12-27 11:24:31.081 I/ASP     (24818): NEXT ALARM none (asked)
+12-27 11:24:35.683 I/ASP     (24818): cmd: a11y-dump
+12-27 11:24:35.689 I/ASP     (24818): a11y: Google Clock is not on screen
+12-27 11:32:19.850 I/ASP     (24818): cmd: clock-timer 600 probe-t7
+12-27 11:32:19.886 I/ASP     (24818): clock: sent android.intent.action.SET_TIMER (overlay permission NOT granted)
+12-27 11:32:20.115 I/ASP     (24818): CLOCK POSTED timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:23.258 I/ASP     (24818): cmd: clock
+12-27 11:32:23.260 I/ASP     (24818): ringing now: []
+12-27 11:32:23.270 I/ASP     (24818): clock notification timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:24.486 I/ASP     (24818): cmd: press Pause
+12-27 11:32:24.493 I/ASP     (24818): PRESSED 'Pause' on timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast]
+12-27 11:32:24.749 I/ASP     (24818): CLOCK POSTED timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:27.589 I/ASP     (24818): cmd: clock
+12-27 11:32:27.590 I/ASP     (24818): ringing now: []
+12-27 11:32:27.599 I/ASP     (24818): clock notification timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:36.542 I/ASP     (24818): cmd: press Reset
+12-27 11:32:36.554 I/ASP     (24818): PRESSED 'Reset' on timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast]
+12-27 11:32:36.583 I/ASP     (24818): CLOCK REMOVED reason=8 timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast]
+12-27 11:32:39.716 I/ASP     (24818): cmd: clock
+12-27 11:32:39.716 I/ASP     (24818): ringing now: []
+12-27 11:32:41.061 I/ASP     (24818): cmd: clock-timer 600 probe-t8
+12-27 11:32:41.095 I/ASP     (24818): clock: sent android.intent.action.SET_TIMER (overlay permission NOT granted)
+12-27 11:32:41.333 I/ASP     (24818): CLOCK POSTED timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:44.445 I/ASP     (24818): cmd: clock-dismiss-timer
+12-27 11:32:44.477 I/ASP     (24818): clock: sent android.intent.action.DISMISS_TIMER (overlay permission NOT granted)
+12-27 11:32:47.828 I/ASP     (24818): cmd: clock
+12-27 11:32:47.828 I/ASP     (24818): ringing now: []
+12-27 11:32:47.833 I/ASP     (24818): clock notification timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:54.280 I/ASP     (24818): cmd: press Pause
+12-27 11:32:54.287 I/ASP     (24818): PRESSED 'Pause' on timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast]
+12-27 11:32:54.547 I/ASP     (24818): CLOCK POSTED timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast] metrics=[Bundle[mParcelledData.dataSize=264]]
+12-27 11:32:55.984 I/ASP     (24818): cmd: press Reset
+12-27 11:32:55.994 I/ASP     (24818): PRESSED 'Reset' on timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast]
+12-27 11:32:56.019 I/ASP     (24818): CLOCK REMOVED reason=8 timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast]
+12-27 11:32:58.136 I/ASP     (24818): cmd: clock
+12-27 11:32:58.136 I/ASP     (24818): ringing now: []
+12-27 11:33:41.305 I/ASP     (26484): udp listening on 47800
+12-27 11:33:41.305 I/ASP     (26484): probe started as tab sdk=37
+12-27 11:33:41.305 I/ASP     (26484): listener connected
+12-27 11:33:41.306 I/ASP     (26484): tcp listening on 47801
+12-27 11:33:41.307 I/ASP     (26484): multicast listening on 239.255.47.80:47803
+12-27 11:33:41.310 I/ASP     (26484): accessibility connected
+12-27 11:33:45.571 I/ASP     (26484): cmd: clock-timer 600 probe-t9
+12-27 11:33:45.606 I/ASP     (26484): clock: sent android.intent.action.SET_TIMER (overlay permission NOT granted)
+12-27 11:33:45.836 I/ASP     (26484): CLOCK POSTED timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast] {metric label=probe-t9 value={zeroElapsedRealtime=951325744(left 599s) format=2 _type=1 countDown=true } semanticStyle=0}
+12-27 11:33:48.984 I/ASP     (26484): cmd: press Pause
+12-27 11:33:48.991 I/ASP     (26484): PRESSED 'Pause' on timer id=2147483641 ch=Timers v2 flags=0x40102 [Pause sem=0 broadcast] [Add 1 min sem=0 broadcast]
+12-27 11:33:49.245 I/ASP     (26484): CLOCK POSTED timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast] {metric label=Timer paused value={format=2 _type=1 countDown=true pausedDuration=596624 } semanticStyle=0}
+12-27 11:33:50.653 I/ASP     (26484): cmd: press Reset
+12-27 11:33:50.662 I/ASP     (26484): PRESSED 'Reset' on timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast]
+12-27 11:33:50.683 I/ASP     (26484): CLOCK REMOVED reason=8 timer id=2147483641 ch=Timers v2 flags=0x40102 [Resume sem=0 broadcast] [Reset sem=0 broadcast]
+12-27 11:33:52.992 I/ASP     (26484): cmd: clock
+12-27 11:33:52.993 I/ASP     (26484): ringing now: []
+12-27 11:34:04.419 I/ASP     (26484): listener disconnected

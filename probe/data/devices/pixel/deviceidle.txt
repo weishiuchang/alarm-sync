@@ -1,0 +1,281 @@
+  Flags:
+    com.android.server.deviceidle.remove_idle_location=true
+    com.android.server.deviceidle.stop_power_save_temp_whitelist_broadcast=true
+
+  Settings:
+    flex_time_short=+1m0s0ms
+    light_after_inactive_to=+4m0s0ms
+    light_idle_to=+5m0s0ms
+    light_idle_to_initial_flex=+1m0s0ms
+    light_max_idle_to_flex=+15m0s0ms
+    light_idle_factor=2.0
+    light_idle_increase_linearly=false
+    light_idle_linear_increase_factor_ms=300000
+    light_idle_flex_linear_increase_factor_ms=60000
+    light_max_idle_to=+15m0s0ms
+    light_idle_maintenance_min_budget=+1m0s0ms
+    light_idle_maintenance_max_budget=+5m0s0ms
+    min_light_maintenance_time=+5s0ms
+    min_deep_maintenance_time=+30s0ms
+    inactive_to=+15s0ms
+    sensing_to=+15s0ms
+    locating_to=+15s0ms
+    location_accuracy=20.0m
+    motion_inactive_to=+30s0ms
+    motion_inactive_to_flex=+1m0s0ms
+    idle_after_inactive_to=+15s0ms
+    idle_pending_to=+5m0s0ms
+    max_idle_pending_to=+10m0s0ms
+    idle_pending_factor=2.0
+    quick_doze_delay_to=+1m0s0ms
+    idle_to=+1h0m0s0ms
+    max_idle_to=+6h0m0s0ms
+    idle_factor=2.0
+    min_time_to_alarm=+1h0m0s0ms
+    max_temp_app_allowlist_duration_ms=+5m0s0ms
+    mms_temp_app_allowlist_duration_ms=+1m0s0ms
+    sms_temp_app_allowlist_duration_ms=+20s0ms
+    notification_allowlist_duration_ms=+30s0ms
+    wait_for_unlock=true
+    use_window_alarms=true
+    use_mode_manager=false
+  Idling history:
+     deep-maint: -6d3h55m41s665ms
+      deep-idle: -6d3h54m49s405ms
+         normal: -6d2h46m58s486ms (screen)
+      deep-idle: -6d2h34m20s838ms
+         normal: -6d1h41m10s400ms (screen)
+      deep-idle: -5d20h53m11s547ms
+         normal: -5d20h50m29s416ms (charging)
+      deep-idle: -5d15h28m41s412ms
+         normal: -5d15h19m35s341ms (screen)
+      deep-idle: -5d15h3m26s562ms
+         normal: -5d14h59m33s598ms (screen)
+      deep-idle: -5d12h25m45s420ms
+         normal: -5d12h25m34s249ms (screen)
+      deep-idle: -5d12h23m28s873ms
+         normal: -5d12h21m18s572ms (screen)
+      deep-idle: -5d7h25m58s737ms
+         normal: -5d7h15m38s30ms (screen)
+      deep-idle: -5d6h18m51s64ms
+         normal: -5d6h16m56s95ms (screen)
+      deep-idle: -5d6h9m26s211ms
+     deep-maint: -5d5h9m26s176ms
+      deep-idle: -5d5h8m29s177ms
+     deep-maint: -5d3h8m29s38ms
+      deep-idle: -5d3h7m34s625ms
+         normal: -5d1h46m39s396ms (screen)
+      deep-idle: -4d12h13m34s15ms
+         normal: -4d12h11m51s420ms (screen)
+      deep-idle: -4d11h53m38s579ms
+         normal: -4d11h51m5s22ms (screen)
+      deep-idle: -3d23h8m36s909ms
+         normal: -3d23h1m39s942ms (charging)
+      deep-idle: -3d21h46m19s987ms
+         normal: -3d21h8m21s939ms (screen)
+      deep-idle: -3d12h21m32s603ms
+         normal: -3d11h59m31s188ms (screen)
+      deep-idle: -3d11h1m12s405ms
+         normal: -3d11h0m48s572ms (screen)
+      deep-idle: -2d18h24m15s343ms
+         normal: -2d18h22m31s834ms (screen)
+      deep-idle: -2d10h9m58s298ms
+         normal: -2d10h9m56s958ms (screen)
+      deep-idle: -2d9h54m20s785ms
+         normal: -2d9h51m19s654ms (screen)
+      deep-idle: -2d9h42m22s752ms
+         normal: -2d9h42m20s751ms (screen)
+      deep-idle: -1d23h41m51s289ms
+         normal: -1d23h37m30s551ms (charging)
+      deep-idle: -1d21h7m19s236ms
+         normal: -1d21h4m10s401ms (notification interaction)
+      deep-idle: -1d21h1m58s995ms
+         normal: -1d20h51m23s553ms (screen)
+      deep-idle: -1d20h44m20s431ms
+         normal: -1d19h44m20s406ms (alarm)
+     light-idle: -1d19h39m20s370ms
+    light-maint: -1d19h33m20s368ms
+     light-idle: -1d19h33m7s62ms
+         normal: -1d19h31m46s659ms (screen)
+     light-idle: -1d19h23m42s411ms
+    light-maint: -1d19h17m42s413ms
+     light-idle: -1d19h17m29s131ms
+      deep-idle: -1d19h10m22s817ms
+     deep-maint: -1d18h10m22s728ms
+      deep-idle: -1d18h9m26s242ms
+         normal: -1d17h50m41s23ms (charging)
+      deep-idle: -1d12h52m16s888ms
+         normal: -1d12h50m46s968ms (screen)
+      deep-idle: -1d12h41m8s137ms
+         normal: -1d12h38m43s781ms (screen)
+      deep-idle: -1d5h3m4s680ms
+     deep-maint: -1d4h3m4s586ms
+      deep-idle: -1d4h2m8s696ms
+     deep-maint: -1d2h2m8s610ms
+      deep-idle: -1d2h1m31s965ms
+         normal: -1d0h25m24s316ms (screen)
+      deep-idle: -22h18m15s835ms
+         normal: -21h48m56s718ms (screen)
+      deep-idle: -21h46m32s699ms
+         normal: -21h36m44s922ms (screen)
+      deep-idle: -21h34m10s86ms
+         normal: -21h14m19s244ms (screen)
+      deep-idle: -21h12m48s747ms
+         normal: -21h10m16s918ms (screen)
+      deep-idle: -21h7m47s664ms
+         normal: -20h57m30s531ms (charging)
+      deep-idle: -12h59m36s198ms
+         normal: -12h58m37s667ms (screen)
+      deep-idle: -11h24m38s638ms
+         normal: -11h14m56s663ms (screen)
+      deep-idle: -10h32m40s42ms
+     deep-maint: -9h32m40s15ms
+      deep-idle: -9h31m45s156ms
+     deep-maint: -7h31m45s18ms
+      deep-idle: -7h30m50s916ms
+         normal: -7h22m16s59ms (screen)
+      deep-idle: -5h10m44s277ms
+         normal: -4h41m57s501ms (screen)
+      deep-idle: -2h27m32s242ms
+         normal: -2h26m47s256ms (charging)
+      deep-idle: -9m39s18ms
+         normal: -6m31s188ms (charging)
+  Whitelist (except idle) system apps:
+    com.android.sdm.plugins.connmo
+    com.android.providers.calendar
+    com.google.android.flipendo
+    com.android.providers.downloads
+    com.google.android.apps.safetyhub
+    com.android.vending
+    com.google.android.apps.work.oobconfig
+    com.google.android.apps.privacy.wildlife
+    com.google.android.carrier
+    com.google.android.iwlan
+    com.android.sdm.plugins.diagmon
+    com.google.ambient.streaming
+    com.android.cellbroadcastreceiver
+    com.google.android.apps.carrier.log
+    com.google.android.rkpdapp
+    com.google.android.gms
+    com.android.proxyhandler
+    com.google.SSRestartDetector
+    com.android.sdm.plugins.dcmo
+    com.android.imsserviceentitlement
+    com.google.android.wfcactivation
+    com.google.android.apps.scone
+    com.google.android.apps.turbo
+    com.google.android.tetheringentitlement
+    com.android.omadm.service
+    com.google.android.connectivitythermalpowermanager
+    com.android.shell
+    com.google.android.apps.carrier.carrierwifi
+    com.android.emergency
+    com.google.android.cellbroadcastreceiver
+    com.android.providers.contacts
+    com.google.android.GoogleCamera
+    com.android.devicelockcontroller
+  Whitelist system apps:
+    com.android.sdm.plugins.connmo
+    com.android.providers.calendar
+    com.android.providers.downloads
+    com.google.android.apps.safetyhub
+    com.google.android.apps.work.oobconfig
+    com.google.android.apps.privacy.wildlife
+    com.google.android.iwlan
+    com.android.sdm.plugins.diagmon
+    com.google.ambient.streaming
+    com.android.cellbroadcastreceiver
+    com.google.android.rkpdapp
+    com.google.android.gms
+    com.google.SSRestartDetector
+    com.android.sdm.plugins.dcmo
+    com.google.android.apps.scone
+    com.android.omadm.service
+    com.google.android.connectivitythermalpowermanager
+    com.android.shell
+    com.google.android.apps.carrier.carrierwifi
+    com.android.emergency
+    com.google.android.cellbroadcastreceiver
+    com.google.android.GoogleCamera
+    com.android.devicelockcontroller
+  Whitelist user apps:
+    com.google.android.retaildemo
+  Whitelist (except idle) all app ids:
+    1000
+    2000
+    10069
+    10071
+    10072
+    10076
+    10079
+    10102
+    10104
+    10107
+    10117
+    10120
+    10122
+    10123
+    10124
+    10126
+    10128
+    10135
+    10141
+    10145
+    10147
+    10152
+    10156
+    10157
+    10160
+    10202
+    10221
+    10222
+    10230
+    10406
+    10422
+    10429
+    10469
+  Whitelist user app ids:
+    10429
+  Whitelist all app ids:
+    1000
+    2000
+    10071
+    10076
+    10079
+    10104
+    10107
+    10126
+    10128
+    10135
+    10141
+    10145
+    10147
+    10156
+    10157
+    10160
+    10202
+    10221
+    10230
+    10406
+    10422
+    10429
+    10469
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mUseMotionSensor=true mMotionSensor={Sensor name="Significant Motion (wake-up)", vendor="Google", version=1, type=17, maxRange=1.0, resolution=1.0, power=0.001, minDelay=-1}
+  mScreenOn=false
+  mScreenLocked=true
+  mNetworkConnected=true
+  mCharging=true
+  activeEmergencyCall=false
+  mMotionActive=false
+  mNotMoving=false
+  mMotionListener.activatedTimeElapsed=1341544687
+  mLastMotionEventElapsed=0
+  0 stationary listeners registered
+  Location prefetching disabled
+  mState=ACTIVE mLightState=ACTIVE
+  mInactiveTimeout=+15s0ms
+  mNextLightIdleDelay=+5m0s0ms (flex=+1m0s0ms)
+  mCurLightIdleBudget=+1m0s0ms
+  mIsDesktopClosedState=false

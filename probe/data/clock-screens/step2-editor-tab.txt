@@ -1,0 +1,163 @@
+# Clock 9.3's alarm editor on the Tab (en-US, 12-hour), 2026-12-27 21:31-21:34 (probe app: a11y-click, a11y-dump).
+# probe-today is Sunday and Wednesday at 23:40; "Pause alarm" opens a date-range picker, cancelled here.
+
+## tab-02-click
+cmd: a11y-click Alarm probe-today
+a11y click "Alarm probe-today" on #alarm_card text=null cd=Alarm probe-today. Sunday, Wednesday 11:40 PM Alarm is currently enabled. : done
+a11y tap [Sun Wed, probe-today, 11:40 PM, ON] cd=Alarm probe-today. Sunday, Wednesday 11:40 PM Alarm is currently enabled. 
+a11y screen:
+a11y|           #clock "11:40 PM" cd="11:40 PM"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "Sun" cd="Sunday" [on]
+a11y|           #day_button_1 "Mon" cd="Monday" [off]
+a11y|           #day_button_2 "Tue" cd="Tuesday" [off]
+a11y|           #day_button_3 "Wed" cd="Wednesday" [on]
+a11y|           #day_button_4 "Thu" cd="Thursday" [off]
+a11y|           #day_button_5 "Fri" cd="Friday" [off]
+a11y|           #day_button_6 "Sat" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Today" cd="Today"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-today"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Homecoming)" cd="Ringtone Default (Homecoming)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## tab-03-editor
+cmd: a11y-dump
+a11y screen:
+a11y|           #clock "11:40 PM" cd="11:40 PM"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "Sun" cd="Sunday" [on]
+a11y|           #day_button_1 "Mon" cd="Monday" [off]
+a11y|           #day_button_2 "Tue" cd="Tuesday" [off]
+a11y|           #day_button_3 "Wed" cd="Wednesday" [on]
+a11y|           #day_button_4 "Thu" cd="Thursday" [off]
+a11y|           #day_button_5 "Fri" cd="Friday" [off]
+a11y|           #day_button_6 "Sat" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Today" cd="Today"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-today"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Homecoming)" cd="Ringtone Default (Homecoming)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## tab-04-pause
+cmd: a11y-click Pause alarm
+a11y click "Pause alarm" on #pause_alarm_row text=null cd=null: done
+a11y tap [Pause alarm]
+a11y screen:
+a11y|     #mtrl_picker_header_selection_text "Start date – End date" cd="Start date selection: none – End date selection: none"
+a11y|     #mtrl_picker_title_text "Select Range"
+a11y|   #mtrl_picker_header_toggle cd="Switch to text input mode"
+a11y|     #month_navigation_fragment_toggle "December 2026"
+a11y|     #month_navigation_previous cd="Change to previous month"
+a11y|     #month_navigation_next cd="Change to next month"
+a11y|        "S" cd="Sunday"
+a11y|        "M" cd="Monday"
+a11y|        "T" cd="Tuesday"
+a11y|        "W" cd="Wednesday"
+a11y|        "T" cd="Thursday"
+a11y|        "F" cd="Friday"
+a11y|        "S" cd="Saturday"
+a11y|            "1" cd="Tuesday, December 1"
+a11y|            "2" cd="Wednesday, December 2"
+a11y|            "3" cd="Thursday, December 3"
+a11y|            "4" cd="Friday, December 4"
+a11y|            "5" cd="Saturday, December 5"
+a11y|            "6" cd="Sunday, December 6"
+a11y|            "7" cd="Monday, December 7"
+a11y|            "8" cd="Tuesday, December 8"
+a11y|            "9" cd="Wednesday, December 9"
+a11y|            "10" cd="Thursday, December 10"
+a11y|            "11" cd="Friday, December 11"
+a11y|            "12" cd="Saturday, December 12"
+a11y|            "13" cd="Sunday, December 13"
+a11y|            "14" cd="Monday, December 14"
+a11y|            "15" cd="Tuesday, December 15"
+a11y|            "16" cd="Wednesday, December 16"
+a11y|            "17" cd="Thursday, December 17"
+a11y|            "18" cd="Friday, December 18"
+a11y|            "19" cd="Saturday, December 19"
+a11y|            "20" cd="Sunday, December 20"
+a11y|            "21" cd="Monday, December 21"
+a11y|            "22" cd="Tuesday, December 22"
+a11y|            "23" cd="Wednesday, December 23"
+a11y|            "24" cd="Thursday, December 24"
+a11y|            "25" cd="Friday, December 25"
+a11y|            "26" cd="Saturday, December 26"
+a11y|            "27" cd="Today Sunday, December 27, upcoming alarm"
+a11y|            "28" cd="Monday, December 28"
+a11y|            "29" cd="Tuesday, December 29"
+a11y|            "30" cd="Wednesday, December 30, upcoming alarm"
+a11y|            "31" cd="Thursday, December 31"
+a11y|            "1" cd="Friday, January 1, 2027"
+a11y|            "2" cd="Saturday, January 2, 2027"
+a11y|            "3" cd="Sunday, January 3, 2027, upcoming alarm"
+a11y|            "4" cd="Monday, January 4, 2027"
+a11y|            "5" cd="Tuesday, January 5, 2027"
+a11y|            "6" cd="Wednesday, January 6, 2027, upcoming alarm"
+a11y|            "7" cd="Thursday, January 7, 2027"
+a11y|            "8" cd="Friday, January 8, 2027"
+a11y|            "9" cd="Saturday, January 9, 2027"
+a11y|            "10" cd="Sunday, January 10, 2027, upcoming alarm"
+a11y|            "11" cd="Monday, January 11, 2027"
+a11y|            "12" cd="Tuesday, January 12, 2027"
+a11y|            "13" cd="Wednesday, January 13, 2027, upcoming alarm"
+a11y|            "14" cd="Thursday, January 14, 2027"
+a11y|            "15" cd="Friday, January 15, 2027"
+a11y|            "16" cd="Saturday, January 16, 2027"
+a11y|            "17" cd="Sunday, January 17, 2027, upcoming alarm"
+a11y|            "18" cd="Monday, January 18, 2027"
+a11y|            "19" cd="Tuesday, January 19, 2027"
+a11y|            "20" cd="Wednesday, January 20, 2027, upcoming alarm"
+a11y|            "21" cd="Thursday, January 21, 2027"
+a11y|            "22" cd="Friday, January 22, 2027"
+a11y|            "23" cd="Saturday, January 23, 2027"
+a11y|            "24" cd="Sunday, January 24, 2027, upcoming alarm"
+a11y|            "25" cd="Monday, January 25, 2027"
+a11y|            "26" cd="Tuesday, January 26, 2027"
+a11y|            "27" cd="Wednesday, January 27, 2027, upcoming alarm"
+a11y|            "28" cd="Thursday, January 28, 2027"
+a11y|            "29" cd="Friday, January 29, 2027"
+a11y|            "30" cd="Saturday, January 30, 2027"
+a11y|            "31" cd="Sunday, January 31, 2027, upcoming alarm"
+a11y|   #cancel_button "Cancel"
+a11y|   #confirm_button "OK"
+
+## tab-05-cancel
+cmd: a11y-click Cancel
+a11y click "Cancel" on #cancel_button text=Cancel cd=null: done
+a11y screen:
+a11y|           #clock "11:40 PM" cd="11:40 PM"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "Sun" cd="Sunday" [on]
+a11y|           #day_button_1 "Mon" cd="Monday" [off]
+a11y|           #day_button_2 "Tue" cd="Tuesday" [off]
+a11y|           #day_button_3 "Wed" cd="Wednesday" [on]
+a11y|           #day_button_4 "Thu" cd="Thursday" [off]
+a11y|           #day_button_5 "Fri" cd="Friday" [off]
+a11y|           #day_button_6 "Sat" cd="Saturday" [off]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Today" cd="Today"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-today"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Homecoming)" cd="Ringtone Default (Homecoming)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"

@@ -1,0 +1,10 @@
+12:33:37.448 hub on udp 47800, tcp 47801, control 127.0.0.1:47802
+12:33:46.140 PING from pixel #1 via tcp:192.168.0.160
+12:33:46.451 PING from pixel #2 via tcp:192.168.0.160
+12:33:46.747 PING from pixel #3 via tcp:192.168.0.160
+12:33:49.112 link down: 192.168.0.160
+12:37:32.782 hub on udp 47800, tcp 47801, control 127.0.0.1:47802
+12:37:41.784 PING from pixel #4 via tcp:100.64.0.60
+12:37:42.088 PING from pixel #5 via tcp:100.64.0.60
+12:37:42.397 PING from pixel #6 via tcp:100.64.0.60
+12:37:44.699 link down: 100.64.0.60

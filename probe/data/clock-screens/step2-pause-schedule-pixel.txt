@@ -1,0 +1,591 @@
+# Pausing and scheduling probe alarms on the Pixel, 2026-12-27 21:43-21:47 (probe app: a11y-click, a11y-dump, dumpsys).
+# probe-d1 (every day, 23:21) paused for Dec 27-28; probe-d2 (Sunday and Saturday, 23:22) scheduled for Dec 30.
+
+## pixel-16-d1-editor
+cmd: a11y-click Alarm probe-d1.
+a11y click "Alarm probe-d1." on #alarm_card text=null cd=Alarm probe-d1. every day 23:21 Alarm is currently enabled. : done
+a11y tap [Every day, probe-d1, Dismiss, 23:21, ON] cd=Alarm probe-d1. every day 23:21 Alarm is currently enabled. 
+a11y screen:
+a11y|           #clock "23:21" cd="23:21"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [on]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [on]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Today" cd="Today"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-d1"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-17-pause
+cmd: a11y-click Pause alarm
+a11y click "Pause alarm" on #pause_alarm_row text=null cd=null: done
+a11y tap [Pause alarm]
+a11y screen:
+a11y|     #mtrl_picker_header_selection_text "Start date – End date" cd="Start date selection: none – End date selection: none"
+a11y|     #mtrl_picker_title_text "Select Range"
+a11y|   #mtrl_picker_header_toggle cd="Switch to text input mode"
+a11y|     #month_navigation_fragment_toggle "December 2026"
+a11y|     #month_navigation_previous cd="Change to previous month"
+a11y|     #month_navigation_next cd="Change to next month"
+a11y|        "S" cd="Sunday"
+a11y|        "M" cd="Monday"
+a11y|        "T" cd="Tuesday"
+a11y|        "W" cd="Wednesday"
+a11y|        "T" cd="Thursday"
+a11y|        "F" cd="Friday"
+a11y|        "S" cd="Saturday"
+a11y|            "1" cd="Tuesday, December 1"
+a11y|            "2" cd="Wednesday, December 2"
+a11y|            "3" cd="Thursday, December 3"
+a11y|            "4" cd="Friday, December 4"
+a11y|            "5" cd="Saturday, December 5"
+a11y|            "6" cd="Sunday, December 6"
+a11y|            "7" cd="Monday, December 7"
+a11y|            "8" cd="Tuesday, December 8"
+a11y|            "9" cd="Wednesday, December 9"
+a11y|            "10" cd="Thursday, December 10"
+a11y|            "11" cd="Friday, December 11"
+a11y|            "12" cd="Saturday, December 12"
+a11y|            "13" cd="Sunday, December 13"
+a11y|            "14" cd="Monday, December 14"
+a11y|            "15" cd="Tuesday, December 15"
+a11y|            "16" cd="Wednesday, December 16"
+a11y|            "17" cd="Thursday, December 17"
+a11y|            "18" cd="Friday, December 18"
+a11y|            "19" cd="Saturday, December 19"
+a11y|            "20" cd="Sunday, December 20"
+a11y|            "21" cd="Monday, December 21"
+a11y|            "22" cd="Tuesday, December 22"
+a11y|            "23" cd="Wednesday, December 23"
+a11y|            "24" cd="Thursday, December 24"
+a11y|            "25" cd="Friday, December 25"
+a11y|            "26" cd="Saturday, December 26"
+a11y|            "27" cd="Today Sunday, December 27, upcoming alarm"
+a11y|            "28" cd="Monday, December 28, upcoming alarm"
+a11y|            "29" cd="Tuesday, December 29, upcoming alarm"
+a11y|            "30" cd="Wednesday, December 30, upcoming alarm"
+a11y|            "31" cd="Thursday, December 31, upcoming alarm"
+a11y|            "1" cd="Friday, January 1, 2027, upcoming alarm"
+a11y|            "2" cd="Saturday, January 2, 2027, upcoming alarm"
+a11y|            "3" cd="Sunday, January 3, 2027, upcoming alarm"
+a11y|            "4" cd="Monday, January 4, 2027, upcoming alarm"
+a11y|            "5" cd="Tuesday, January 5, 2027, upcoming alarm"
+a11y|            "6" cd="Wednesday, January 6, 2027, upcoming alarm"
+a11y|            "7" cd="Thursday, January 7, 2027, upcoming alarm"
+a11y|            "8" cd="Friday, January 8, 2027, upcoming alarm"
+a11y|            "9" cd="Saturday, January 9, 2027, upcoming alarm"
+a11y|            "10" cd="Sunday, January 10, 2027, upcoming alarm"
+a11y|            "11" cd="Monday, January 11, 2027, upcoming alarm"
+a11y|            "12" cd="Tuesday, January 12, 2027, upcoming alarm"
+a11y|            "13" cd="Wednesday, January 13, 2027, upcoming alarm"
+a11y|            "14" cd="Thursday, January 14, 2027, upcoming alarm"
+a11y|            "15" cd="Friday, January 15, 2027, upcoming alarm"
+a11y|            "16" cd="Saturday, January 16, 2027, upcoming alarm"
+a11y|            "17" cd="Sunday, January 17, 2027, upcoming alarm"
+a11y|            "18" cd="Monday, January 18, 2027, upcoming alarm"
+a11y|            "19" cd="Tuesday, January 19, 2027, upcoming alarm"
+a11y|            "20" cd="Wednesday, January 20, 2027, upcoming alarm"
+a11y|            "21" cd="Thursday, January 21, 2027, upcoming alarm"
+a11y|            "22" cd="Friday, January 22, 2027, upcoming alarm"
+a11y|            "23" cd="Saturday, January 23, 2027, upcoming alarm"
+a11y|            "24" cd="Sunday, January 24, 2027, upcoming alarm"
+a11y|            "25" cd="Monday, January 25, 2027, upcoming alarm"
+a11y|            "26" cd="Tuesday, January 26, 2027, upcoming alarm"
+a11y|            "27" cd="Wednesday, January 27, 2027, upcoming alarm"
+a11y|            "28" cd="Thursday, January 28, 2027, upcoming alarm"
+a11y|            "29" cd="Friday, January 29, 2027, upcoming alarm"
+a11y|            "30" cd="Saturday, January 30, 2027, upcoming alarm"
+a11y|            "31" cd="Sunday, January 31, 2027, upcoming alarm"
+a11y|   #cancel_button "Cancel"
+a11y|   #confirm_button "OK"
+
+## pixel-18-pick1
+cmd: a11y-click Today Sunday, December 27
+a11y click "Today Sunday, December 27" on  text=27 cd=Today Sunday, December 27, upcoming alarm: done
+a11y tap [27] cd=Today Sunday, December 27, upcoming alarm id=
+a11y screen:
+a11y|     #mtrl_picker_header_selection_text "Dec 27 – End date" cd="Start date selection: Dec 27 – End date selection: none"
+a11y|     #mtrl_picker_title_text "Select Range"
+a11y|   #mtrl_picker_header_toggle cd="Switch to text input mode"
+a11y|     #month_navigation_fragment_toggle "December 2026"
+a11y|     #month_navigation_previous cd="Change to previous month"
+a11y|     #month_navigation_next cd="Change to next month"
+a11y|        "S" cd="Sunday"
+a11y|        "M" cd="Monday"
+a11y|        "T" cd="Tuesday"
+a11y|        "W" cd="Wednesday"
+a11y|        "T" cd="Thursday"
+a11y|        "F" cd="Friday"
+a11y|        "S" cd="Saturday"
+a11y|            "1" cd="Tuesday, December 1"
+a11y|            "2" cd="Wednesday, December 2"
+a11y|            "3" cd="Thursday, December 3"
+a11y|            "4" cd="Friday, December 4"
+a11y|            "5" cd="Saturday, December 5"
+a11y|            "6" cd="Sunday, December 6"
+a11y|            "7" cd="Monday, December 7"
+a11y|            "8" cd="Tuesday, December 8"
+a11y|            "9" cd="Wednesday, December 9"
+a11y|            "10" cd="Thursday, December 10"
+a11y|            "11" cd="Friday, December 11"
+a11y|            "12" cd="Saturday, December 12"
+a11y|            "13" cd="Sunday, December 13"
+a11y|            "14" cd="Monday, December 14"
+a11y|            "15" cd="Tuesday, December 15"
+a11y|            "16" cd="Wednesday, December 16"
+a11y|            "17" cd="Thursday, December 17"
+a11y|            "18" cd="Friday, December 18"
+a11y|            "19" cd="Saturday, December 19"
+a11y|            "20" cd="Sunday, December 20"
+a11y|            "21" cd="Monday, December 21"
+a11y|            "22" cd="Tuesday, December 22"
+a11y|            "23" cd="Wednesday, December 23"
+a11y|            "24" cd="Thursday, December 24"
+a11y|            "25" cd="Friday, December 25"
+a11y|            "26" cd="Saturday, December 26"
+a11y|            "27" cd="Start date Today Sunday, December 27, upcoming alarm"
+a11y|            "28" cd="Monday, December 28, upcoming alarm"
+a11y|            "29" cd="Tuesday, December 29, upcoming alarm"
+a11y|            "30" cd="Wednesday, December 30, upcoming alarm"
+a11y|            "31" cd="Thursday, December 31, upcoming alarm"
+a11y|            "1" cd="Friday, January 1, 2027, upcoming alarm"
+a11y|            "2" cd="Saturday, January 2, 2027, upcoming alarm"
+a11y|            "3" cd="Sunday, January 3, 2027, upcoming alarm"
+a11y|            "4" cd="Monday, January 4, 2027, upcoming alarm"
+a11y|            "5" cd="Tuesday, January 5, 2027, upcoming alarm"
+a11y|            "6" cd="Wednesday, January 6, 2027, upcoming alarm"
+a11y|            "7" cd="Thursday, January 7, 2027, upcoming alarm"
+a11y|            "8" cd="Friday, January 8, 2027, upcoming alarm"
+a11y|            "9" cd="Saturday, January 9, 2027, upcoming alarm"
+a11y|            "10" cd="Sunday, January 10, 2027, upcoming alarm"
+a11y|            "11" cd="Monday, January 11, 2027, upcoming alarm"
+a11y|            "12" cd="Tuesday, January 12, 2027, upcoming alarm"
+a11y|            "13" cd="Wednesday, January 13, 2027, upcoming alarm"
+a11y|            "14" cd="Thursday, January 14, 2027, upcoming alarm"
+a11y|            "15" cd="Friday, January 15, 2027, upcoming alarm"
+a11y|            "16" cd="Saturday, January 16, 2027, upcoming alarm"
+a11y|            "17" cd="Sunday, January 17, 2027, upcoming alarm"
+a11y|            "18" cd="Monday, January 18, 2027, upcoming alarm"
+a11y|            "19" cd="Tuesday, January 19, 2027, upcoming alarm"
+a11y|            "20" cd="Wednesday, January 20, 2027, upcoming alarm"
+a11y|            "21" cd="Thursday, January 21, 2027, upcoming alarm"
+a11y|            "22" cd="Friday, January 22, 2027, upcoming alarm"
+a11y|            "23" cd="Saturday, January 23, 2027, upcoming alarm"
+a11y|            "24" cd="Sunday, January 24, 2027, upcoming alarm"
+a11y|            "25" cd="Monday, January 25, 2027, upcoming alarm"
+a11y|            "26" cd="Tuesday, January 26, 2027, upcoming alarm"
+a11y|            "27" cd="Wednesday, January 27, 2027, upcoming alarm"
+a11y|            "28" cd="Thursday, January 28, 2027, upcoming alarm"
+a11y|            "29" cd="Friday, January 29, 2027, upcoming alarm"
+a11y|            "30" cd="Saturday, January 30, 2027, upcoming alarm"
+a11y|            "31" cd="Sunday, January 31, 2027, upcoming alarm"
+a11y|   #cancel_button "Cancel"
+a11y|   #confirm_button "OK"
+
+## pixel-19-pick2
+cmd: a11y-click Monday, December 28
+a11y click "Monday, December 28" on  text=28 cd=Monday, December 28, upcoming alarm: done
+a11y tap [28] cd=Monday, December 28, upcoming alarm id=
+a11y screen:
+a11y|     #mtrl_picker_header_selection_text "Dec 27 – Dec 28" cd="Start date selection: Dec 27 – End date selection: Dec 28"
+a11y|     #mtrl_picker_title_text "Select Range"
+a11y|   #mtrl_picker_header_toggle cd="Switch to text input mode"
+a11y|     #month_navigation_fragment_toggle "December 2026"
+a11y|     #month_navigation_previous cd="Change to previous month"
+a11y|     #month_navigation_next cd="Change to next month"
+a11y|        "S" cd="Sunday"
+a11y|        "M" cd="Monday"
+a11y|        "T" cd="Tuesday"
+a11y|        "W" cd="Wednesday"
+a11y|        "T" cd="Thursday"
+a11y|        "F" cd="Friday"
+a11y|        "S" cd="Saturday"
+a11y|            "1" cd="Tuesday, December 1"
+a11y|            "2" cd="Wednesday, December 2"
+a11y|            "3" cd="Thursday, December 3"
+a11y|            "4" cd="Friday, December 4"
+a11y|            "5" cd="Saturday, December 5"
+a11y|            "6" cd="Sunday, December 6"
+a11y|            "7" cd="Monday, December 7"
+a11y|            "8" cd="Tuesday, December 8"
+a11y|            "9" cd="Wednesday, December 9"
+a11y|            "10" cd="Thursday, December 10"
+a11y|            "11" cd="Friday, December 11"
+a11y|            "12" cd="Saturday, December 12"
+a11y|            "13" cd="Sunday, December 13"
+a11y|            "14" cd="Monday, December 14"
+a11y|            "15" cd="Tuesday, December 15"
+a11y|            "16" cd="Wednesday, December 16"
+a11y|            "17" cd="Thursday, December 17"
+a11y|            "18" cd="Friday, December 18"
+a11y|            "19" cd="Saturday, December 19"
+a11y|            "20" cd="Sunday, December 20"
+a11y|            "21" cd="Monday, December 21"
+a11y|            "22" cd="Tuesday, December 22"
+a11y|            "23" cd="Wednesday, December 23"
+a11y|            "24" cd="Thursday, December 24"
+a11y|            "25" cd="Friday, December 25"
+a11y|            "26" cd="Saturday, December 26"
+a11y|            "27" cd="Start date Today Sunday, December 27, upcoming alarm"
+a11y|            "28" cd="End date Monday, December 28, upcoming alarm"
+a11y|            "29" cd="Tuesday, December 29, upcoming alarm"
+a11y|            "30" cd="Wednesday, December 30, upcoming alarm"
+a11y|            "31" cd="Thursday, December 31, upcoming alarm"
+a11y|            "1" cd="Friday, January 1, 2027, upcoming alarm"
+a11y|            "2" cd="Saturday, January 2, 2027, upcoming alarm"
+a11y|            "3" cd="Sunday, January 3, 2027, upcoming alarm"
+a11y|            "4" cd="Monday, January 4, 2027, upcoming alarm"
+a11y|            "5" cd="Tuesday, January 5, 2027, upcoming alarm"
+a11y|            "6" cd="Wednesday, January 6, 2027, upcoming alarm"
+a11y|            "7" cd="Thursday, January 7, 2027, upcoming alarm"
+a11y|            "8" cd="Friday, January 8, 2027, upcoming alarm"
+a11y|            "9" cd="Saturday, January 9, 2027, upcoming alarm"
+a11y|            "10" cd="Sunday, January 10, 2027, upcoming alarm"
+a11y|            "11" cd="Monday, January 11, 2027, upcoming alarm"
+a11y|            "12" cd="Tuesday, January 12, 2027, upcoming alarm"
+a11y|            "13" cd="Wednesday, January 13, 2027, upcoming alarm"
+a11y|            "14" cd="Thursday, January 14, 2027, upcoming alarm"
+a11y|            "15" cd="Friday, January 15, 2027, upcoming alarm"
+a11y|            "16" cd="Saturday, January 16, 2027, upcoming alarm"
+a11y|            "17" cd="Sunday, January 17, 2027, upcoming alarm"
+a11y|            "18" cd="Monday, January 18, 2027, upcoming alarm"
+a11y|            "19" cd="Tuesday, January 19, 2027, upcoming alarm"
+a11y|            "20" cd="Wednesday, January 20, 2027, upcoming alarm"
+a11y|            "21" cd="Thursday, January 21, 2027, upcoming alarm"
+a11y|            "22" cd="Friday, January 22, 2027, upcoming alarm"
+a11y|            "23" cd="Saturday, January 23, 2027, upcoming alarm"
+a11y|            "24" cd="Sunday, January 24, 2027, upcoming alarm"
+a11y|            "25" cd="Monday, January 25, 2027, upcoming alarm"
+a11y|            "26" cd="Tuesday, January 26, 2027, upcoming alarm"
+a11y|            "27" cd="Wednesday, January 27, 2027, upcoming alarm"
+a11y|            "28" cd="Thursday, January 28, 2027, upcoming alarm"
+a11y|            "29" cd="Friday, January 29, 2027, upcoming alarm"
+a11y|            "30" cd="Saturday, January 30, 2027, upcoming alarm"
+a11y|            "31" cd="Sunday, January 31, 2027, upcoming alarm"
+a11y|   #cancel_button "Cancel"
+a11y|   #confirm_button "OK"
+
+## pixel-20-ok
+cmd: a11y-click OK
+a11y click "OK" on #confirm_button text=OK cd=null: done
+a11y screen:
+a11y|           #clock "23:21" cd="23:21"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [on]
+a11y|           #day_button_1 "M" cd="Monday" [on]
+a11y|           #day_button_2 "T" cd="Tuesday" [on]
+a11y|           #day_button_3 "W" cd="Wednesday" [on]
+a11y|           #day_button_4 "T" cd="Thursday" [on]
+a11y|           #day_button_5 "F" cd="Friday" [on]
+a11y|           #day_button_6 "S" cd="Saturday" [on]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Tue, Dec 29" cd="Tue, Dec 29"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm Dec 27 – 28" cd="Pause alarm Dec 27 to Dec 28"
+a11y|           #pause_alarm_detail_2 "Edit"
+a11y|           #pause_alarm_cancel_button "Cancel"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-d1"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-21-paused-save
+cmd: a11y-click Save
+a11y click "Save" on #save_button text=Save cd=null: done
+CLOCK REMOVED reason=8 timer id=5 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+CLOCK POSTED timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+NEXT ALARM Sun 2026-12-27 23:22:00 owner=com.google.android.deskclock (changed)
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm Not scheduled 23:00 Alarm is currently disabled. "
+a11y|             #digital_clock "23:00" cd="23:00"
+a11y|             #onoff cd="23:00 alarm" [off]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:15 Alarm is currently disabled. "
+a11y|             #digital_clock "23:15" cd="23:15"
+a11y|             #onoff cd="23:15 alarm" [off]
+a11y|         #alarm_card cd="Alarm probe-d1. every day 23:21 Alarm is currently enabled. "
+a11y|             #digital_clock "23:21" cd="23:21"
+a11y|             #onoff cd="23:21 alarm" [on]
+a11y|         #alarm_card cd="Alarm probe-d2. Sunday, Saturday 23:22 Alarm is currently enabled. "
+a11y|             #digital_clock "23:22" cd="23:22"
+a11y|             #onoff cd="23:22 alarm" [on]
+a11y|         #alarm_card cd="Alarm probe-d3. Monday to Wednesday 23:23 Alarm is currently enabled. "
+a11y|             #digital_clock "23:23" cd="23:23"
+a11y|             #onoff cd="23:23 alarm" [on]
+a11y|       #fab cd="Add alarm"
+a11y|         #snackbar_text "Alarm set for 2 days, 1 hour, and 37 minutes from now."
+
+## pixel-22-d2-editor
+cmd: a11y-click Alarm probe-d2.
+a11y click "Alarm probe-d2." on #alarm_card text=null cd=Alarm probe-d2. Sunday, Saturday 23:22 Alarm is currently enabled. : done
+a11y tap [Sun Sat, probe-d2, Dismiss, 23:22, ON] cd=Alarm probe-d2. Sunday, Saturday 23:22 Alarm is currently enabled. 
+a11y screen:
+a11y|           #clock "23:22" cd="23:22"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [on]
+a11y|           #day_button_1 "M" cd="Monday" [off]
+a11y|           #day_button_2 "T" cd="Tuesday" [off]
+a11y|           #day_button_3 "W" cd="Wednesday" [off]
+a11y|           #day_button_4 "T" cd="Thursday" [off]
+a11y|           #day_button_5 "F" cd="Friday" [off]
+a11y|           #day_button_6 "S" cd="Saturday" [on]
+a11y|           #schedule_alarm_detail_1 "Upcoming alarm" cd="Upcoming alarm"
+a11y|           #schedule_alarm_detail_2 "Today" cd="Today"
+a11y|           #schedule_alarm_action "Schedule alarm" cd="Schedule alarm"
+a11y|           #pause_alarm_detail_1 "Pause alarm" cd="Pause alarm"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-d2"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-23-schedule
+cmd: a11y-click Schedule alarm
+a11y click "Schedule alarm" on #schedule_alarm_action text=Schedule alarm cd=Schedule alarm: done
+a11y tap [Schedule alarm] cd=Schedule alarm
+a11y screen:
+a11y|     #mtrl_picker_header_selection_text "Selected date" cd="Current selection: none"
+a11y|     #mtrl_picker_title_text "Select Date"
+a11y|   #mtrl_picker_header_toggle cd="Switch to text input mode"
+a11y|     #month_navigation_fragment_toggle "December 2026"
+a11y|     #month_navigation_previous cd="Change to previous month"
+a11y|     #month_navigation_next cd="Change to next month"
+a11y|        "S" cd="Sunday"
+a11y|        "M" cd="Monday"
+a11y|        "T" cd="Tuesday"
+a11y|        "W" cd="Wednesday"
+a11y|        "T" cd="Thursday"
+a11y|        "F" cd="Friday"
+a11y|        "S" cd="Saturday"
+a11y|            "1" cd="Tuesday, December 1"
+a11y|            "2" cd="Wednesday, December 2"
+a11y|            "3" cd="Thursday, December 3"
+a11y|            "4" cd="Friday, December 4"
+a11y|            "5" cd="Saturday, December 5"
+a11y|            "6" cd="Sunday, December 6"
+a11y|            "7" cd="Monday, December 7"
+a11y|            "8" cd="Tuesday, December 8"
+a11y|            "9" cd="Wednesday, December 9"
+a11y|            "10" cd="Thursday, December 10"
+a11y|            "11" cd="Friday, December 11"
+a11y|            "12" cd="Saturday, December 12"
+a11y|            "13" cd="Sunday, December 13"
+a11y|            "14" cd="Monday, December 14"
+a11y|            "15" cd="Tuesday, December 15"
+a11y|            "16" cd="Wednesday, December 16"
+a11y|            "17" cd="Thursday, December 17"
+a11y|            "18" cd="Friday, December 18"
+a11y|            "19" cd="Saturday, December 19"
+a11y|            "20" cd="Sunday, December 20"
+a11y|            "21" cd="Monday, December 21"
+a11y|            "22" cd="Tuesday, December 22"
+a11y|            "23" cd="Wednesday, December 23"
+a11y|            "24" cd="Thursday, December 24"
+a11y|            "25" cd="Friday, December 25"
+a11y|            "26" cd="Saturday, December 26"
+a11y|            "27" cd="Today Sunday, December 27"
+a11y|            "28" cd="Monday, December 28"
+a11y|            "29" cd="Tuesday, December 29"
+a11y|            "30" cd="Wednesday, December 30"
+a11y|            "31" cd="Thursday, December 31"
+a11y|            "1" cd="Friday, January 1, 2027"
+a11y|            "2" cd="Saturday, January 2, 2027"
+a11y|            "3" cd="Sunday, January 3, 2027"
+a11y|            "4" cd="Monday, January 4, 2027"
+a11y|            "5" cd="Tuesday, January 5, 2027"
+a11y|            "6" cd="Wednesday, January 6, 2027"
+a11y|            "7" cd="Thursday, January 7, 2027"
+a11y|            "8" cd="Friday, January 8, 2027"
+a11y|            "9" cd="Saturday, January 9, 2027"
+a11y|            "10" cd="Sunday, January 10, 2027"
+a11y|            "11" cd="Monday, January 11, 2027"
+a11y|            "12" cd="Tuesday, January 12, 2027"
+a11y|            "13" cd="Wednesday, January 13, 2027"
+a11y|            "14" cd="Thursday, January 14, 2027"
+a11y|            "15" cd="Friday, January 15, 2027"
+a11y|            "16" cd="Saturday, January 16, 2027"
+a11y|            "17" cd="Sunday, January 17, 2027"
+a11y|            "18" cd="Monday, January 18, 2027"
+a11y|            "19" cd="Tuesday, January 19, 2027"
+a11y|            "20" cd="Wednesday, January 20, 2027"
+a11y|            "21" cd="Thursday, January 21, 2027"
+a11y|            "22" cd="Friday, January 22, 2027"
+a11y|            "23" cd="Saturday, January 23, 2027"
+a11y|            "24" cd="Sunday, January 24, 2027"
+a11y|            "25" cd="Monday, January 25, 2027"
+a11y|            "26" cd="Tuesday, January 26, 2027"
+a11y|            "27" cd="Wednesday, January 27, 2027"
+a11y|            "28" cd="Thursday, January 28, 2027"
+a11y|            "29" cd="Friday, January 29, 2027"
+a11y|            "30" cd="Saturday, January 30, 2027"
+a11y|            "31" cd="Sunday, January 31, 2027"
+a11y|   #cancel_button "Cancel"
+a11y|   #confirm_button "OK"
+
+## pixel-24-pick
+cmd: a11y-click Wednesday, December 30
+a11y click "Wednesday, December 30" on  text=30 cd=Wednesday, December 30: done
+a11y tap [30] cd=Wednesday, December 30 id=
+a11y screen:
+a11y|     #mtrl_picker_header_selection_text "Dec 30, 2026" cd="Current selection: Dec 30, 2026"
+a11y|     #mtrl_picker_title_text "Select Date"
+a11y|   #mtrl_picker_header_toggle cd="Switch to text input mode"
+a11y|     #month_navigation_fragment_toggle "December 2026"
+a11y|     #month_navigation_previous cd="Change to previous month"
+a11y|     #month_navigation_next cd="Change to next month"
+a11y|        "S" cd="Sunday"
+a11y|        "M" cd="Monday"
+a11y|        "T" cd="Tuesday"
+a11y|        "W" cd="Wednesday"
+a11y|        "T" cd="Thursday"
+a11y|        "F" cd="Friday"
+a11y|        "S" cd="Saturday"
+a11y|            "1" cd="Tuesday, December 1"
+a11y|            "2" cd="Wednesday, December 2"
+a11y|            "3" cd="Thursday, December 3"
+a11y|            "4" cd="Friday, December 4"
+a11y|            "5" cd="Saturday, December 5"
+a11y|            "6" cd="Sunday, December 6"
+a11y|            "7" cd="Monday, December 7"
+a11y|            "8" cd="Tuesday, December 8"
+a11y|            "9" cd="Wednesday, December 9"
+a11y|            "10" cd="Thursday, December 10"
+a11y|            "11" cd="Friday, December 11"
+a11y|            "12" cd="Saturday, December 12"
+a11y|            "13" cd="Sunday, December 13"
+a11y|            "14" cd="Monday, December 14"
+a11y|            "15" cd="Tuesday, December 15"
+a11y|            "16" cd="Wednesday, December 16"
+a11y|            "17" cd="Thursday, December 17"
+a11y|            "18" cd="Friday, December 18"
+a11y|            "19" cd="Saturday, December 19"
+a11y|            "20" cd="Sunday, December 20"
+a11y|            "21" cd="Monday, December 21"
+a11y|            "22" cd="Tuesday, December 22"
+a11y|            "23" cd="Wednesday, December 23"
+a11y|            "24" cd="Thursday, December 24"
+a11y|            "25" cd="Friday, December 25"
+a11y|            "26" cd="Saturday, December 26"
+a11y|            "27" cd="Today Sunday, December 27"
+a11y|            "28" cd="Monday, December 28"
+a11y|            "29" cd="Tuesday, December 29"
+a11y|            "30" cd="Wednesday, December 30"
+a11y|            "31" cd="Thursday, December 31"
+a11y|            "1" cd="Friday, January 1, 2027"
+a11y|            "2" cd="Saturday, January 2, 2027"
+a11y|            "3" cd="Sunday, January 3, 2027"
+a11y|            "4" cd="Monday, January 4, 2027"
+a11y|            "5" cd="Tuesday, January 5, 2027"
+a11y|            "6" cd="Wednesday, January 6, 2027"
+a11y|            "7" cd="Thursday, January 7, 2027"
+a11y|            "8" cd="Friday, January 8, 2027"
+a11y|            "9" cd="Saturday, January 9, 2027"
+a11y|            "10" cd="Sunday, January 10, 2027"
+a11y|            "11" cd="Monday, January 11, 2027"
+a11y|            "12" cd="Tuesday, January 12, 2027"
+a11y|            "13" cd="Wednesday, January 13, 2027"
+a11y|            "14" cd="Thursday, January 14, 2027"
+a11y|            "15" cd="Friday, January 15, 2027"
+a11y|            "16" cd="Saturday, January 16, 2027"
+a11y|            "17" cd="Sunday, January 17, 2027"
+a11y|            "18" cd="Monday, January 18, 2027"
+a11y|            "19" cd="Tuesday, January 19, 2027"
+a11y|            "20" cd="Wednesday, January 20, 2027"
+a11y|            "21" cd="Thursday, January 21, 2027"
+a11y|            "22" cd="Friday, January 22, 2027"
+a11y|            "23" cd="Saturday, January 23, 2027"
+a11y|            "24" cd="Sunday, January 24, 2027"
+a11y|            "25" cd="Monday, January 25, 2027"
+a11y|            "26" cd="Tuesday, January 26, 2027"
+a11y|            "27" cd="Wednesday, January 27, 2027"
+a11y|            "28" cd="Thursday, January 28, 2027"
+a11y|            "29" cd="Friday, January 29, 2027"
+a11y|            "30" cd="Saturday, January 30, 2027"
+a11y|            "31" cd="Sunday, January 31, 2027"
+a11y|   #cancel_button "Cancel"
+a11y|   #confirm_button "OK"
+
+## pixel-25-sched-ok
+cmd: a11y-click OK
+a11y click "OK" on #confirm_button text=OK cd=null: done
+a11y screen:
+a11y|           #clock "23:22" cd="23:22"
+a11y|           #clock_edit_button "Edit"
+a11y|           #day_button_0 "S" cd="Sunday" [off]
+a11y|           #day_button_1 "M" cd="Monday" [off]
+a11y|           #day_button_2 "T" cd="Tuesday" [off]
+a11y|           #day_button_3 "W" cd="Wednesday" [off]
+a11y|           #day_button_4 "T" cd="Thursday" [off]
+a11y|           #day_button_5 "F" cd="Friday" [off]
+a11y|           #day_button_6 "S" cd="Saturday" [off]
+a11y|             #schedule_alarm_detail_1 "Scheduled for Wed, Dec 30" cd="Scheduled for Wed, Dec 30"
+a11y|             #schedule_alarm_detail_2 "Edit" cd="Edit"
+a11y|           #schedule_alarm_action "Cancel" cd="Cancel"
+a11y|           #label_setting_title "Alarm name"
+a11y|           #alarm_label "probe-d2"
+a11y|           #ringtone_setting_title "Sound"
+a11y|           #alarm_ringtone "Default (Bright Morning)" cd="Ringtone Default (Bright Morning)"
+a11y|         #vibrate "Vibrate" [on]
+a11y|         #weather_forecast "Weather forecast" [off]
+a11y|           #assistant_routine_setting_title "Routines"
+a11y|         #delete_button "Delete"
+a11y|         #save_button "Save"
+
+## pixel-26-sched-save
+cmd: a11y-click Save
+a11y click "Save" on #save_button text=Save cd=null: done
+CLOCK REMOVED reason=8 timer id=6 ch=Upcoming Alarms v2 flags=0x0 title=Upcoming alarm [Dismiss alarm sem=0 broadcast]
+CLOCK POSTED timer id=2147483646 ch=Upcoming Alarms v2 flags=0x200
+NEXT ALARM Sun 2026-12-27 23:26:00 owner=com.google.android.deskclock (changed)
+a11y screen:
+a11y|       #action_bar_title "Alarms"
+a11y|       #overflow_action_button cd="More options"
+a11y|         #alarm_card cd="Alarm Not scheduled 23:00 Alarm is currently disabled. "
+a11y|             #digital_clock "23:00" cd="23:00"
+a11y|             #onoff cd="23:00 alarm" [off]
+a11y|         #alarm_card cd="Alarm Not scheduled 23:15 Alarm is currently disabled. "
+a11y|             #digital_clock "23:15" cd="23:15"
+a11y|             #onoff cd="23:15 alarm" [off]
+a11y|         #alarm_card cd="Alarm probe-d1. every day 23:21 Alarm is currently enabled. "
+a11y|             #digital_clock "23:21" cd="23:21"
+a11y|             #onoff cd="23:21 alarm" [on]
+a11y|         #alarm_card cd="Alarm probe-d2. Scheduled for December 30 23:22 Alarm is currently enabled. "
+a11y|             #digital_clock "23:22" cd="23:22"
+a11y|             #onoff cd="23:22 alarm" [on]
+a11y|         #alarm_card cd="Alarm probe-d3. Monday to Wednesday 23:23 Alarm is currently enabled. "
+a11y|             #digital_clock "23:23" cd="23:23"
+a11y|             #onoff cd="23:23 alarm" [on]
+a11y|       #fab cd="Add alarm"
+a11y|         #snackbar_text "Alarm set for 3 days, 1 hour, and 37 minutes from now."
+
+## after the pause was saved, 21:44: dumpsys alarm, then the Upcoming notifications' texts (probe-d1's is gone)
+    user:0 pendingSend:false time:1798413720000 = 2026-12-27 23:22:00.000 = +1h37m9s592ms
+android.text=String (Sun 23:22 - probe-d2)
+android.text=String (Sun 23:26 - probe-d6)
+android.text=String (Sun 23:27 - probe-d7)
+android.text=String (Sun 23:28 - probe-d8)
+android.text=String (Sun 23:30 - probe-d10)
+android.text=String (Sun 23:40 - probe-today)

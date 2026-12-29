@@ -1,0 +1,23 @@
+[package]
+name = "alarm-sync"
+description = "kaylee's always-on alarm-sync peer, its MCP tools, and the alarm-sync command."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "alarm-sync"
+path = "src/main.rs"
+
+[dependencies]
+alarm-sync-core = { path = "../core" }
+serde_json.workspace = true
+if-addrs = "0.16"
+# Only for the MCP server (src/mcp.rs): the node itself stays synchronous.
+rmcp = { version = "3.17", default-features = false, features = ["server", "transport-streamable-http-server"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+socket2 = "0.6"
+percent-encoding = "2"

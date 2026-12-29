@@ -1,0 +1,79 @@
+# The first synced alarm to ring for real: hu0, armed by hand on the Pixel at 00:02 with no label,
+# copied to the Tab as "Alarm ·hu0" (the app's name for an unlabelled alarm), rung on both at 08:00
+# on 2026-12-28 and stopped by hand on the Pixel. Each device's own app log (files/log.txt),
+# stamped by its own clock, lines from 00:00 on. Clock offsets from kaylee, measured at 08:22 the
+# same morning over adb (three tries): Pixel +1.65 s, Tab +0.18 s, so the Pixel ran ~1.48 s ahead of the Tab.
+
+## pixel
+2026-12-28T00:01:54.172668Z I alarm cf6 23:21 armed
+2026-12-28T00:02:33.489502Z I alarm hu0 08:00 armed
+2026-12-28T00:12:12.634374Z I link 6 closed
+2026-12-28T00:12:13.625565Z I link 7 open with 192.168.0.10
+2026-12-28T00:12:13.690991Z I kaylee asked who is here
+2026-12-28T00:18:24.287172Z I node 5pix9x started
+2026-12-28T00:18:26.548288Z I networks: rmnet16, tun2, wlan0
+2026-12-28T00:18:26.568825Z I link 1 open with 192.168.0.10
+2026-12-28T00:18:26.595872Z I kaylee asked who is here
+2026-12-28T00:37:06.282014Z I node 5pix9x started
+2026-12-28T00:37:06.821401Z I networks: rmnet16, tun2, wlan0
+2026-12-28T00:37:06.842401Z I link 1 open with 192.168.0.10
+2026-12-28T00:37:06.864868Z I kaylee asked who is here
+2026-12-28T00:38:45.205453Z I node 5pix9x started
+2026-12-28T00:38:45.735659Z I networks: rmnet16, tun2, wlan0
+2026-12-28T00:38:45.754816Z I link 1 open with 192.168.0.10
+2026-12-28T00:38:45.778074Z I kaylee asked who is here
+2026-12-28T00:39:12.519701Z I kaylee asked who is here
+2026-12-28T00:39:44.983899Z I link 1 closed
+2026-12-28T00:39:45.993162Z I link 2 open with 192.168.0.10
+2026-12-28T00:39:46.018248Z I kaylee asked who is here
+2026-12-28T00:40:10.796914Z I node 5pix9x started
+2026-12-28T00:40:11.353909Z I networks: rmnet16, tun2, wlan0
+2026-12-28T00:40:11.373790Z I link 1 open with 192.168.0.10
+2026-12-28T00:40:11.387561Z I kaylee asked who is here
+2026-12-28T00:41:59.581935Z I link 1 closed
+2026-12-28T00:42:00.590188Z I link 2 open with 192.168.0.10
+2026-12-28T00:42:00.628057Z I kaylee asked who is here
+2026-12-28T01:04:12.156198Z I link 2 closed
+2026-12-28T01:04:13.154924Z I link 3 open with 192.168.0.10
+2026-12-28T01:04:13.190674Z I kaylee asked who is here
+2026-12-28T02:09:24.720255Z I link 3 closed
+2026-12-28T02:09:25.696909Z I link 4 open with 192.168.0.10
+2026-12-28T02:09:25.765863Z I kaylee asked who is here
+2026-12-28T08:00:00.680754Z I an alarm started ringing here
+2026-12-28T08:00:11.379819Z I a ring ended here
+2026-12-28T08:00:11.393104Z I stop sent to the group
+
+## tab
+2026-12-28T00:01:53.202459Z I clock: set 23:21 "probe-d1 ·cf6" days 0
+2026-12-28T00:02:32.474981Z I clock: set 08:00 "Alarm ·hu0" days 0
+2026-12-28T00:11:21.099765Z I node ftab9x started
+2026-12-28T00:11:21.629265Z I networks: wlan0
+2026-12-28T00:11:21.648679Z I link 1 open with 192.168.0.10
+2026-12-28T00:11:21.657203Z I kaylee asked who is here
+2026-12-28T00:12:11.527986Z I link 1 closed
+2026-12-28T00:12:12.597401Z I link 2 open with 192.168.0.10
+2026-12-28T00:12:12.709036Z I kaylee asked who is here
+2026-12-28T00:39:11.437453Z I kaylee asked who is here
+2026-12-28T00:39:11.448645Z I kaylee asked who is here
+2026-12-28T00:39:11.562933Z I clock: dismiss "probe-d1 ·cf6"
+2026-12-28T00:39:43.880071Z I link 2 closed
+2026-12-28T00:39:44.948426Z I link 3 open with 192.168.0.10
+2026-12-28T00:39:44.985887Z I kaylee asked who is here
+2026-12-28T00:40:03.592650Z I node ftab9x started
+2026-12-28T00:40:04.117679Z I networks: wlan0
+2026-12-28T00:40:04.129238Z I link 1 open with 192.168.0.10
+2026-12-28T00:40:04.183571Z I kaylee asked who is here
+2026-12-28T00:41:58.656584Z I link 1 closed
+2026-12-28T00:41:59.744993Z I link 2 open with 192.168.0.10
+2026-12-28T00:41:59.783541Z I kaylee asked who is here
+2026-12-28T01:04:10.998928Z I link 2 closed
+2026-12-28T01:04:12.084433Z I link 3 open with 192.168.0.10
+2026-12-28T01:04:12.140720Z I kaylee asked who is here
+2026-12-28T02:09:23.479811Z I link 3 closed
+2026-12-28T02:09:24.509398Z I link 4 open with 192.168.0.10
+2026-12-28T02:09:24.578792Z I kaylee asked who is here
+2026-12-28T08:00:00.401506Z I an alarm started ringing here
+2026-12-28T08:00:10.185765Z I pressing Stop on 1 ring(s): stop from Pixel 7 Pro
+2026-12-28T08:00:10.197587Z I pressed Stop on 0|com.google.android.deskclock|2147483645|null|10384
+2026-12-28T08:00:10.249465Z I a ring ended here
+

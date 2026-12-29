@@ -1,0 +1,396 @@
+# Self-update from peers, first tests on the devices, 2026-12-28 09:07-09:22 (GMT = UTC).
+# Device times run ahead of kaylee: Pixel +1.65 s, Tab +0.18 s. Builds are version codes:
+# minutes since 1970 (29974146 = 09:06 UTC). See LESSONS.md, 'Self-update from peers'.
+
+## kaylee's journal (alarm-sync peer), link open/close lines left out
+09:07:15.820183 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+09:07:15.821660 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+09:07:15.822801 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+09:07:15.837651 kaylee alarm-sync[740927]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803; the app on TCP 47802
+09:07:15.838655 kaylee alarm-sync[740927]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+09:07:36.231350 kaylee alarm-sync[740927]: Pixel 7 Pro gives build 29974146
+09:07:36.231350 kaylee alarm-sync[740927]: fetching build 29974146 from Pixel 7 Pro, built 2026-12-28 09:06 UTC
+09:07:37.296753 kaylee alarm-sync[740927]: Galaxy Tab S9 gives build 29974146
+09:07:37.847477 kaylee alarm-sync[740927]: fetched build 29974146
+09:07:37.847477 kaylee alarm-sync[740927]: giving build 29974146, built 2026-12-28 09:06 UTC
+09:08:15.838008 kaylee alarm-sync[740927]: giving build 29974147, built 2026-12-28 09:07 UTC
+09:08:16.955504 kaylee alarm-sync[740927]: gave build 29974147 (33 MB) to 100.64.0.60
+09:08:18.279038 kaylee alarm-sync[740927]: gave build 29974147 (33 MB) to 192.168.0.13
+09:08:37.415697 kaylee alarm-sync[740927]: Pixel 7 Pro gives build 29974147
+09:10:45.843434 kaylee alarm-sync[740927]: giving build 29974149, built 2026-12-28 09:09 UTC
+09:10:46.980994 kaylee alarm-sync[740927]: gave build 29974149 (33 MB) to 100.64.0.60
+09:10:48.461804 kaylee alarm-sync[740927]: gave build 29974149 (33 MB) to 192.168.0.13
+09:18:43.706152 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+09:18:43.707594 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+09:18:43.707608 kaylee systemd[1992]: alarm-sync.service: Consumed 189ms CPU time over 11min 27.884s wall clock time, 77.6M memory peak.
+09:18:43.708707 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+09:18:43.731966 kaylee alarm-sync[792063]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803; the app on TCP 47802
+09:18:43.732974 kaylee alarm-sync[792063]: giving build 29974149, built 2026-12-28 09:09 UTC
+09:18:43.733041 kaylee alarm-sync[792063]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together
+09:18:44.780461 kaylee alarm-sync[792063]: Pixel 7 Pro gives build 29974147
+09:18:44.975130 kaylee alarm-sync[792063]: Galaxy Tab S9 gives build 29974146
+09:18:53.353864 kaylee alarm-sync[792063]: Pixel 7 Pro gives build 29974158
+09:18:53.353932 kaylee alarm-sync[792063]: fetching build 29974158 from Pixel 7 Pro, built 2026-12-28 09:18 UTC
+09:18:55.240531 kaylee alarm-sync[792063]: fetched build 29974158
+09:18:55.240531 kaylee alarm-sync[792063]: giving build 29974158, built 2026-12-28 09:18 UTC
+09:18:55.470851 kaylee alarm-sync[792063]: Galaxy Tab S9 gives build 29974158
+09:19:43.733336 kaylee alarm-sync[792063]: giving build 29974159, built 2026-12-28 09:19 UTC
+09:19:45.001969 kaylee alarm-sync[792063]: gave build 29974159 (33 MB) to 100.64.0.60
+09:19:46.149077 kaylee alarm-sync[792063]: gave build 29974159 (33 MB) to 192.168.0.13
+
+## Pixel: the app's own log (files/log.txt), 09:07-09:22
+2026-12-28T09:07:17.518679Z I link 14 closed
+2026-12-28T09:07:18.535648Z I link 15 open with 192.168.0.10
+2026-12-28T09:07:18.582521Z I kaylee asked who is here
+2026-12-28T09:07:34.913913Z I node 5pix9x started, build 29974146
+2026-12-28T09:07:34.915062Z I giving build 29974146, built 2026-12-28 09:06 UTC
+2026-12-28T09:07:37.905433Z I link 1 open with 192.168.0.10
+2026-12-28T09:07:37.913672Z I kaylee asked who is here
+2026-12-28T09:07:39.465384Z I gave build 29974146 (33 MB) to 192.168.0.10
+2026-12-28T09:07:39.527639Z I kaylee gives build 29974146
+2026-12-28T09:07:40.405846Z I networks: rmnet16, tun0, wlan0
+2026-12-28T09:08:17.521642Z I kaylee gives build 29974147
+2026-12-28T09:08:17.525455Z I fetching build 29974147 from kaylee, built 2026-12-28 09:07 UTC
+2026-12-28T09:08:18.846640Z I fetched build 29974147
+2026-12-28T09:08:18.849995Z I installing build 29974147
+2026-12-28T09:08:19.534096Z I committing build 29974147
+2026-12-28T09:08:36.086247Z I node 5pix9x started, build 29974147
+2026-12-28T09:08:36.087474Z I giving build 29974147, built 2026-12-28 09:07 UTC
+2026-12-28T09:08:36.155029Z I installed build 29974147
+2026-12-28T09:08:39.089391Z I link 1 open with 192.168.0.10
+2026-12-28T09:08:39.098329Z I kaylee gives build 29974147
+2026-12-28T09:08:39.100852Z I kaylee asked who is here
+2026-12-28T09:08:41.453352Z I networks: rmnet16, tun0, wlan0
+2026-12-28T09:10:47.530608Z I kaylee gives build 29974149
+2026-12-28T09:10:47.536703Z I fetching build 29974149 from kaylee, built 2026-12-28 09:09 UTC
+2026-12-28T09:10:48.860494Z I fetched build 29974149
+2026-12-28T09:10:48.861928Z I installing build 29974149
+2026-12-28T09:10:49.479026Z I committing build 29974149
+2026-12-28T09:12:34.307861Z I installing build 29974149: status 3: INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1070434481.tmp
+2026-12-28T09:18:45.478053Z I link 1 closed
+2026-12-28T09:18:46.460297Z I link 2 open with 192.168.0.10
+2026-12-28T09:18:46.503385Z I kaylee asked who is here
+2026-12-28T09:18:52.059246Z I node 5pix9x started, build 29974158
+2026-12-28T09:18:52.059771Z I giving build 29974158, built 2026-12-28 09:18 UTC
+2026-12-28T09:18:55.035844Z I link 1 open with 192.168.0.10
+2026-12-28T09:18:55.041702Z I kaylee gives build 29974149
+2026-12-28T09:18:55.074488Z I kaylee asked who is here
+2026-12-28T09:18:56.834868Z I gave build 29974158 (33 MB) to 192.168.0.10
+2026-12-28T09:18:56.929418Z I kaylee gives build 29974158
+2026-12-28T09:18:57.356998Z I networks: rmnet16, tun0, wlan0
+2026-12-28T09:19:45.445489Z I kaylee gives build 29974159
+2026-12-28T09:19:45.453119Z I fetching build 29974159 from kaylee, built 2026-12-28 09:19 UTC
+2026-12-28T09:19:46.902156Z I fetched build 29974159
+2026-12-28T09:19:53.729861Z I installing build 29974159
+2026-12-28T09:19:54.482625Z I committing build 29974159
+2026-12-28T09:20:09.483139Z I installing build 29974159: status 3: INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1587995514.tmp
+
+## Tab: the app's own log (files/log.txt), 09:07-09:22
+2026-12-28T09:07:16.008152Z I link 9 closed
+2026-12-28T09:07:17.055267Z I link 10 open with 192.168.0.10
+2026-12-28T09:07:17.117443Z I kaylee asked who is here
+2026-12-28T09:07:36.893201Z I node ftab9x started, build 29974146
+2026-12-28T09:07:36.893610Z I giving build 29974146, built 2026-12-28 09:06 UTC
+2026-12-28T09:07:37.417190Z I networks: wlan0
+2026-12-28T09:07:37.439183Z I link 1 open with 192.168.0.10
+2026-12-28T09:07:37.453028Z I kaylee asked who is here
+2026-12-28T09:07:38.123824Z I kaylee gives build 29974146
+2026-12-28T09:08:16.120483Z I kaylee gives build 29974147
+2026-12-28T09:08:16.126962Z I fetching build 29974147 from kaylee, built 2026-12-28 09:07 UTC
+2026-12-28T09:08:18.751031Z I fetched build 29974147
+2026-12-28T09:08:18.752911Z I installing build 29974147
+2026-12-28T09:08:19.863030Z I committing build 29974147
+2026-12-28T09:08:20.014882Z I installing build 29974147: waits for you to confirm it
+2026-12-28T09:10:46.015422Z I kaylee gives build 29974149
+2026-12-28T09:10:46.021333Z I fetching build 29974149 from kaylee, built 2026-12-28 09:09 UTC
+2026-12-28T09:10:48.883927Z I fetched build 29974149
+2026-12-28T09:10:48.886907Z I installing build 29974149
+2026-12-28T09:10:48.953211Z I installing build 29974147: status 3: INSTALL_FAILED_ABORTED: Session was abandoned
+2026-12-28T09:10:48.955129Z I installing build 29974149
+2026-12-28T09:10:49.618299Z I committing build 29974149
+2026-12-28T09:10:49.693509Z I installing build 29974149: status 3: INSTALL_FAILED_ABORTED: Session was abandoned
+2026-12-28T09:10:49.718795Z I installing build 29974149: status 1: INSTALL_FAILED_INTERNAL_ERROR: INSTALL_FAILED_INTERNAL_ERROR: Failed to extract native libraries: Unable to open APK: /data/app/vmdl1691509411.tmp/base.apk
+2026-12-28T09:10:50.447736Z I committing build 29974149
+2026-12-28T09:10:50.516894Z I installing build 29974149: waits for you to confirm it
+2026-12-28T09:18:43.949418Z I link 1 closed
+2026-12-28T09:18:45.070981Z I link 2 open with 192.168.0.10
+2026-12-28T09:18:45.175576Z I kaylee asked who is here
+2026-12-28T09:18:55.034421Z I node ftab9x started, build 29974158
+2026-12-28T09:18:55.034825Z I giving build 29974158, built 2026-12-28 09:18 UTC
+2026-12-28T09:18:55.557266Z I networks: wlan0
+2026-12-28T09:18:55.613978Z I link 1 open with 192.168.0.10
+2026-12-28T09:18:55.617582Z I kaylee gives build 29974158
+2026-12-28T09:18:55.630268Z I kaylee asked who is here
+2026-12-28T09:19:43.904502Z I kaylee gives build 29974159
+2026-12-28T09:19:43.909352Z I fetching build 29974159 from kaylee, built 2026-12-28 09:19 UTC
+2026-12-28T09:19:46.534615Z I fetched build 29974159
+2026-12-28T09:19:55.571398Z I installing build 29974159
+2026-12-28T09:19:55.690851Z I installing build 29974149: status 3: INSTALL_FAILED_ABORTED: Session was abandoned
+2026-12-28T09:19:56.616612Z I committing build 29974159
+
+## Pixel: Android's installer and verifier lines (logcat, filtered), build 29974159
+12-28 09:19:53.829  1738  2335 I VerifierController: Verifier com.google.android.verifier is connected on user 0
+12-28 09:19:53.845  3954  4084 I VerificationCheck: Verifying alarmsync.app (id: 6db85ca659899144c3f316dee7c2cc0e)
+12-28 09:19:53.851  3954  4084 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=FORCED_BACKPORT, message=null)
+12-28 09:19:54.633 29890 29890 I Finsky  : [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 295, Verifier id = 02ed748a-c917-45e6-b586-44fccbcf6086
+12-28 09:19:54.671 29890 29930 W Finsky  : [332] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:19:54.672 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Initial fallback verdict decided: 1
+12-28 09:19:54.672 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Starting verification task for alarmsync.app (id=295)
+12-28 09:19:54.676 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:19:54.797 29890 29929 I Finsky  : [331] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:19:54.797 29890 29929 I Finsky  : [331] VerifyApps: [ADV] Call Strategy for alarmsync.app (id=295): CALL_VERIFIER_APP_ON_FORCED_BACKPORT
+12-28 09:19:54.800 29890 29929 W Finsky  : [331] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:19:54.800 29890 29929 I Finsky  : [331] VerifyApps: [ADV] Calling Verifier app for alarmsync.app (id=295)
+12-28 09:19:54.804 29890 29929 I Finsky  : [331] VerifyApps: [ADV] Added the Verifier app to the temp allowlist for PT30S
+12-28 09:19:54.837  3954  4055 I VerificationCheck: Verifying alarmsync.app (id: 8241fc3f920a53b938249ca2d7d4e657)
+12-28 09:19:54.851 29890 29990 I Finsky  : [363] VerifyApps: [ADV] Received getInstallerInfo request. VerificationId: 295
+12-28 09:19:54.851 29890 29990 I Finsky  : [363] VerifyApps: [ADV] Returning installer info for 295: alarmsync.app
+12-28 09:19:54.853  3954 13768 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=UNSPECIFIED, message=null)
+12-28 09:19:54.858 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Verifier app returned response for alarmsync.app (id=295): verdict=1, reason=0
+12-28 09:19:54.858 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Scan finished for alarmsync.app (id=295) with verdict 0
+12-28 09:19:54.860 29890 29930 W Finsky  : [332] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:19:54.860 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Enforcing policy 0 for alarmsync.app. Scan verdict: 0
+12-28 09:19:54.860 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Enforced verdict for alarmsync.app: VERIFICATION_ALLOW
+12-28 09:19:54.860 29890 29930 I Finsky  : [332] VerifyApps: [ADV] Policy enforced for alarmsync.app (id=295). Verdict: VERIFICATION_ALLOW
+12-28 09:19:54.862 29890 29436 I Finsky  : [3164] VerifyApps: Anti-malware verification task started for package=alarmsync.app
+12-28 09:19:54.939 29890 29436 I Finsky  : [3164] VerifyApps: APK is not malformed
+12-28 09:19:54.946 29890 29436 I Finsky  : [3164] VerifyApps: Installer app: alarmsync.app
+12-28 09:19:54.989 29890 29436 I Finsky  : [3164] VerifyApps: chooseScanResult for package=alarmsync.app with timeout=15000ms
+12-28 09:19:54.990 29890 29929 I Finsky  : [331] VerifyApps: Starting APK Analysis scan for alarmsync.app.
+12-28 09:19:55.349 29890 29438 I Finsky  : [3165] VerifyApps: Verification package=alarmsync.app, id=295, response=9, upload_requested=false, enable_ecm=false
+12-28 09:19:55.355 29890 29436 I Finsky  : [3164] VerifyApps: firstScanResult for package=alarmsync.app: 9
+12-28 09:19:55.355 29890 29436 I Finsky  : [3164] VerifyApps: firstScanResult verdict is 9. Checking for extended timeout.
+12-28 09:19:55.355 29890 29436 I Finsky  : [3164] VerifyApps: Timeout for second result: 14634ms
+12-28 09:19:56.193 29890 29931 I Finsky  : [333] VerifyApps: FEATURE_8309_THRESHOLDS flag is empty
+12-28 09:19:56.232 29890 29931 I Finsky  : [333] VerifyApps: APK Analysis scan finished for alarmsync.app. Verdict: 13
+12-28 09:19:56.233 29890 29436 I Finsky  : [3164] VerifyApps: overallScanResult for package=alarmsync.app: 3
+12-28 09:19:56.233 29890 29436 I Finsky  : [3164] VerifyApps: chooseScanResult returning verdict 3 for package=alarmsync.app
+12-28 09:20:09.456 29890 29438 I Finsky  : [3165] VerifyApps: User selected REJECT for id=295
+12-28 09:20:09.468 29890 29890 I Finsky  : [2] VerifyApps: Returning package verification result id=295, result=REJECT
+12-28 09:20:09.468 29890 29929 I Finsky  : [331] VerifyApps: waiting for app installation for alarmsync.app
+12-28 09:20:09.471  1738  1866 I PackageManager: Install not allowed for file:///data/app/vmdl1587995514.tmp
+12-28 09:20:09.471  1738  1866 D PackageInstallerSession: Marking session 1587995514 as failed: INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1587995514.tmp
+12-28 09:20:09.471  1738  1866 I PackageInstallerSession: Session [1587995514] was destroyed because of [Session marked as failed: INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1587995514.tmp]
+12-28 09:20:09.477  1738  2335 E PackageInstallerSession: Failed to verify session 1587995514
+12-28 09:20:09.481 29890 29890 I Finsky  : [2] VerifyApps: Install-time verification complete: id=295, package_name=alarmsync.app
+12-28 09:20:09.483 29890 29890 I Finsky  : [2] VerifyApps AdvancedProtection: Reported Advanced Protection verification result: ALLOW
+12-28 09:20:24.598  1738  2335 W VerifierController: Verifier com.google.android.verifier is disconnected on user 0
+12-28 09:20:24.599  1738  2335 W DeveloperVerifierController$Injector$1: mayInterruptIfRunning not supported - ignoring
+12-28 09:21:09.488 29890 29930 E Finsky  : [332] VerifyApps: Waiting for package installation timed out for alarmsync.app
+
+## Tab: Android's installer and verifier lines (logcat, filtered), build 29974159
+12-28 09:19:55.654  3362  4144 I PackageInstallerSession: Session [687556233] was destroyed because of [Session was abandoned]
+12-28 09:19:55.655  3362  7962 I VerifierController: Requesting to bind to the verifier service for user 0
+12-28 09:19:55.655  3362  7962 I VerifierController: Connecting to a qualified verifier: com.google.android.verifier on user 0
+12-28 09:19:55.678  3362  4144 I PackageInstallerSession: result of session: -115{687556233}, Session was abandoned
+12-28 09:19:55.693  3362  4144 I VerifierController: Verifier com.google.android.verifier is connected on user 0
+12-28 09:19:55.693  3362  4144 I VerifierController: Auto-disconnect will take place in 180000ms if no more verification request is sent out before then. Reason: verifier is connected
+12-28 09:19:55.693  3362  4144 I VerifierController: A previously scheduled auto-disconnect is canceled. Reason: notifyPackageNameAvailable
+12-28 09:19:55.693  3362  4144 I VerifierController: Notifying package name available for alarmsync.app
+12-28 09:19:55.695 21215 21298 I VerificationCheck: Verifying alarmsync.app (id: 759c6c7c75c1bfcb11ccb2e6762e331f)
+12-28 09:19:55.704 21215 21295 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=FORCED_BACKPORT, message=null)
+12-28 09:19:56.617  3362  7610 I PackageInstallerSession: START COMMIT SESSION: id{2029728214}
+12-28 09:19:56.668  3362  4144 I VerifierController: Requesting to bind to the verifier service for user 0
+12-28 09:19:56.668  3362  4144 I VerifierController: Verifier service is already connected for user 0
+12-28 09:19:56.668  3362  4144 I VerifierController: Notifying verification required for session 2029728214
+12-28 09:19:56.674  3362  7610 I VerifierController: Removing status tracking for verification 2029728214
+12-28 09:19:56.675  3362  7610 I VerifierController: Auto-disconnect will take place in 30000ms if no more verification request is sent out before then. Reason: verifier is idle
+12-28 09:19:56.851  3362  3623 I PackageManager: isVerificationEnabled :: approvedInstaller : .*
+12-28 09:19:56.851  3362  3623 I PackageManager: isVerificationEnabled :: installer policy contains *.
+12-28 09:19:56.852  3362  3623 I PackageManager: Samsung verification timeout applied. Set verification timeout to 30000
+12-28 09:19:56.866  3362  3623 D PackageManager: Sending PACKAGE_NEEDS_VERIFICATION to com.android.vending, vid: 71, sid: 2029728214
+12-28 09:19:56.873  3362  3623 D PackageManager: Sending PACKAGE_NEEDS_VERIFICATION to com.samsung.android.sm.devicesecurity, vid: 71, sid: 2029728214
+12-28 09:19:56.875 18457 18457 I Finsky  : [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 71, Verifier id = 9a62fedf-7aff-42f4-b2be-64cf009d85f1
+12-28 09:19:56.881  3362  7610 D PackageManager: verifyPendingInstall vid: 71, vcode: 1, callingUid: 10236
+12-28 09:19:56.895 18457 18491 W Finsky  : [75] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:19:56.895 18457 18491 W Finsky  : [75] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:19:56.895 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Initial fallback verdict decided: 1
+12-28 09:19:56.895 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Starting verification task for alarmsync.app (id=71)
+12-28 09:19:56.896 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:19:56.951 18457 18489 W Finsky  : [73] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:19:56.952 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:19:56.952 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Call Strategy for alarmsync.app (id=71): CALL_VERIFIER_APP_ON_FORCED_BACKPORT
+12-28 09:19:56.953 18457 18489 W Finsky  : [73] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:19:56.953 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Calling Verifier app for alarmsync.app (id=71)
+12-28 09:19:56.957 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Added the Verifier app to the temp allowlist for PT30S
+12-28 09:19:56.977 21215 21274 I VerificationCheck: Verifying alarmsync.app (id: 8ce4d69b99b5041af698866dfd659ae5)
+12-28 09:19:56.982 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Received getInstallerInfo request. VerificationId: 71
+12-28 09:19:56.982 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Returning installer info for 71: alarmsync.app
+12-28 09:19:56.986 21215 21299 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=UNSPECIFIED, message=null)
+12-28 09:19:56.991 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Verifier app returned response for alarmsync.app (id=71): verdict=1, reason=0
+12-28 09:19:56.991 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Scan finished for alarmsync.app (id=71) with verdict 0
+12-28 09:19:56.991 18457 18491 W Finsky  : [75] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:19:56.992 18457 18491 W Finsky  : [75] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:19:56.992 18457 18491 W Finsky  : [75] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:19:56.992 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Enforcing policy 0 for alarmsync.app. Scan verdict: 0
+12-28 09:19:56.992 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Enforced verdict for alarmsync.app: VERIFICATION_ALLOW
+12-28 09:19:56.993 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Policy enforced for alarmsync.app (id=71). Verdict: VERIFICATION_ALLOW
+12-28 09:19:56.993 18457 10292 I Finsky  : [1132] VerifyApps: Anti-malware verification task started for package=alarmsync.app
+12-28 09:19:57.075 18457 10292 I Finsky  : [1132] VerifyApps: APK is not malformed
+12-28 09:19:57.080 18457 10292 I Finsky  : [1132] VerifyApps: Installer app: alarmsync.app
+12-28 09:19:57.164 18457 10292 I Finsky  : [1132] VerifyApps: chooseScanResult for package=alarmsync.app with timeout=15000ms
+12-28 09:19:57.165 18457 18491 I Finsky  : [75] VerifyApps: Starting APK Analysis scan for alarmsync.app.
+12-28 09:19:57.302 18457 10293 I Finsky  : [1133] VerifyApps: Verification package=alarmsync.app, id=71, response=15, upload_requested=false, enable_ecm=false
+12-28 09:19:57.311 18457 10292 I Finsky  : [1132] VerifyApps: firstScanResult for package=alarmsync.app: 15
+12-28 09:19:57.311 18457 10292 I Finsky  : [1132] VerifyApps: firstScanResult verdict is 15. Checking for extended timeout.
+12-28 09:19:57.311 18457 10292 I Finsky  : [1132] VerifyApps: Scheduling extended timeout for on-device scanning.
+12-28 09:19:57.311 18457 10292 I Finsky  : [1132] VerifyApps: Scheduling on-device scanning timeout. ExtendedTimeout=30000ms, TimeElapsed=318ms, TimeoutRemaining=29681ms
+12-28 09:19:57.316 18457 10292 I Finsky  : [1132] VerifyApps: Timeout for second result: 29848ms
+12-28 09:19:58.758 18457 18489 I Finsky  : [73] VerifyApps: FEATURE_8309_THRESHOLDS flag is empty
+12-28 09:19:58.776 18457 18489 I Finsky  : [73] VerifyApps: APK Analysis scan finished for alarmsync.app. Verdict: 13
+12-28 09:19:58.778 18457 10292 I Finsky  : [1132] VerifyApps: overallScanResult for package=alarmsync.app: 3
+12-28 09:19:58.778 18457 10292 I Finsky  : [1132] VerifyApps: chooseScanResult returning verdict 3 for package=alarmsync.app
+12-28 09:20:26.700  3362  4144 I VerifierController: Auto-disconnect has taken place and the remote service has been disconnected
+12-28 09:20:26.708  3362  4144 W VerifierController: Verifier com.google.android.verifier is disconnected on user 0
+12-28 09:20:26.708  3362  4144 W DeveloperVerifierController$Injector$1: mayInterruptIfRunning not supported - ignoring
+
+## Tab, 09:29-09:57: the 10-min re-ask abandoned the session whose Play Protect prompt the owner then allowed (id=71, 09:33:27); build 29974186 got the same warning verdict (logcat, filtered)
+12-28 09:29:56.460  3362  7605 I PackageInstallerSession: START COMMIT SESSION: id{1092791200}
+12-28 09:29:56.639 18457 18457 I Finsky  : [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 72, Verifier id = ed4aa2f4-28f2-4b04-95ac-16199a24b002
+12-28 09:29:56.657 18457 18489 W Finsky  : [73] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:29:56.657 18457 18489 W Finsky  : [73] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:29:56.658 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Initial fallback verdict decided: 1
+12-28 09:29:56.658 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Starting verification task for alarmsync.app (id=72)
+12-28 09:29:56.659 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:29:56.713 18457 18488 W Finsky  : [72] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:29:56.713 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:29:56.713 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Call Strategy for alarmsync.app (id=72): CALL_VERIFIER_APP_ON_FORCED_BACKPORT
+12-28 09:29:56.714 18457 18488 W Finsky  : [72] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:29:56.715 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Calling Verifier app for alarmsync.app (id=72)
+12-28 09:29:56.717 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Added the Verifier app to the temp allowlist for PT30S
+12-28 09:29:56.749 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Received getInstallerInfo request. VerificationId: 72
+12-28 09:29:56.750 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Returning installer info for 72: alarmsync.app
+12-28 09:29:56.755 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Verifier app returned response for alarmsync.app (id=72): verdict=1, reason=0
+12-28 09:29:56.755 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Scan finished for alarmsync.app (id=72) with verdict 0
+12-28 09:29:56.756 18457 18489 W Finsky  : [73] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:29:56.756 18457 18489 W Finsky  : [73] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:29:56.756 18457 18489 W Finsky  : [73] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:29:56.756 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Enforcing policy 0 for alarmsync.app. Scan verdict: 0
+12-28 09:29:56.756 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Enforced verdict for alarmsync.app: VERIFICATION_ALLOW
+12-28 09:29:56.756 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Policy enforced for alarmsync.app (id=72). Verdict: VERIFICATION_ALLOW
+12-28 09:29:56.756 18457 11421 I Finsky  : [1150] VerifyApps: Anti-malware verification task started for package=alarmsync.app
+12-28 09:29:56.842 18457 11421 I Finsky  : [1150] VerifyApps: APK is not malformed
+12-28 09:29:56.848 18457 11421 I Finsky  : [1150] VerifyApps: Installer app: alarmsync.app
+12-28 09:29:56.854 18457 11421 I Finsky  : [1150] VerifyApps: chooseScanResult for package=alarmsync.app with timeout=15000ms
+12-28 09:29:56.855 18457 18490 I Finsky  : [74] VerifyApps: Starting APK Analysis scan for alarmsync.app.
+12-28 09:29:57.447 18457 11423 I Finsky  : [1151] VerifyApps: Verification package=alarmsync.app, id=72, response=9, upload_requested=false, enable_ecm=false
+12-28 09:29:57.457 18457 11421 I Finsky  : [1150] VerifyApps: firstScanResult for package=alarmsync.app: 9
+12-28 09:29:57.457 18457 11421 I Finsky  : [1150] VerifyApps: firstScanResult verdict is 9. Checking for extended timeout.
+12-28 09:29:57.458 18457 11421 I Finsky  : [1150] VerifyApps: Timeout for second result: 14396ms
+12-28 09:29:58.522 18457 18488 I Finsky  : [72] VerifyApps: FEATURE_8309_THRESHOLDS flag is empty
+12-28 09:29:58.539 18457 18488 I Finsky  : [72] VerifyApps: APK Analysis scan finished for alarmsync.app. Verdict: 13
+12-28 09:29:58.540 18457 11421 I Finsky  : [1150] VerifyApps: overallScanResult for package=alarmsync.app: 3
+12-28 09:29:58.540 18457 11421 I Finsky  : [1150] VerifyApps: chooseScanResult returning verdict 3 for package=alarmsync.app
+12-28 09:33:27.402 18457 11858 I Finsky  : [1162] VerifyApps: User selected ALLOW for id=71
+12-28 09:33:27.404 18457 10292 I Finsky  : [1132] VerifyApps AdvancedProtection: Verify AP install started
+12-28 09:33:27.404 18457 10292 I Finsky  : [1132] VerifyApps AdvancedProtection: Allowing install because there are no Advanced Protection users
+12-28 09:33:27.404 18457 18488 I Finsky  : [72] VerifyApps: waiting for app installation for alarmsync.app
+12-28 09:33:27.404 18457 18457 I Finsky  : [2] VerifyApps AdvancedProtection: Reported Advanced Protection verification result: ALLOW
+12-28 09:33:27.414 18457 10292 I Finsky  : [1132] VerifyApps: Returning package verification result id=71, result=ALLOW
+12-28 09:33:27.416 18457 18457 I Finsky  : [2] VerifyApps: Install-time verification complete: id=71, package_name=alarmsync.app
+12-28 09:33:27.419  3362  4144 I PackageInstallerSession: Session [2029728214] was destroyed because of [Session was abandoned]
+12-28 09:33:27.426  3362  4144 I PackageInstallerSession: result of session: -115{2029728214}, Session was abandoned
+12-28 09:34:27.409 18457 18491 E Finsky  : [75] VerifyApps: Waiting for package installation timed out for alarmsync.app
+12-28 09:46:47.900 21215 21287 I VerificationCheck: Verifying alarmsync.app (id: d1eb36671cf008695506fd2ed660559b)
+12-28 09:46:47.911 21215 21287 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=FORCED_BACKPORT, message=null)
+12-28 09:46:48.798  3362  7613 I PackageInstallerSession: START COMMIT SESSION: id{1007870524}
+12-28 09:46:48.962  3362  3623 D PackageManager: Sending PACKAGE_NEEDS_VERIFICATION to com.android.vending, vid: 73, sid: 1007870524
+12-28 09:46:48.967 18457 18457 I Finsky  : [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 73, Verifier id = f83bc5a9-8ccb-478e-9c88-b9d7ef1d6032
+12-28 09:46:48.971  3362  3623 D PackageManager: Sending PACKAGE_NEEDS_VERIFICATION to com.samsung.android.sm.devicesecurity, vid: 73, sid: 1007870524
+12-28 09:46:48.987 18457 18489 W Finsky  : [73] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:46:48.987 18457 18489 W Finsky  : [73] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:46:48.988 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Initial fallback verdict decided: 1
+12-28 09:46:48.988 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Starting verification task for alarmsync.app (id=73)
+12-28 09:46:48.990 18457 18489 I Finsky  : [73] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:46:49.053 18457 18490 W Finsky  : [74] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:46:49.056 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:46:49.056 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Call Strategy for alarmsync.app (id=73): CALL_VERIFIER_APP_ON_FORCED_BACKPORT
+12-28 09:46:49.056 18457 18490 W Finsky  : [74] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:46:49.057 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Calling Verifier app for alarmsync.app (id=73)
+12-28 09:46:49.061 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Added the Verifier app to the temp allowlist for PT30S
+12-28 09:46:49.088 21215 21298 I VerificationCheck: Verifying alarmsync.app (id: e4c741980a28d1c9fb8cfb1a7728d979)
+12-28 09:46:49.099 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Received getInstallerInfo request. VerificationId: 73
+12-28 09:46:49.099 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Returning installer info for 73: alarmsync.app
+12-28 09:46:49.101 21215 21317 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=UNSPECIFIED, message=null)
+12-28 09:46:49.108 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Verifier app returned response for alarmsync.app (id=73): verdict=1, reason=0
+12-28 09:46:49.108 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Scan finished for alarmsync.app (id=73) with verdict 0
+12-28 09:46:49.108 18457 18490 W Finsky  : [74] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:46:49.108 18457 18490 W Finsky  : [74] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:46:49.108 18457 18490 W Finsky  : [74] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:46:49.108 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Enforcing policy 0 for alarmsync.app. Scan verdict: 0
+12-28 09:46:49.111 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Enforced verdict for alarmsync.app: VERIFICATION_ALLOW
+12-28 09:46:49.112 18457 18490 I Finsky  : [74] VerifyApps: [ADV] Policy enforced for alarmsync.app (id=73). Verdict: VERIFICATION_ALLOW
+12-28 09:46:49.112 18457 13579 I Finsky  : [1172] VerifyApps: Anti-malware verification task started for package=alarmsync.app
+12-28 09:46:49.200 18457 13579 I Finsky  : [1172] VerifyApps: APK is not malformed
+12-28 09:46:49.207 18457 13579 I Finsky  : [1172] VerifyApps: Installer app: alarmsync.app
+12-28 09:46:49.213 18457 13579 I Finsky  : [1172] VerifyApps: chooseScanResult for package=alarmsync.app with timeout=15000ms
+12-28 09:46:49.214 18457 18488 I Finsky  : [72] VerifyApps: Starting APK Analysis scan for alarmsync.app.
+12-28 09:46:49.586 18457 13580 I Finsky  : [1173] VerifyApps: Verification package=alarmsync.app, id=73, response=9, upload_requested=false, enable_ecm=false
+12-28 09:46:49.600 18457 13579 I Finsky  : [1172] VerifyApps: firstScanResult for package=alarmsync.app: 9
+12-28 09:46:49.600 18457 13579 I Finsky  : [1172] VerifyApps: firstScanResult verdict is 9. Checking for extended timeout.
+12-28 09:46:49.600 18457 13579 I Finsky  : [1172] VerifyApps: Timeout for second result: 14612ms
+12-28 09:46:50.836 18457 18489 I Finsky  : [73] VerifyApps: FEATURE_8309_THRESHOLDS flag is empty
+12-28 09:46:50.854 18457 18489 I Finsky  : [73] VerifyApps: APK Analysis scan finished for alarmsync.app. Verdict: 13
+12-28 09:46:50.855 18457 13579 I Finsky  : [1172] VerifyApps: overallScanResult for package=alarmsync.app: 3
+12-28 09:46:50.855 18457 13579 I Finsky  : [1172] VerifyApps: chooseScanResult returning verdict 3 for package=alarmsync.app
+12-28 09:56:47.929 21215 21295 I VerificationCheck: Verifying alarmsync.app (id: 93c2f3d6be770e2e7f0a9f9c14cc4582)
+12-28 09:56:47.937 21215 21287 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=FORCED_BACKPORT, message=null)
+12-28 09:56:48.754  3362  7610 I PackageInstallerSession: START COMMIT SESSION: id{2120432739}
+12-28 09:56:48.931  3362  3623 D PackageManager: Sending PACKAGE_NEEDS_VERIFICATION to com.android.vending, vid: 74, sid: 2120432739
+12-28 09:56:48.937  3362  3623 D PackageManager: Sending PACKAGE_NEEDS_VERIFICATION to com.samsung.android.sm.devicesecurity, vid: 74, sid: 2120432739
+12-28 09:56:48.937 18457 18457 I Finsky  : [2] VerifyApps: Install-time verification requested for package alarmsync.app, PackageManager id = 74, Verifier id = 7ad2f62b-4c4b-43d2-a750-89b606dfe2fa
+12-28 09:56:48.954 18457 18488 W Finsky  : [72] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:56:48.954 18457 18488 W Finsky  : [72] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:56:48.954 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Initial fallback verdict decided: 1
+12-28 09:56:48.954 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Starting verification task for alarmsync.app (id=74)
+12-28 09:56:48.955 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:56:49.024 18457 18491 W Finsky  : [75] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:56:49.025 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Calling Verifier app on Forced Backport mode for alarmsync.app
+12-28 09:56:49.026 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Call Strategy for alarmsync.app (id=74): CALL_VERIFIER_APP_ON_FORCED_BACKPORT
+12-28 09:56:49.026 18457 18491 W Finsky  : [75] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:56:49.027 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Calling Verifier app for alarmsync.app (id=74)
+12-28 09:56:49.030 18457 18491 I Finsky  : [75] VerifyApps: [ADV] Added the Verifier app to the temp allowlist for PT30S
+12-28 09:56:49.049 21215 21295 I VerificationCheck: Verifying alarmsync.app (id: 16fc72df70ffa9b18eeea2fd7b221541)
+12-28 09:56:49.057 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Received getInstallerInfo request. VerificationId: 74
+12-28 09:56:49.057 18457 26013 I Finsky  : [164] VerifyApps: [ADV] Returning installer info for 74: alarmsync.app
+12-28 09:56:49.060 21215 21298 I VerificationCheck: Verification finished for alarmsync.app. Result: Pass(reason=UNSPECIFIED, message=null)
+12-28 09:56:49.063 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Verifier app returned response for alarmsync.app (id=74): verdict=1, reason=0
+12-28 09:56:49.063 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Scan finished for alarmsync.app (id=74) with verdict 0
+12-28 09:56:49.063 18457 18488 W Finsky  : [72] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:56:49.063 18457 18488 W Finsky  : [72] VerifyApps: [ADV] AdvReportCollector not found in coroutine context.
+12-28 09:56:49.063 18457 18488 W Finsky  : [72] VerifyApps: [ADV] No verification policy was set for user 0. Using default policy.
+12-28 09:56:49.063 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Enforcing policy 0 for alarmsync.app. Scan verdict: 0
+12-28 09:56:49.064 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Enforced verdict for alarmsync.app: VERIFICATION_ALLOW
+12-28 09:56:49.064 18457 18488 I Finsky  : [72] VerifyApps: [ADV] Policy enforced for alarmsync.app (id=74). Verdict: VERIFICATION_ALLOW
+12-28 09:56:49.064 18457 15185 I Finsky  : [1183] VerifyApps: Anti-malware verification task started for package=alarmsync.app
+12-28 09:56:49.145 18457 15185 I Finsky  : [1183] VerifyApps: APK is not malformed
+12-28 09:56:49.150 18457 15185 I Finsky  : [1183] VerifyApps: Installer app: alarmsync.app
+12-28 09:56:49.156 18457 15185 I Finsky  : [1183] VerifyApps: chooseScanResult for package=alarmsync.app with timeout=15000ms
+12-28 09:56:49.157 18457 18490 I Finsky  : [74] VerifyApps: Starting APK Analysis scan for alarmsync.app.
+12-28 09:56:49.461 18457 15187 I Finsky  : [1184] VerifyApps: Verification package=alarmsync.app, id=74, response=9, upload_requested=false, enable_ecm=false
+12-28 09:56:49.468 18457 15185 I Finsky  : [1183] VerifyApps: firstScanResult for package=alarmsync.app: 9
+12-28 09:56:49.468 18457 15185 I Finsky  : [1183] VerifyApps: firstScanResult verdict is 9. Checking for extended timeout.
+12-28 09:56:49.468 18457 15185 I Finsky  : [1183] VerifyApps: Timeout for second result: 14688ms
+12-28 09:56:50.765 18457 18488 I Finsky  : [72] VerifyApps: FEATURE_8309_THRESHOLDS flag is empty
+12-28 09:56:50.780 18457 18488 I Finsky  : [72] VerifyApps: APK Analysis scan finished for alarmsync.app. Verdict: 13
+12-28 09:56:50.784 18457 15185 I Finsky  : [1183] VerifyApps: overallScanResult for package=alarmsync.app: 3
+12-28 09:56:50.784 18457 15185 I Finsky  : [1183] VerifyApps: chooseScanResult returning verdict 3 for package=alarmsync.app
+
+## Tab app log, 09:46-09:57
+2026-12-28T09:46:43.937251Z I kaylee gives build 29974186
+2026-12-28T09:46:43.944103Z I fetching build 29974186 from kaylee, built 2026-12-28 09:46 UTC
+2026-12-28T09:46:47.847693Z I fetched build 29974186
+2026-12-28T09:46:47.849474Z I installing build 29974186
+2026-12-28T09:46:48.797555Z I committing build 29974186
+2026-12-28T09:56:47.856180Z I installing build 29974186
+2026-12-28T09:56:48.753630Z I committing build 29974186
+
+## Tab app log, 09:56-10:04 (the old build's 10-minute re-ask, then 29974186 installed over adb at 10:03 to end it)
+2026-12-28T09:56:47.856180Z I installing build 29974186
+2026-12-28T09:56:48.753630Z I committing build 29974186
+2026-12-28T10:03:49.619026Z I node ftab9x started, build 29974186
+2026-12-28T10:03:49.619390Z I giving build 29974186, built 2026-12-28 09:46 UTC
+2026-12-28T10:03:50.145931Z I networks: wlan0
+2026-12-28T10:03:50.167085Z I link 1 open with 192.168.0.10
+2026-12-28T10:03:50.171191Z I kaylee gives build 29974186
+2026-12-28T10:03:50.184242Z I kaylee asked who is here

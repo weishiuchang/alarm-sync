@@ -1,0 +1,10 @@
+Dec 27 14:41:56.954524 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+Dec 27 14:41:56.970927 kaylee alarm-sync[4004254]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803
+Dec 27 14:41:56.971265 kaylee alarm-sync[4004254]: Home Alarms | kaylee: this device
+Dec 27 14:42:00.018116 kaylee alarm-sync[4004254]: link 1 open with 127.0.0.1
+Dec 27 14:42:00.418764 kaylee alarm-sync[4004254]: link 1 closed
+Dec 27 14:45:21.144889 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+Dec 27 14:45:21.145496 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+Dec 27 14:45:21.146717 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+Dec 27 14:45:21.160449 kaylee alarm-sync[4008720]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803
+Dec 27 14:45:21.160728 kaylee alarm-sync[4008720]: Home Alarms | kaylee: this device

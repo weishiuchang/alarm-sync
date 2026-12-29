@@ -1,0 +1,625 @@
+Activity Resolver Table:
+  Schemes:
+      clock-app:
+        72a75bc com.google.android.deskclock/com.android.deskclock.HandleUris filter e8bc08f
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "clock-app"
+          Authority: "com.google.android.deskclock": -1
+
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        c661a71 com.google.android.deskclock/com.android.deskclock.DeskClock filter 948384
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.LAUNCHER"
+      android.intent.action.SNOOZE_ALARM:
+        873b73 com.google.android.deskclock/com.android.deskclock.HandleApiCalls filter b66676d
+          Action: "android.intent.action.SNOOZE_ALARM"
+          Action: "android.intent.action.DISMISS_ALARM"
+          Action: "android.intent.action.DISMISS_TIMER"
+          Action: "android.intent.action.SHOW_ALARMS"
+          Action: "android.intent.action.SHOW_TIMERS"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+      android.intent.action.DISMISS_ALARM:
+        873b73 com.google.android.deskclock/com.android.deskclock.HandleApiCalls filter b66676d
+          Action: "android.intent.action.SNOOZE_ALARM"
+          Action: "android.intent.action.DISMISS_ALARM"
+          Action: "android.intent.action.DISMISS_TIMER"
+          Action: "android.intent.action.SHOW_ALARMS"
+          Action: "android.intent.action.SHOW_TIMERS"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+      android.intent.action.DISMISS_TIMER:
+        873b73 com.google.android.deskclock/com.android.deskclock.HandleApiCalls filter b66676d
+          Action: "android.intent.action.SNOOZE_ALARM"
+          Action: "android.intent.action.DISMISS_ALARM"
+          Action: "android.intent.action.DISMISS_TIMER"
+          Action: "android.intent.action.SHOW_ALARMS"
+          Action: "android.intent.action.SHOW_TIMERS"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+      android.intent.action.SET_ALARM:
+        ba38a30 com.google.android.deskclock/com.android.deskclock.HandleSetApiCalls filter 96b6fa2
+          Action: "android.intent.action.SET_ALARM"
+          Action: "android.intent.action.SET_TIMER"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+      android.intent.action.SET_TIMER:
+        ba38a30 com.google.android.deskclock/com.android.deskclock.HandleSetApiCalls filter 96b6fa2
+          Action: "android.intent.action.SET_ALARM"
+          Action: "android.intent.action.SET_TIMER"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+      android.appwidget.action.APPWIDGET_CONFIGURE:
+        8999eb7 com.google.android.deskclock/com.android.deskclock.AnalogAppWidgetConfigActivity filter 80e1433
+          Action: "android.appwidget.action.APPWIDGET_CONFIGURE"
+        b8ac342 com.google.android.deskclock/com.android.deskclock.DigitalAppWidgetConfigActivity filter a9853f0
+          Action: "android.appwidget.action.APPWIDGET_CONFIGURE"
+        ebead89 com.google.android.deskclock/com.android.deskclock.DigitalStackedAppWidgetConfigActivity filter 80f0d69
+          Action: "android.appwidget.action.APPWIDGET_CONFIGURE"
+        727adaf com.google.android.deskclock/com.android.deskclock.DigitalCitiesAppWidgetConfigActivity filter cb4e3ee
+          Action: "android.appwidget.action.APPWIDGET_CONFIGURE"
+      android.intent.action.SHOW_ALARMS:
+        873b73 com.google.android.deskclock/com.android.deskclock.HandleApiCalls filter b66676d
+          Action: "android.intent.action.SNOOZE_ALARM"
+          Action: "android.intent.action.DISMISS_ALARM"
+          Action: "android.intent.action.DISMISS_TIMER"
+          Action: "android.intent.action.SHOW_ALARMS"
+          Action: "android.intent.action.SHOW_TIMERS"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+      android.intent.action.SHOW_TIMERS:
+        873b73 com.google.android.deskclock/com.android.deskclock.HandleApiCalls filter b66676d
+          Action: "android.intent.action.SNOOZE_ALARM"
+          Action: "android.intent.action.DISMISS_ALARM"
+          Action: "android.intent.action.DISMISS_TIMER"
+          Action: "android.intent.action.SHOW_ALARMS"
+          Action: "android.intent.action.SHOW_TIMERS"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.VOICE"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      android.accounts.action.ACCOUNT_REMOVED:
+        626d316 com.google.android.deskclock/com.google.android.libraries.phenotype.client.stable.AccountRemovedBroadcastReceiver filter 23eb7f
+          Action: "android.accounts.action.ACCOUNT_REMOVED"
+      android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      com.google.firebase.appindexing.UPDATE_INDEX:
+        a99a3a7 com.google.android.deskclock/com.android.deskclock.indexing.job.ReindexingReceiver filter 6513287
+          Action: "com.google.firebase.appindexing.UPDATE_INDEX"
+      com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      android.intent.action.LOCKED_BOOT_COMPLETED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.accounts.LOGIN_ACCOUNTS_CHANGED:
+        24fba3e com.google.android.deskclock/com.google.android.libraries.notifications.platform.entrypoints.accountchanged.AccountChangedReceiver filter afd05dd
+          Action: "android.accounts.LOGIN_ACCOUNTS_CHANGED"
+      com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      android.intent.action.LOCALE_CHANGED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+        a5609f com.google.android.deskclock/com.google.android.libraries.notifications.platform.entrypoints.localechanged.LocaleChangedReceiver filter b730552
+          Action: "android.intent.action.LOCALE_CHANGED"
+      com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      com.google.android.c2dm.intent.RECEIVE:
+        3d4c5ec com.google.android.deskclock/com.google.android.libraries.notifications.platform.entrypoints.push.PushReceiver filter b047023
+          Action: "com.google.android.c2dm.intent.RECEIVE"
+          mPriority=99, mOrder=0, mHasStaticPartialTypes=false, mHasDynamicPartialTypes=false
+      android.intent.action.TIMEZONE_CHANGED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+        c893c4a com.google.android.deskclock/com.google.android.libraries.notifications.platform.entrypoints.timezonechanged.TimezoneChangedReceiver filter 4922d9
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+      android.intent.action.TIME_SET:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      com.google.android.libraries.internal.growth.growthkit.SYNC:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      android.intent.action.BOOT_COMPLETED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+        66e5db5 com.google.android.deskclock/com.google.android.libraries.notifications.platform.entrypoints.restart.RestartReceiver filter 9209920
+          Action: "android.intent.action.BOOT_COMPLETED"
+        6dca408 com.google.android.deskclock/androidx.work.impl.background.systemalarm.RescheduleReceiver filter 2a01395
+          Action: "android.intent.action.BOOT_COMPLETED"
+      com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      android.intent.action.HOME_TIME_ZONE_CHANGED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.appwidget.action.APPWIDGET_UPDATE:
+        a0441b6 com.google.android.deskclock/com.android.alarmclock.AnalogAppWidgetProvider filter 70f50fa
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+        4e8624 com.google.android.deskclock/com.android.alarmclock.StopwatchAppWidgetProvider filter 78dd6ab
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+        226458d com.google.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider filter 20eb108
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+        cffe090 com.google.android.deskclock/com.android.alarmclock.DigitalStackedAppWidgetProvider filter e6200a1
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+        105d18e com.google.android.deskclock/com.android.alarmclock.DigitalCitiesAppWidgetProvider filter 97182c6
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+        89bf8b4 com.google.android.deskclock/com.android.deskclock.appwidgets.timerstarter.TimerStarterAppWidgetProvider filter 195c09b
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+      androidx.work.diagnostics.REQUEST_DIAGNOSTICS:
+        c1c77a1 com.google.android.deskclock/androidx.work.impl.diagnostics.DiagnosticsReceiver filter e5decaa
+          Action: "androidx.work.diagnostics.REQUEST_DIAGNOSTICS"
+      android.intent.action.MY_PACKAGE_REPLACED:
+        aef195c com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver filter 3c6bf1c
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.LOCALE_CHANGED"
+          Action: "com.android.deskclock.action.ACTION_DELAYED_BOOT_COMPLETED"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.HOME_TIME_ZONE_CHANGED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+        20967bb com.google.android.deskclock/com.google.android.libraries.notifications.platform.entrypoints.update.UpdateReceiver filter 498249e
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      com.google.android.libraries.internal.growth.growthkit.ADD_PROMO:
+        b10af9 com.google.android.deskclock/com.google.android.libraries.internal.growth.growthkit.internal.debug.TestingToolsBroadcastReceiver filter 961d5b4
+          Action: "com.google.android.libraries.internal.growth.growthkit.CLEAR_COUNTERS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_EVAL_RESULTS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.FETCH_PROMOTIONS"
+          Action: "com.google.android.libraries.internal.growth.growthkit.SYNC"
+          Action: "com.google.android.libraries.internal.growth.growthkit.GET_REGISTRATION_STATE"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PREVIEW_PROMO"
+          Action: "com.google.android.libraries.internal.growth.growthkit.ADD_PROMO"
+      com.google.android.gms.phenotype.UPDATE:
+        4afe684 com.google.android.deskclock/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver filter 446274c
+          Action: "com.google.android.gms.phenotype.UPDATE"
+
+Service Resolver Table:
+  Schemes:
+      wear:
+        b0731a8 com.google.android.deskclock/com.android.deskclock.wearable.alarmsync.service.WearableAlarmSyncListenerService filter 83b5411
+          Action: "com.google.android.gms.wearable.CAPABILITY_CHANGED"
+          Action: "com.google.android.gms.wearable.REQUEST_RECEIVED"
+          Action: "com.google.android.gms.wearable.MESSAGE_RECEIVED"
+          Scheme: "wear"
+          Authority: "": -1 WILD
+        32184c1 com.google.android.deskclock/com.android.deskclock.wearable.alarmsync.service.AlarmsListenerService filter b062976
+          Action: "com.google.android.gms.wearable.DATA_CHANGED"
+          Scheme: "wear"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{PREFIX: /alarm_sync/alarms/}"
+        9fe8466 com.google.android.deskclock/com.android.deskclock.wearable.alarmsync.service.OperationsListenerService filter 985cb77
+          Action: "com.google.android.gms.wearable.DATA_CHANGED"
+          Scheme: "wear"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{PREFIX: /alarm_sync/operations/}"
+
+  Non-Data Actions:
+      grpc.io.action.BIND:
+        d71c054 com.google.android.deskclock/com.android.deskclock.remoteactions.ActionsService filter 70013e4
+          Action: "grpc.io.action.BIND"
+      com.android.deskclock.action.INCREASE_ALARM_VOLUME:
+        dfb79d9 com.google.android.deskclock/com.android.deskclock.settings.silentsetting.lowvolume.IncreaseAlarmVolumeService filter d236702
+          Action: "com.android.deskclock.action.INCREASE_ALARM_VOLUME"
+      com.google.android.build.data.Properties:
+        49f9a7f com.google.android.deskclock/com.google.android.build.data.PropertiesServiceHolder filter f01a813
+          Action: "com.google.android.build.data.Properties"
+      android.service.dreams.DreamService:
+        8fda551 com.google.android.deskclock/com.android.deskclock.Screensaver filter 546c38 permission android.permission.BIND_DREAM_SERVICE
+          Action: "android.service.dreams.DreamService"
+          Category: "android.intent.category.DEFAULT"
+      com.google.android.libraries.phenotype.registration.PhenotypeMetadataHolderService:
+        25e80f2 com.google.android.deskclock/com.google.android.libraries.phenotype.registration.PhenotypeMetadataHolderService filter 770204d
+          Action: "com.google.android.libraries.phenotype.registration.PhenotypeMetadataHolderService"
+
+Domain verification status:
+
+Permissions:
+  Permission [com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (e85e3):
+    sourcePackage=com.google.android.deskclock
+    uid=10193 gids=[] type=0 prot=signature
+    perm=PermissionInfo{4769c8 com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    flags=0x0
+
+Permissions:
+  Permission [com.google.android.deskclock.permission.RECEIVE_ALERT_BROADCASTS] (38c5be0):
+    sourcePackage=com.google.android.deskclock
+    uid=10193 gids=[] type=0 prot=signature|privileged
+    perm=PermissionInfo{758c986 com.google.android.deskclock.permission.RECEIVE_ALERT_BROADCASTS}
+    flags=0x0
+
+Registered ContentProviders:
+  com.google.android.deskclock/com.android.deskclock.provider.ClockContentProvider:
+    Provider{85b9945 com.google.android.deskclock/com.android.deskclock.provider.ClockContentProvider}
+
+ContentProvider Authorities:
+  [com.google.android.deskclock.provider]:
+    Provider{85b9945 com.google.android.deskclock/com.android.deskclock.provider.ClockContentProvider}
+      applicationInfo=ApplicationInfo{6018e99 com.google.android.deskclock}
+
+Key Set Manager:
+  [com.google.android.deskclock]
+      Signing KeySets: 42
+
+Packages:
+  Package [com.google.android.deskclock] (34d5a74):
+    appId=10193
+    pccId=-1
+    pkg=Package{3370b9d com.google.android.deskclock}
+    codePath=/data/app/~~KAzzQOh3z5razpi2TSkQ3A==/com.google.android.deskclock-vfK5kxHrgiR_OgxCnll0mg==
+    resourcePath=/data/app/~~KAzzQOh3z5razpi2TSkQ3A==/com.google.android.deskclock-vfK5kxHrgiR_OgxCnll0mg==
+    legacyNativeLibraryDir=/data/app/~~KAzzQOh3z5razpi2TSkQ3A==/com.google.android.deskclock-vfK5kxHrgiR_OgxCnll0mg==/lib
+    extractNativeLibs=true
+    primaryCpuAbi=null
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=76133281 minSdk=32 targetSdk=37
+    minExtensionVersions=[]
+    versionName=9.3 (1033234942)
+    hiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    splits=[base, config.xxxhdpi]
+    apkSigningVersion=3
+    flags=[ SYSTEM HAS_CODE ALLOW_CLEAR_USER_DATA UPDATED_SYSTEM_APP ALLOW_BACKUP KILL_AFTER_RESTORE RESTORE_ANY_VERSION ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVILEGED PRODUCT PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    pageSizeCompat=0
+    queriesPackages=[com.google.android.apps.weather, com.google.android.apps.restore, com.google.android.apps.pixelmigrate, com.google.android.googlequicksearchbox, com.google.android.apps.maps, com.google.android.apps.chrome]
+    queriesIntents=[Intent { act=android.media.browse.MediaBrowserService }, Intent { act=android.intent.action.OPEN_DOCUMENT dat=content://*/... typ=audio/* }, Intent { act=android.intent.action.OPEN_DOCUMENT dat=content://*/... typ=application/ogg }, Intent { act=android.provider.MediaStore.RECORD_SOUND }, Intent { act=androidx.wear.tiles.action.BIND_UPDATE_REQUESTER }, Intent { act=androidx.window.extensions.layout.EngagementModeService }, Intent { act=android.settings.CHANNEL_NOTIFICATION_SETTINGS }, Intent { act=android.settings.APPLICATION_DETAILS_SETTINGS }, Intent { act=android.settings.APP_NOTIFICATION_SETTINGS }, Intent { act=android.settings.ACTION_SOUND_SETTINGS }]
+    scannedAsStoppedSystemApp=false
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesOptionalLibraries:
+      androidx.window.extensions
+      androidx.window.sidecar
+    usesLibraryFiles:
+      /system_ext/framework/androidx.window.extensions.jar
+      /system_ext/framework/androidx.window.sidecar.jar
+    timeStamp=2026-12-10 19:49:46
+    lastUpdateTime=2026-12-10 19:51:20
+    installerPackageName=com.android.vending
+    installerPackageUid=10122
+    initiatingPackageName=com.android.vending
+    originatingPackageName=null
+    packageSource=0
+    appMetadataFilePath=/data/app-metadata/com.google.android.deskclock/app.metadata
+    appMetadataSource=2
+    signatures=PackageSignatures{c67f812 version:3, signatures:[7CE83C1B71F3D572FED04C8D40C5CB10FF75E6D87D9DF6FBD53F0468C2905053], past signatures:[F0FD6C5B410F25CB25C3B53346C8972FAE30F8EE7411DF910480AD6B2D60DB83 flags: 17, 7CE83C1B71F3D572FED04C8D40C5CB10FF75E6D87D9DF6FBD53F0468C2905053 flags: 17]}
+    installPermissionsFixed=true
+    pkgFlags=[ SYSTEM HAS_CODE ALLOW_CLEAR_USER_DATA UPDATED_SYSTEM_APP ALLOW_BACKUP KILL_AFTER_RESTORE RESTORE_ANY_VERSION ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVILEGED PRODUCT PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.google.android.deskclock.permission.RECEIVE_ALERT_BROADCASTS: prot=signature|privileged
+      com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.CONTROL_DISPLAY_COLOR_TRANSFORMS
+      android.permission.READ_CALENDAR
+      android.permission.POST_NOTIFICATIONS
+      android.permission.MODIFY_AUDIO_SETTINGS
+      com.google.android.providers.gsf.permission.READ_GSERVICES
+      com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.FOREGROUND_SERVICE
+      com.android.systemui.permission.SEND_ALERT_BROADCASTS
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.INTERNET
+      android.permission.USE_EXACT_ALARM
+      android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED
+      android.permission.USE_FULL_SCREEN_INTENT
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.DISABLE_KEYGUARD
+      android.permission.POST_PROMOTED_NOTIFICATIONS
+      android.permission.READ_MEDIA_AUDIO
+      com.google.android.apps.dreamliner.permission.BROADCAST_CLOCK_INTENT
+      com.google.android.apps.betterbug.permission.DEFERRED_CONSENT_CLIENT
+      android.permission.QUERY_USERS
+      android.permission.VIBRATE
+      android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND
+      android.permission.INTERACT_ACROSS_PROFILES
+      android.Manifest.permission.TURN_SCREEN_ON
+      android.permission.WAKE_LOCK
+      android.permission.READ_HOME_TIME_ZONE
+    install permissions:
+      android.permission.CONTROL_DISPLAY_COLOR_TRANSFORMS: granted=true
+      android.permission.MODIFY_AUDIO_SETTINGS: granted=true
+      com.google.android.providers.gsf.permission.READ_GSERVICES: granted=true
+      com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.FOREGROUND_SERVICE: granted=true
+      com.android.systemui.permission.SEND_ALERT_BROADCASTS: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.USE_EXACT_ALARM: granted=true
+      android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED: granted=true
+      android.permission.USE_FULL_SCREEN_INTENT: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.DISABLE_KEYGUARD: granted=true
+      android.permission.POST_PROMOTED_NOTIFICATIONS: granted=true
+      com.google.android.apps.dreamliner.permission.BROADCAST_CLOCK_INTENT: granted=true
+      android.permission.QUERY_USERS: granted=true
+      android.permission.VIBRATE: granted=true
+      android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND: granted=true
+      android.permission.INTERACT_ACROSS_PROFILES: granted=false
+      android.permission.INTERACT_ACROSS_PROFILES: granted=false, userId=10
+      android.permission.WAKE_LOCK: granted=true
+      android.permission.READ_HOME_TIME_ZONE: granted=true
+    User 0: ceDataInode=3544 deDataInode=1550 pccCeDataInode=0 pccDeDataInode=0 installed=true hidden=false suspended=false appLockEnabled=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/0/com.google.android.deskclock
+      firstInstallTime=2009-01-01 00:00:00
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+        /data/resource-cache/android-dynamic_0-vaTY.frro
+      legacy overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+      lastDisabledCaller: com.android.vending
+      gids=[3003]
+      runtime permissions:
+        android.permission.READ_CALENDAR: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SET|GRANTED_BY_DEFAULT|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_MEDIA_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+      enabledComponents:
+        androidx.work.impl.background.systemalarm.RescheduleReceiver
+        com.android.deskclock.appwidgets.timerstarter.TimerStarterAppWidgetProvider
+        androidx.work.impl.background.systemjob.SystemJobService
+    User 10: ceDataInode=0 deDataInode=0 pccCeDataInode=0 pccDeDataInode=0 installed=false hidden=false suspended=false appLockEnabled=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=null
+      firstInstallTime=1970-01-01 01:00:00
+      uninstallReason=0
+      overlay paths:
+        /data/resource-cache/android-dynamic_0-vaTY.frro
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ GRANTED_BY_DEFAULT]
+
+Hidden system packages:
+  Package [com.google.android.deskclock] (5c64be3):
+    appId=10193
+    pccId=-1
+    pkg=Package{51fa9e0 com.google.android.deskclock}
+    codePath=/product/priv-app/PrebuiltDeskClockGoogle_76112331
+    resourcePath=/product/priv-app/PrebuiltDeskClockGoogle_76112331
+    legacyNativeLibraryDir=/product/priv-app/PrebuiltDeskClockGoogle_76112331/lib
+    extractNativeLibs=true
+    primaryCpuAbi=null
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=76112331 minSdk=28 targetSdk=37
+    minExtensionVersions=[]
+    versionName=9.1 (965977594)
+    hiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=0
+    flags=[ SYSTEM HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE RESTORE_ANY_VERSION ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVILEGED PRODUCT PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    pageSizeCompat=0
+    queriesPackages=[com.google.android.apps.weather, com.google.android.apps.maps]
+    queriesIntents=[Intent { act=android.media.browse.MediaBrowserService }, Intent { act=android.intent.action.OPEN_DOCUMENT dat=content://*/... typ=audio/* }, Intent { act=android.intent.action.OPEN_DOCUMENT dat=content://*/... typ=application/ogg }, Intent { act=android.provider.MediaStore.RECORD_SOUND }, Intent { act=androidx.wear.tiles.action.BIND_UPDATE_REQUESTER }, Intent { act=androidx.window.extensions.layout.EngagementModeService }, Intent { act=android.settings.CHANNEL_NOTIFICATION_SETTINGS }, Intent { act=android.settings.APPLICATION_DETAILS_SETTINGS }, Intent { act=android.settings.APP_NOTIFICATION_SETTINGS }, Intent { act=android.settings.ACTION_SOUND_SETTINGS }]
+    scannedAsStoppedSystemApp=false
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesOptionalLibraries:
+      androidx.window.extensions
+      androidx.window.sidecar
+    timeStamp=2009-01-01 00:00:00
+    lastUpdateTime=1970-01-01 00:59:59
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=null
+    originatingPackageName=null
+    packageSource=0
+    appMetadataFilePath=null
+    appMetadataSource=0
+    signatures=PackageSignatures{77dc499 version:0, signatures:[], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ SYSTEM HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE RESTORE_ANY_VERSION ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVILEGED PRODUCT PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.google.android.deskclock.permission.RECEIVE_ALERT_BROADCASTS: prot=signature|privileged
+      com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.CONTROL_DISPLAY_COLOR_TRANSFORMS
+      android.permission.READ_CALENDAR
+      android.permission.POST_NOTIFICATIONS
+      android.permission.MODIFY_AUDIO_SETTINGS
+      com.google.android.providers.gsf.permission.READ_GSERVICES
+      com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.FOREGROUND_SERVICE
+      com.android.systemui.permission.SEND_ALERT_BROADCASTS
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.INTERNET
+      android.permission.USE_EXACT_ALARM
+      android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED
+      android.permission.USE_FULL_SCREEN_INTENT
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.DISABLE_KEYGUARD
+      android.permission.POST_PROMOTED_NOTIFICATIONS
+      android.permission.READ_MEDIA_AUDIO
+      com.google.android.apps.dreamliner.permission.BROADCAST_CLOCK_INTENT
+      com.google.android.apps.betterbug.permission.DEFERRED_CONSENT_CLIENT
+      android.permission.QUERY_USERS
+      android.permission.VIBRATE
+      android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND
+      android.permission.INTERACT_ACROSS_PROFILES
+      android.Manifest.permission.TURN_SCREEN_ON
+      android.permission.WAKE_LOCK
+      android.permission.READ_HOME_TIME_ZONE
+    install permissions:
+      android.permission.CONTROL_DISPLAY_COLOR_TRANSFORMS: granted=true
+      android.permission.MODIFY_AUDIO_SETTINGS: granted=true
+      com.google.android.providers.gsf.permission.READ_GSERVICES: granted=true
+      com.google.android.deskclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.FOREGROUND_SERVICE: granted=true
+      com.android.systemui.permission.SEND_ALERT_BROADCASTS: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.USE_EXACT_ALARM: granted=true
+      android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED: granted=true
+      android.permission.USE_FULL_SCREEN_INTENT: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.DISABLE_KEYGUARD: granted=true
+      android.permission.POST_PROMOTED_NOTIFICATIONS: granted=true
+      com.google.android.apps.dreamliner.permission.BROADCAST_CLOCK_INTENT: granted=true
+      android.permission.QUERY_USERS: granted=true
+      android.permission.VIBRATE: granted=true
+      android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND: granted=true
+      android.permission.INTERACT_ACROSS_PROFILES: granted=false
+      android.permission.INTERACT_ACROSS_PROFILES: granted=false, userId=10
+      android.permission.WAKE_LOCK: granted=true
+      android.permission.READ_HOME_TIME_ZONE: granted=true
+    User 0: ceDataInode=0 deDataInode=0 pccCeDataInode=0 pccDeDataInode=0 installed=true hidden=false suspended=false appLockEnabled=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/0/com.google.android.deskclock
+      firstInstallTime=1970-01-01 00:59:59
+      uninstallReason=0
+      gids=[3003]
+      runtime permissions:
+        android.permission.READ_CALENDAR: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SET|GRANTED_BY_DEFAULT|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_MEDIA_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+    User 10: ceDataInode=0 deDataInode=0 pccCeDataInode=0 pccDeDataInode=0 installed=true hidden=false suspended=false appLockEnabled=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/10/com.google.android.deskclock
+      firstInstallTime=1970-01-01 01:00:00
+      uninstallReason=0
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ GRANTED_BY_DEFAULT]
+

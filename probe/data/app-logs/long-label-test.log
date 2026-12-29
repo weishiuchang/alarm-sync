@@ -1,0 +1,68 @@
+# 2026-12-28 15:06-15:08: does Google Clock 9.3 keep a 100-character label whole, with a copy's
+# tag (" ·64p") after it: 105 characters, 138 bytes? Build 29974490 on both devices, kaylee's peer
+# of 14:52. A "house" alarm armed from kaylee (`alarm-sync alarm 04:44 --label L`), so that each
+# device makes it in Clock as a copy, by SET_ALARM; Clock's list opened on each device by adb
+# (`am start -a android.intent.action.SHOW_ALARMS -p com.google.android.deskclock`); then the alarm
+# deleted from kaylee (`alarm-sync delete 64p`) with Clock open, so that each app removes its copy
+# by DISMISS_ALARM, searching for the exact label. Next alarms read with `adb shell dumpsys alarm`.
+# Screenshots were looked at, not kept (the Pixel's shows the owner's alarm list).
+# Result: whole. The copy was found by its full label on both devices and deleted.
+
+== The label (100 characters, 132 bytes)
+probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz
+
+== 15:06:24 arm, from kaylee
+64p: set on Galaxy Tab S9, Pixel 7 Pro
+
+== 15:06:44 status
+Home Alarms  ·  syncing on  ·  not pinged yet
+
+  Galaxy Tab S9  together     heard 20 s ago, directly 20 s ago
+  Pixel 7 Pro    together     heard 20 s ago, directly 8 min ago
+  kaylee         together     this machine
+
+Alarms:
+  64p  04:44 once  "probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz"  from kaylee  ·  on Galaxy Tab S9 ✓, on Pixel 7 Pro ✓
+
+== kaylee's watch events (at: ms since 1970)
+{"at":1798470380461,"event":"device","id":"7kay9x","name":"kaylee","presence":"together"}
+{"at":1798470380461,"event":"device","id":"3tab9x","name":"Galaxy Tab S9","presence":"together"}
+{"at":1798470380461,"event":"device","id":"rpix9x","name":"Pixel 7 Pro","presence":"together"}
+{"at":1798470384516,"days":"once","event":"alarm","holders":{"Galaxy Tab S9":"unconfirmed","Pixel 7 Pro":"unconfirmed"},"hour":4,"id":"64p","label":"probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz","minutes":44,"next":1798519440000,"origin":"kaylee","snooze":false}
+{"at":1798470385061,"days":"once","event":"alarm","holders":{"Galaxy Tab S9":"holds","Pixel 7 Pro":"unconfirmed"},"hour":4,"id":"64p","label":"probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz","minutes":44,"next":1798519440000,"origin":"kaylee","snooze":false}
+{"at":1798470385530,"days":"once","event":"alarm","holders":{"Galaxy Tab S9":"holds","Pixel 7 Pro":"holds"},"hour":4,"id":"64p","label":"probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz","minutes":44,"next":1798519440000,"origin":"kaylee","snooze":false}
+{"at":1798470496475,"event":"alarm_gone","id":"64p"}
+
+== Tab, app lines (logcat)
+12-28 15:06:24.675 I/alarm-sync( 1999): clock: set 04:44 "probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz ·64p" days 0
+12-28 15:06:59.387 I/alarm-sync( 1999): clock access on
+12-28 15:06:59.708 I/alarm-sync( 1999): clock: dismiss "Alarm ·5sp"
+12-28 15:08:16.597 I/alarm-sync( 1999): clock: dismiss "probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz ·64p"
+12-28 15:08:44.342 I/alarm-sync( 1999): clock access off
+
+== Pixel, app lines (logcat)
+12-28 15:06:26.530 I/alarm-sync(19822): clock: set 04:44 "probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz ·64p" days 0
+12-28 15:07:46.791 I/alarm-sync(19822): clock access on
+12-28 15:08:18.485 I/alarm-sync(19822): clock: dismiss "probe-long café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straße café ⏰ naïve 😀 straßexz ·64p"
+12-28 15:08:18.494 I/alarm-sync(19822): clock access off
+12-28 15:08:19.516 I/alarm-sync(19822): clock access on
+12-28 15:08:47.954 I/alarm-sync(19822): clock access off
+
+== Screens and next alarms, as read
+15:07:07 Tab: Clock's list shows one card, "Tomorrow", the label over three lines ending "naïve …", 4:44 AM, on.
+15:07:54 Pixel: Clock's list opened scrolled to the afternoon (cards 15:55-16:30, off); the 04:44 card was not on screen.
+15:08:11 next alarm, both devices: "Next alarm clock information: user:0 pendingSend:false time:1798519440000 = 2026-12-29 04:44:00.000"
+15:08:16 delete, from kaylee: see below
+15:08:28 next alarm, both devices: "Next alarm clock information:" with no entry
+15:08:28 Tab: Clock's list shows "No Alarms".
+15:08:44 Back pressed on both: each returned to the app in front before the test (Chrome's web app).
+
+== 15:08:16 delete, from kaylee
+64p: deleted
+
+== 15:08:28 status
+Home Alarms  ·  syncing on  ·  not pinged yet
+
+  Galaxy Tab S9  together     heard 13 s ago, directly 13 s ago
+  Pixel 7 Pro    together     heard 13 s ago, directly 10 min ago
+  kaylee         together     this machine

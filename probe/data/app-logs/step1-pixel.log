@@ -1,0 +1,21 @@
+12-27 14:43:31.099 I/ActivityManager( 1738): Force stopping alarmsync.app appid=10550 user=-1: killDueToPackageUpdate
+12-27 14:43:31.102 I/ActivityManager( 1738):   Force stopping service ServiceRecord{ddfb039 u0 alarmsync.app/.ClockWatcher c:android}
+12-27 14:43:31.102 I/ActivityManager( 1738):   Force stopping service ServiceRecord{bef6c4e u0 alarmsync.app/.SyncService c:alarmsync.app}
+12-27 14:43:31.218 I/ActivityManager( 1738): Force stopping alarmsync.app appid=10550 user=10: pkg removed
+12-27 14:43:31.232 I/ActivityManager( 1738): Force stopping alarmsync.app appid=10550 user=0: pkg removed
+12-27 14:43:31.526 I/ActivityManager( 1738): Start proc 17221:alarmsync.app/u0a550 for broadcast {alarmsync.app/alarmsync.app.StartReceiver}
+12-27 14:43:32.276 I/ActivityManager( 1738): Background started FGS: Allowed [callingPackage: alarmsync.app; callingUid: 10550; uidState: BFGS; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=alarmsync.app/.SyncService }; code:PROC_STATE_BFGS; tempAllowListReason:<4b3a392 android.intent.action.MY_PACKAGE_REPLACED/u0/0x2081,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; allowWiu:-1; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-27 14:43:32.459 I/alarm-sync(17221): node 5pix9x started
+12-27 14:43:32.480 W/ActivityManager( 1738): Foreground service started from background can not have location/camera/microphone access: service alarmsync.app/.SyncService
+12-27 14:43:32.903 I/alarm-sync(17221): aware attached
+12-27 14:43:42.876 I/alarm-sync(17221): aware found a peer
+12-27 14:45:39.584 I/ActivityManager( 1738): Force stopping alarmsync.app appid=10550 user=-1: killDueToPackageUpdate
+12-27 14:45:39.587 I/ActivityManager( 1738): Killing 17221:alarmsync.app/u0a550 (adj 200): stop alarmsync.app due to killDueToPackageUpdate
+12-27 14:45:39.735 I/ActivityManager( 1738): Force stopping alarmsync.app appid=10550 user=10: pkg removed
+12-27 14:45:39.759 I/ActivityManager( 1738): Force stopping alarmsync.app appid=10550 user=0: pkg removed
+12-27 14:45:40.007 I/ActivityManager( 1738): Start proc 17789:alarmsync.app/u0a550 for bound-service {alarmsync.app/alarmsync.app.ClockWatcher}
+12-27 14:45:40.875 I/ActivityManager( 1738): Background started FGS: Allowed [callingPackage: alarmsync.app; callingUid: 10550; uidState: BFGS; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=alarmsync.app/.SyncService }; code:PROC_STATE_BFGS; tempAllowListReason:<f8ed7ac android.intent.action.MY_PACKAGE_REPLACED/u0/0x2081,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; allowWiu:-1; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+12-27 14:45:41.012 I/alarm-sync(17789): node 5pix9x started
+12-27 14:45:41.037 W/ActivityManager( 1738): Foreground service started from background can not have location/camera/microphone access: service alarmsync.app/.SyncService
+12-27 14:45:41.329 I/alarm-sync(17789): aware attached
+12-27 14:45:45.029 I/alarm-sync(17789): aware found a peer

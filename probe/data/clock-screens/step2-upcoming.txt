@@ -1,0 +1,26 @@
+# Clock 9.3's "Upcoming alarm" notification for probe-up (one-time, 22:50, made by SET_ALARM at
+# 21:00), from `adb shell dumpsys notification --noredact`, 2026-12-27 21:01. Each alarm under 2 h
+# away gets its own notification (its id is the alarm instance's), under a group summary with no
+# text. The sort key is the ring's local time, 24-hour on both devices; `when` is when it was posted.
+
+## Pixel
+NotificationRecord(pkg=com.google.android.deskclock id=2147483646 key=0|com.google.android.deskclock|2147483646|null|10193: Notification(channel=Upcoming Alarms v2 flags=GROUP_SUMMARY groupKey=1 vis=PUBLIC))
+  android.title=null  android.text=null
+NotificationRecord(pkg=com.google.android.deskclock id=4 key=0|com.google.android.deskclock|4|null|10193: Notification(channel=Upcoming Alarms v2 flags=0 groupKey=1 sortKey=2026-12-27 22:50:00.000 actions=1 vis=PUBLIC))
+  when=1798405259943
+  actions: [0] "Dismiss alarm" -> broadcast PendingIntent
+  android.title=String (Upcoming alarm)
+  android.text=String (Sun 22:50 - probe-up)
+  android.showWhen=Boolean (false)
+
+## Tab
+NotificationRecord(pkg=com.google.android.deskclock id=4 key=0|com.google.android.deskclock|4|null|10384: Notification(channel=Upcoming Alarms v2 flags=0 groupKey=1 sortKey=2026-12-27 22:50:00.000 actions=1 vis=PUBLIC))
+  when=1798405271617
+  actions: [0] "Dismiss alarm" -> broadcast PendingIntent
+  android.title=String (Upcoming alarm)
+  android.text=String (Sun 10:50 PM - probe-up)
+  android.showWhen=Boolean (false)
+
+## Pixel, 21:25, after probe-up was dismissed: one notification per alarm under 2 h away
+id=5 channel=Upcoming Alarms v2 sortKey=2026-12-27 23:21:00.000  android.text=String (Sun 23:21 - probe-d1)
+id=6 channel=Upcoming Alarms v2 sortKey=2026-12-27 23:22:00.000  android.text=String (Sun 23:22 - probe-d2)

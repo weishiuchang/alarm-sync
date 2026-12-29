@@ -1,0 +1,67 @@
+# Installing build 29974297 (case-insensitive group key) on 2026-12-28, all three at once.
+# Times: kaylee's journal in local time (UTC+0 in December), the apps' logs in UTC.
+
+## kaylee (journalctl --user -u alarm-sync, 11:38-11:43)
+2026-12-28T11:38:53+00:00 kaylee alarm-sync[792063]: link 19 open with 127.0.0.1
+2026-12-28T11:38:54+00:00 kaylee alarm-sync[792063]: link 19 closed
+2026-12-28T11:39:11+00:00 kaylee systemd[1992]: Stopping alarm-sync.service - alarm-sync peer...
+2026-12-28T11:39:12+00:00 kaylee systemd[1992]: Stopped alarm-sync.service - alarm-sync peer.
+2026-12-28T11:39:12+00:00 kaylee systemd[1992]: alarm-sync.service: Consumed 939ms CPU time over 2h 20min 28.292s wall clock time, 102.2M memory peak.
+2026-12-28T11:39:12+00:00 kaylee systemd[1992]: Started alarm-sync.service - alarm-sync peer.
+2026-12-28T11:39:12+00:00 kaylee alarm-sync[906083]: alarm-sync peer kaylee (7kay9x) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803; the app on TCP 47802
+2026-12-28T11:39:12+00:00 kaylee alarm-sync[906083]: giving build 29974259, built 2026-12-28 10:59 UTC
+2026-12-28T11:39:12+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together | Pixel 7 Pro: together
+2026-12-28T11:39:13+00:00 kaylee alarm-sync[906083]: link 1 open with 100.64.0.60
+2026-12-28T11:39:13+00:00 kaylee alarm-sync[906083]: link 1 closed
+2026-12-28T11:39:13+00:00 kaylee alarm-sync[906083]: link 2 open with 192.168.0.13
+2026-12-28T11:39:14+00:00 kaylee alarm-sync[906083]: link 2 closed
+2026-12-28T11:40:45+00:00 kaylee alarm-sync[906083]: link 3 open with 127.0.0.1
+2026-12-28T11:40:45+00:00 kaylee alarm-sync[906083]: link 3 closed
+2026-12-28T11:42:04+00:00 kaylee alarm-sync[906083]: link 4 open with 127.0.0.1
+2026-12-28T11:42:04+00:00 kaylee alarm-sync[906083]: pinging the group
+2026-12-28T11:42:04+00:00 kaylee alarm-sync[906083]: Galaxy Tab S9 gives build 29974297
+2026-12-28T11:42:04+00:00 kaylee alarm-sync[906083]: fetching build 29974297 from Galaxy Tab S9, built 2026-12-28 11:37 UTC
+2026-12-28T11:42:04+00:00 kaylee alarm-sync[906083]: link 5 open with 192.168.0.13
+2026-12-28T11:42:05+00:00 kaylee alarm-sync[906083]: Pixel 7 Pro gives build 29974297
+2026-12-28T11:42:05+00:00 kaylee alarm-sync[906083]: link 6 open with 100.64.0.60
+2026-12-28T11:42:07+00:00 kaylee alarm-sync[906083]: Home Alarms | kaylee: this device | Galaxy Tab S9: together | Pixel 7 Pro: together | Pixel 7 Pro: not heard
+2026-12-28T11:42:08+00:00 kaylee alarm-sync[906083]: link 4 closed
+2026-12-28T11:42:19+00:00 kaylee alarm-sync[906083]: fetched build 29974297
+2026-12-28T11:42:19+00:00 kaylee alarm-sync[906083]: giving build 29974297, built 2026-12-28 11:37 UTC
+2026-12-28T11:42:22+00:00 kaylee alarm-sync[906083]: link 7 open with 127.0.0.1
+2026-12-28T11:42:22+00:00 kaylee alarm-sync[906083]: link 7 closed
+
+## Pixel (files/log.txt, 11:30-11:43 UTC)
+2026-12-28T11:39:13.880907Z I link 1 closed
+2026-12-28T11:39:14.864513Z I link 2 open with 192.168.0.10
+2026-12-28T11:39:14.872315Z I 7kay9x is in another group now: it has left this one
+2026-12-28T11:39:14.878782Z I link 2 closed
+2026-12-28T11:39:20.098064Z I node jd4udr started, build 29974297
+2026-12-28T11:39:20.100081Z I giving build 29974297, built 2026-12-28 11:37 UTC
+2026-12-28T11:39:20.782239Z I networks: tun0, wlan0
+2026-12-28T11:42:06.828115Z I kaylee gives build 29974259
+2026-12-28T11:42:06.859389Z I kaylee asked who is here
+2026-12-28T11:42:06.896761Z I link 1 open with 192.168.0.10
+2026-12-28T11:42:06.908522Z I kaylee asked who is here
+2026-12-28T11:42:21.670465Z I kaylee gives build 29974297
+
+## Tab (files/log.txt, 11:30-11:43 UTC)
+2026-12-28T11:34:12.706265Z I clock access on
+2026-12-28T11:34:20.103589Z I clock access off
+2026-12-28T11:34:44.814570Z I clock access on
+2026-12-28T11:34:47.744679Z I clock access off
+2026-12-28T11:39:12.190686Z I link 1 closed
+2026-12-28T11:39:13.710494Z I link 2 open with 192.168.0.10
+2026-12-28T11:39:14.440190Z I 7kay9x is in another group now: it has left this one
+2026-12-28T11:39:14.448798Z I link 2 closed
+2026-12-28T11:40:26.222515Z I dropping an install of build -1 that Android still holds
+2026-12-28T11:40:26.350983Z I node ftab9x started, build 29974297
+2026-12-28T11:40:26.359816Z I giving build 29974297, built 2026-12-28 11:37 UTC
+2026-12-28T11:40:26.898295Z I networks: wlan0
+2026-12-28T11:42:04.835344Z I kaylee gives build 29974259
+2026-12-28T11:42:04.852888Z I kaylee asked who is here
+2026-12-28T11:42:04.876152Z I link 1 open with 192.168.0.10
+2026-12-28T11:42:04.939812Z I kaylee asked who is here
+2026-12-28T11:42:05.133677Z I kaylee asked who is here
+2026-12-28T11:42:17.731149Z I gave build 29974297 (33 MB) to 192.168.0.10
+2026-12-28T11:42:20.052260Z I kaylee gives build 29974297

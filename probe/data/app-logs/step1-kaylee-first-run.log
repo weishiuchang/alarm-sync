@@ -1,0 +1,12 @@
+alarm-sync peer kaylee (q2n3qb) on UDP 47800, TCP 47801, multicast 239.255.47.80:47803
+ | kaylee: this device
+Home Alarms | kaylee: this device
+link 9223372036854775808 open with 127.0.0.1
+link 9223372036854775808 closed
+link 9223372036854775809 open with 127.0.0.1
+stop sent to the group
+link 9223372036854775809 closed
+link 9223372036854775810 open with 127.0.0.1
+link 9223372036854775810 closed
+link 9223372036854775811 open with 127.0.0.1
+link 9223372036854775811 closed

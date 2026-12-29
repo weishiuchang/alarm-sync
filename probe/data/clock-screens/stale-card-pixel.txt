@@ -1,0 +1,32 @@
+# A deleted alarm's card still read from Clock two hours later (Pixel 7 Pro, Clock 9.3,
+# 2026-12-27 to 28). Copied from the session's command output, since the Pixel's event log had
+# rolled past it by 00:35. Times are the Pixel's local time (GMT, the same as UTC); app-log lines
+# are from alarmsync.app's files/log.txt. probe-* labels are the probe's own, not the owner's.
+
+## The delete (the probe, through Clock's alarm editor; full output in step2-cleanup.txt)
+2026-12-27 21:48:50  Alarm probe-d1.: a11y click "Delete" on #delete_button text=Delete: done
+                     #snackbar_text "Alarm deleted"
+                     (the last of 12 probe alarms deleted in one run; probe-d1 had been a daily
+                     23:21 alarm, paused for Dec 27-28 at 21:44)
+
+## The same Clock process, brought back after midnight
+12-28 00:01:50.413 I/wm_on_restart_called(24729): [70111337,com.android.deskclock.DeskClock,performRestart,0]
+12-28 00:01:50.461 I/wm_on_resume_called(24729): [70111337,com.android.deskclock.DeskClock,RESUME_ACTIVITY,0]
+2026-12-28T00:01:54.172668Z I alarm cf6 23:21 armed
+                     (app log: the card "Alarm probe-d1. every day 23:21 Alarm is currently
+                     enabled." read as an alarm switched on; the Tab then made a copy)
+
+## The owner swipes Clock away; the new process shows no such alarm
+12-28 00:02:16.793 I/am_kill ( 1738): [0,24729,com.google.android.deskclock,905,remove-by-pid#20580,157872]
+12-28 00:02:16.932 I/am_proc_died( 1738): [0,24729,com.google.android.deskclock,905,19]
+12-28 00:02:20.475 I/am_proc_start( 1738): [0,30525,10193,com.google.android.deskclock,next-top-activity,{com.google.android.deskclock/com.android.deskclock.DeskClock}]
+12-28 00:02:20.711 I/wm_on_resume_called(30525): [52458133,com.android.deskclock.DeskClock,RESUME_ACTIVITY,6]
+2026-12-28T00:02:33.489502Z I alarm hu0 08:00 armed
+                     (app log: the new list's only alarm)
+
+## Later, from the new process only (not evidence about the old one)
+12-28 00:28:10.017 E/View    (30525): isRecyclable decremented below 0: unmatched pair of setIsRecyable() calls for ckb{6edba73 position=0 id=1, oldPos=-1, pLpos:-1}
+12-28 00:28:10.017 E/View    (30525): isRecyclable decremented below 0: unmatched pair of setIsRecyable() calls for ckb{1018c84 position=1 id=124, oldPos=-1, pLpos:-1}
+12-28 00:28:10.017 E/View    (30525): isRecyclable decremented below 0: unmatched pair of setIsRecyable() calls for ckb{3bae0c0 position=2 id=2, oldPos=-1, pLpos:-1}
+12-28 00:28:10.017 E/View    (30525): isRecyclable decremented below 0: unmatched pair of setIsRecyable() calls for ckb{2582249 position=3 id=127, oldPos=-1, pLpos:-1}
+12-28 00:28:10.017 E/View    (30525): isRecyclable decremented below 0: unmatched pair of setIsRecyable() calls for ckb{791355e position=4 id=3, oldPos=-1, pLpos:-1}

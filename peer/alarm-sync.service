@@ -1,0 +1,14 @@
+# kaylee's alarm-sync peer: says hello on the LAN, keeps links with the phones, and relays stops.
+# Installed by install.sh, which fills in the group.
+[Unit]
+Description=alarm-sync peer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/alarm-sync serve --group "@GROUP@"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
