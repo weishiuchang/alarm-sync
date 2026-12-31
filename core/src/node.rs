@@ -443,9 +443,9 @@ pub struct HolderView {
 /// One of the group's alarms, as shown on the screen.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct ItemView {
-    /// Its id, also the tag in its copies' labels.
+    /// Its key, made from its name, or its time if it has none: for lists, never shown.
     pub id: String,
-    /// Its label; empty if none.
+    /// Its name; empty if none.
     pub label: String,
     /// The hour.
     pub hour: u8,
@@ -468,10 +468,12 @@ pub struct ItemView {
 /// One shared timer, as shown.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct TimerView {
-    /// Its id, also the tag in its copies' labels.
+    /// Its key, made from its name, or its length if it has none: for lists, never shown.
     pub id: String,
-    /// Its label; empty if none.
+    /// Its name; empty if none.
     pub label: String,
+    /// Its length as it was set, in seconds.
+    pub length: u32,
     /// When it reaches zero, in milliseconds since 1970, while it runs; 0 while paused.
     pub end: i64,
     /// What is left, in milliseconds, while paused; 0 while it runs.
@@ -827,7 +829,9 @@ impl Node {
     /// * `cfg` - Who the node is.
     /// * `saved` - What it saved last time, or [`Saved::default`] on the first start.
     /// * `now` - Now, in milliseconds since 1970.
-    pub fn new(cfg: Config, saved: Saved, now: i64) -> Node {
+    pub fn new(cfg: Config, mut saved: Saved, now: i64) -> Node {
+        saved.book.fit();
+        saved.timers.fit();
         let peers: BTreeMap<String, Peer> = saved
             .peers
             .into_iter()
@@ -1359,13 +1363,6 @@ impl Node {
         }
     }
 
-    /// Checks whether an alarm or timer made on this node may belong to this owner: this node,
-    /// or a device of the group that isn't blocked.
-    fn owner_ok(&self, o: &str) -> bool {
-        o == self.cfg.id
-            || (self.peers.get(o).is_some_and(|p| !p.name.is_empty()) && !self.is_blocked(o))
-    }
-
     /// Checks whether this copy of a message proves its maker is together with this device: it
     /// came first-hand, from one of the maker's own addresses on a network this device is on.
     /// A copy through a tunnel, a subnet router or a TCP link proves nothing. A message without
@@ -1788,7 +1785,7 @@ impl Node {
     /// * `pause` - The editor's "Pause alarm" line as it was saved.
     pub fn clock_edited(&mut self, now: i64, from: &Card, to: &Card, pause: PauseLine) {
         let changed = self.with_book(now, |b, hlc, ctx| b.edited(ctx, hlc, from, to, pause));
-        self.share(changed.into_iter().collect());
+        self.share(changed);
         self.save_due = true;
     }
 
@@ -2142,31 +2139,28 @@ impl Node {
         self.save_due = true;
     }
 
-    /// Arms a new alarm made on this node, as kaylee's `alarm-sync` command and MCP tools make
-    /// one: this node's own change, shared at once. Returns the alarm's id; None if `device`
-    /// names no device of the group, or a blocked one.
+    /// Sets an alarm on this node, as kaylee's `alarm-sync` command and MCP tools do: a new one,
+    /// which belongs to this node so that the devices together with it hold it, or the one with
+    /// this name (for no name, at this time) updated and armed. This node's own change, shared at
+    /// once. Returns the alarm as set, and as it was if there was one.
     ///
-    /// * `time` - Its hour, minute and days; days [`items::ONCE`] for the next time the clock
-    ///   reads that time.
-    /// * `label` - Its label; empty for none.
-    /// * `device` - The id of the device it belongs to, which then holds it wherever it is; None
-    ///   for this node, so that the devices together with it hold it.
+    /// * `time` - Its hour, minute and days: days [`items::ONCE`] for one time, None to keep the
+    ///   days it has.
+    /// * `day` - For a one-time alarm, the local day it rings (days since 1970), if not the next
+    ///   time the clock reads its time.
+    /// * `label` - Its name; empty for none.
     pub fn make_alarm(
         &mut self,
         now: i64,
-        time: (u8, u8, u8),
+        time: (u8, u8, Option<u8>),
+        day: Option<i64>,
         label: &str,
-        device: Option<&str>,
-    ) -> Option<String> {
-        let o = device.unwrap_or(&self.cfg.id).to_string();
-        if !self.owner_ok(&o) {
-            return None;
-        }
-        let it = self.with_book(now, |b, hlc, ctx| b.make(ctx, hlc, &o, time, label));
-        let id = it.id.clone();
-        self.share(vec![it]);
+    ) -> (Item, Option<Item>) {
+        let o = self.cfg.id.clone();
+        let (it, was) = self.with_book(now, |b, hlc, ctx| b.make(ctx, hlc, &o, time, day, label));
+        self.share(vec![it.clone()]);
         self.status_due = true;
-        Some(id)
+        (it, was)
     }
 
     /// Arms, disarms or deletes an alarm, as this node's own change. Returns false if there is
@@ -2185,29 +2179,18 @@ impl Node {
         }
     }
 
-    /// Starts a new timer made on this node, as [`Node::make_alarm`] arms an alarm. Returns its
-    /// id; None if `device` names no device of the group, or a blocked one.
+    /// Starts a timer on this node, as [`Node::make_alarm`] sets an alarm: a new one, or the one
+    /// with this name (for no name, of this length) started again. Returns the timer as started,
+    /// and as it was if it hadn't ended.
     ///
     /// * `secs` - Its length, in seconds.
-    /// * `label` - Its label; empty for none.
-    /// * `device` - The id of the device it belongs to, as for [`Node::make_alarm`]; None for this
-    ///   node.
-    pub fn make_timer(
-        &mut self,
-        now: i64,
-        secs: u32,
-        label: &str,
-        device: Option<&str>,
-    ) -> Option<String> {
-        let o = device.unwrap_or(&self.cfg.id).to_string();
-        if !self.owner_ok(&o) {
-            return None;
-        }
-        let t = self.with_timers(now, |b, hlc, ctx| b.start(ctx, hlc, &o, label, secs));
-        let id = t.id.clone();
-        self.share_timers(vec![t]);
+    /// * `label` - Its name; empty for none.
+    pub fn make_timer(&mut self, now: i64, secs: u32, label: &str) -> (Timer, Option<Timer>) {
+        let o = self.cfg.id.clone();
+        let (t, was) = self.with_timers(now, |b, hlc, ctx| b.start(ctx, hlc, &o, label, secs));
+        self.share_timers(vec![t.clone()]);
         self.status_due = true;
-        Some(id)
+        (t, was)
     }
 
     /// Pauses, resumes or ends a timer, as this node's own change. Returns false if there is no
@@ -3089,7 +3072,7 @@ impl Node {
     }
 
     /// Merges an item heard from another device. If it changed this device's own alarm, the
-    /// alarm is replaced; if it is a twin of one this device made, the two become one.
+    /// alarm is replaced.
     fn on_item(&mut self, now: i64, it: Item) {
         self.hlc.observe(&it.s);
         let id = it.id.clone();
@@ -3106,11 +3089,7 @@ impl Node {
             self.save_due = true;
             return;
         }
-        let back = self.with_book(now, |b, hlc, ctx| {
-            b.changed_elsewhere(&id);
-            b.join_twin(ctx, hlc, &id).into_iter().collect()
-        });
-        self.share(back);
+        self.book.changed_elsewhere(&id);
         if self.with_book(now, |b, _, ctx| b.goes(ctx, &id)).is_some() {
             // Clock can't let go of it yet: the changer, waiting to hear, is told when it will.
             self.tell_applied(now, &id, None);
@@ -3522,6 +3501,7 @@ impl Node {
             .map(|t| TimerView {
                 id: t.id.clone(),
                 label: t.l.clone(),
+                length: t.n,
                 end: t.e,
                 left: t.p,
                 origin: self.origin_name(&t.o),
@@ -3546,6 +3526,16 @@ impl Node {
         } else {
             self.name_of(o)
         }
+    }
+
+    /// Gets the alarm with this key, armed or not, if the group has it.
+    pub fn alarm(&self, id: &str) -> Option<&Item> {
+        self.book.items.get(id).filter(|it| !it.rm)
+    }
+
+    /// Gets the timer with this key, if the group has it and it hasn't ended.
+    pub fn timer(&self, id: &str) -> Option<&Timer> {
+        self.timers.timers.get(id).filter(|t| !t.rm)
     }
 
     /// Gets the devices other than this one whose Clock holds an alarm, as each last said, and

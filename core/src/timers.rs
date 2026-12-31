@@ -3,7 +3,8 @@
 //! A timer is shared from the moment it starts until it is reset, deleted, or stopped after it
 //! rang. Its origin holds it as its own timer, the one a person started in Clock. Every other
 //! device together with the origin holds a copy: a timer the app starts with `SET_TIMER` for the
-//! time left, labelled `<label> ·<id>`. A copy started that way deletes itself once it has rung
+//! time left, labelled `Pasta ·` for "Pasta", or `Timer ·10:00` for a 10-minute timer with no
+//! name. A copy started that way deletes itself once it has rung
 //! and been stopped. An origin that has lost its own timer (stopped by a stop from elsewhere
 //! while a person added a minute there, or a timer made on kaylee for it) holds a copy too.
 //!
@@ -24,10 +25,14 @@
 //! presses Stop on the wrong one the moment it rings. Reset copies stay in Clock's list, and only
 //! Clock's screen deletes them, so the app does that the next time Clock is open.
 //!
+//! A timer's key is made from its name, or from its length when it has none ([`timer_key`]):
+//! one timer for each name, and one with no name for each length. Starting one with a key in use
+//! starts that timer again.
+//!
 //! Illustrative, a timer as it travels: the Pixel's "Pasta", 10 minutes from 12:00 UTC:
 //!
 //! ```json
-//! {"id":"m2d","o":"5pix9x","l":"Pasta","e":1798372200000,"s":[1798371600000,0,"5pix9x"]}
+//! {"id":"n13b4e4a7a5cc3c74","o":"5pix9x","l":"Pasta","n":600,"e":1798372200000,"s":[1798371600000,0,"5pix9x"]}
 //! ```
 
 use std::collections::BTreeMap;
@@ -35,7 +40,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::hlc::Hlc;
-use crate::items::{ClockRequest, Ctx, TAG, tag_of};
+use crate::items::{ClockRequest, Ctx, TAG};
 use crate::msg::{self, Stamp};
 
 /// How far apart two ends may be and still be the same: Clock starts a timer for whole seconds,
@@ -48,7 +53,8 @@ pub const MIN_START_MS: i64 = 2_000;
 /// How long an ended timer is kept, so that a device coming back can't bring it back.
 pub const KEEP_TIMER_MS: i64 = 86_400_000;
 
-/// The label a copy of an unlabelled timer carries before its tag.
+/// The label a copy of a timer with no name carries before its tag; also what ends the label
+/// Clock gives a timer started by hand with no name, as `10m Timer`.
 pub const NO_TIMER_LABEL: &str = "Timer";
 
 /// What one press of Add 1 min adds.
@@ -61,14 +67,16 @@ const MAX_ADD_PRESSES: i64 = 10;
 /// One shared timer, as every device holds it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Timer {
-    /// Three letters and digits, made by whoever started it; also the tag in its copies'
-    /// labels.
+    /// Its key, made from its name or its length ([`timer_key`]). Never shown.
     pub id: String,
-    /// The device it belongs to: where it was started, or the device it was made on kaylee for.
+    /// The device it belongs to: where it was started.
     pub o: String,
-    /// The label, as [`msg::label`] cuts it; empty if none.
+    /// Its name, as [`msg::label`] cuts it; empty if none.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub l: String,
+    /// Its length as it was set, in seconds.
+    #[serde(default)]
+    pub n: u32,
     /// When it reaches zero, in milliseconds since 1970, while it runs; 0 while paused.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub e: i64,
@@ -98,14 +106,24 @@ impl Timer {
         self.paused() || (self.running() && self.e > now)
     }
 
-    /// Gets the label its copies carry: its own, or "Timer", then the tag.
+    /// Gets the key it must have ([`timer_key`]).
+    pub fn key(&self) -> String {
+        timer_key(&self.l, self.n)
+    }
+
+    /// Checks whether it is under the key it must have, with a length.
+    pub fn fits(&self) -> bool {
+        self.n > 0 && self.id == self.key()
+    }
+
+    /// Gets the label its copies carry, one of a kind on a device: `Pasta ·` for "Pasta", or
+    /// `Timer ·10:00` for the 10-minute timer with no name.
     pub fn copy_label(&self) -> String {
-        let l = if self.l.is_empty() {
-            NO_TIMER_LABEL
+        if msg::name_of(&self.l).is_empty() {
+            format!("{NO_TIMER_LABEL}{TAG}{}", length_text(self.n))
         } else {
-            &self.l
-        };
-        format!("{l}{TAG}{}", self.id)
+            format!("{}{TAG}", self.l)
+        }
     }
 
     /// Checks whether it can be forgotten: ended, or rung, more than [`KEEP_TIMER_MS`] ago.
@@ -292,7 +310,7 @@ impl TimerBook {
     /// * `now` - Now, in milliseconds since 1970: a timer that ended more than
     ///   [`KEEP_TIMER_MS`] ago is not taken back.
     pub fn merge(&mut self, now: i64, t: Timer) -> bool {
-        if t.old(now) {
+        if t.old(now) || !t.fits() {
             return false;
         }
         match self.timers.get(&t.id) {
@@ -469,14 +487,14 @@ impl TimerBook {
             own,
             stopped: false,
         };
-        if let Some(tag) = tag_of(&s.label) {
+        if let Some(key) = copy_key(&s.label) {
             // A copy: held again if its timer still wants it, otherwise removed.
-            let wanted = self.timers.get(tag).is_some_and(|t| t.live(now))
-                && !self.clock.iter().any(|c| c.t == tag);
+            let wanted = self.timers.get(&key).is_some_and(|t| t.live(now))
+                && !self.clock.iter().any(|c| c.t == key);
             return match s.state {
                 TimerState::Ringing => (None, None),
                 TimerState::Reset => (Some(left_over(&entry("", false))), None),
-                _ => (Some(entry(if wanted { tag } else { "" }, false)), None),
+                _ => (Some(entry(if wanted { &key } else { "" }, false)), None),
             };
         }
         if !matches!(s.state, TimerState::Running | TimerState::Paused) {
@@ -484,26 +502,52 @@ impl TimerBook {
             // left to ring.
             return (None, None);
         }
-        let id = self.new_id(now, ctx.me);
+        // Started by hand: the timer its name, or for no name its length, gives. One already
+        // so starts again; the timer in Clock that stood for it here is then removed.
+        let left = seen_left(s, now).max(1);
+        let unnamed = clock_length(&s.label);
+        let l = match unnamed {
+            Some(_) => String::new(),
+            None => msg::label(&s.label),
+        };
+        let n = unnamed
+            .flatten()
+            .unwrap_or_else(|| u32::try_from((left + 999) / 1000).unwrap_or(u32::MAX));
         let t = Timer {
-            id: id.clone(),
+            id: timer_key(&l, n),
             o: ctx.me.to_string(),
-            l: msg::label(&s.label),
+            l,
+            n,
             e: if s.state == TimerState::Running {
                 s.end
             } else {
                 0
             },
             p: if s.state == TimerState::Paused {
-                s.left.max(1)
+                left
             } else {
                 0
             },
             rm: false,
             s: hlc.stamp(now, ctx.me),
         };
-        self.timers.insert(id.clone(), t.clone());
-        (Some(entry(&id, true)), Some(t))
+        self.timers.insert(t.id.clone(), t.clone());
+        (Some(entry(&t.id, true)), Some(t))
+    }
+
+    /// Drops the timers whose key doesn't fit them, as [`TimerBook::merge`] refuses them: for a
+    /// book as it was saved. The copies that stood for them are removed, and a person's own
+    /// timer is taken in again when next seen.
+    pub fn fit(&mut self) {
+        self.timers.retain(|k, t| *k == t.id && t.fits());
+        let timers = &self.timers;
+        self.clock
+            .retain(|c| !c.own || c.t.is_empty() || timers.contains_key(&c.t));
+        for c in &mut self.clock {
+            if !timers.contains_key(&c.t) {
+                c.t.clear();
+            }
+        }
     }
 
     /// Takes note that a ledger timer is gone from Clock's notifications, and returns its shared
@@ -850,24 +894,37 @@ impl TimerBook {
             .any(|c| c.t == id && (c.unexpired(now) || c.rang(now)))
     }
 
-    /// Starts a shared timer, as kaylee's command and MCP tools do: it belongs to `o`.
+    /// Starts a timer, as kaylee's command and MCP tools do: a new one, or the one with this
+    /// name (for no name, of this length) started again. Returns it, and the timer as it was if
+    /// it hadn't ended.
     ///
-    /// * `o` - The id of the device it belongs to.
-    /// * `label` - Its label; empty for none.
+    /// * `o` - The id of the device a new timer belongs to. One started again keeps its own
+    ///   while it runs or is paused.
+    /// * `label` - Its name; empty for none.
     /// * `secs` - How long it runs, in seconds.
-    pub fn start(&mut self, ctx: &Ctx, hlc: &mut Hlc, o: &str, label: &str, secs: u32) -> Timer {
-        let id = self.new_id(ctx.now, ctx.me);
+    pub fn start(
+        &mut self,
+        ctx: &Ctx,
+        hlc: &mut Hlc,
+        o: &str,
+        label: &str,
+        secs: u32,
+    ) -> (Timer, Option<Timer>) {
+        let l = msg::label(label);
+        let id = timer_key(&l, secs);
+        let was = self.timers.get(&id).filter(|t| t.live(ctx.now)).cloned();
         let t = Timer {
             id: id.clone(),
-            o: o.to_string(),
-            l: msg::label(label),
+            o: was.as_ref().map_or(o, |w| w.o.as_str()).to_string(),
+            l,
+            n: secs,
             e: ctx.now + i64::from(secs) * 1000,
             p: 0,
             rm: false,
             s: hlc.stamp(ctx.now, ctx.me),
         };
         self.timers.insert(id, t.clone());
-        t
+        (t, was)
     }
 
     /// Pauses, resumes or ends a shared timer, as kaylee's command and MCP tools do, and returns
@@ -890,24 +947,70 @@ impl TimerBook {
         t.s = hlc.stamp(now, ctx.me);
         Some(t.clone())
     }
+}
 
-    /// Makes an id no timer has: three letters and digits.
-    fn new_id(&self, now: i64, me: &str) -> String {
-        const ABC: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
-        (0u32..)
-            .map(|n| {
-                let mut x = crate::msg::fnv32(format!("t{me}{now}{n}").as_bytes());
-                (0..3)
-                    .map(|_| {
-                        let c = ABC[(x % 36) as usize] as char;
-                        x /= 36;
-                        c
-                    })
-                    .collect::<String>()
-            })
-            .find(|id| !self.timers.contains_key(id))
-            .expect("an id is free")
+/// Gets the key of the timer with this name, or, for one with no name, of the one of this
+/// length: `n` and [`msg::name_key`], or `l` and the seconds, as `l600`.
+///
+/// * `label` - Its name; empty, or nothing but spaces, for none.
+/// * `secs` - Its length as set, in seconds.
+pub fn timer_key(label: &str, secs: u32) -> String {
+    let n = msg::name_key(label);
+    if n.is_empty() {
+        format!("l{secs}")
+    } else {
+        format!("n{n}")
     }
+}
+
+/// Gets a length as a copy's label gives it: `0:45`, `10:00` or `1:30:00`.
+pub fn length_text(secs: u32) -> String {
+    let (h, m, s) = (secs / 3600, secs / 60 % 60, secs % 60);
+    if h > 0 {
+        format!("{h}:{m:02}:{s:02}")
+    } else {
+        format!("{m}:{s:02}")
+    }
+}
+
+/// Gets the key of the timer a copy's label names; none for a label that isn't a copy's.
+///
+/// * `label` - The label, as Clock shows it.
+pub fn copy_key(label: &str) -> Option<String> {
+    let (base, mark) = label.rsplit_once(TAG)?;
+    if mark.is_empty() {
+        let n = msg::name_key(base);
+        return (!n.is_empty()).then(|| format!("n{n}"));
+    }
+    if base != NO_TIMER_LABEL {
+        return None;
+    }
+    let mut secs = 0u32;
+    for part in mark.split(':') {
+        secs = secs.checked_mul(60)?.checked_add(part.parse().ok()?)?;
+    }
+    (secs > 0 && length_text(secs) == mark).then(|| format!("l{secs}"))
+}
+
+/// Checks whether a label is the one Clock gives a timer started by hand with no name, as
+/// `10m Timer` or `Timer`: Some, with the length it names if it names one; None for a name.
+fn clock_length(label: &str) -> Option<Option<u32>> {
+    if label.is_empty() || label == NO_TIMER_LABEL {
+        return Some(None);
+    }
+    let units = label.strip_suffix(NO_TIMER_LABEL)?.strip_suffix(' ')?;
+    let mut secs = 0u32;
+    for part in units.split(' ') {
+        let (n, unit) = part.split_at(part.len().checked_sub(1)?);
+        let per = match unit {
+            "h" => 3600,
+            "m" => 60,
+            "s" => 1,
+            _ => return None,
+        };
+        secs = secs.checked_add(n.parse::<u32>().ok()?.checked_mul(per)?)?;
+    }
+    Some((secs > 0).then_some(secs))
 }
 
 /// A change kaylee's command and MCP tools make to a shared timer.
@@ -1162,7 +1265,7 @@ mod tests {
             req,
             Some(ClockRequest::StartTimer {
                 seconds: 600,
-                label: format!("Pasta ·{id}"),
+                label: "Pasta ·".to_string(),
             })
         );
         // Clock's notification then shows it, a little later than the app reckoned.
@@ -1170,7 +1273,7 @@ mod tests {
         let got = tab.seen(
             &t.ctx("tb", NOON + 900),
             &mut hlc,
-            &[running(&format!("Pasta ·{id}"), NOON + 10 * MIN + 700)],
+            &[running("Pasta ·", NOON + 10 * MIN + 700)],
             true,
         );
         assert!(got.is_empty());
@@ -1181,7 +1284,7 @@ mod tests {
     #[test]
     fn a_pause_resume_and_added_minute_reach_the_copy() {
         let t = T::new();
-        let (mut px, mut tab, id) = pasta(&t);
+        let (mut px, mut tab, _) = pasta(&t);
         take(&mut tab, &t.ctx("tb", NOON + 500));
         let mut hlc = Hlc::default();
         // Paused on the Pixel with 7 minutes left: its notification hides the label.
@@ -1195,7 +1298,7 @@ mod tests {
         assert_eq!(
             req,
             Some(ClockRequest::PressTimer {
-                label: format!("Pasta ·{id}"),
+                label: "Pasta ·".to_string(),
                 button: TimerButton::Pause,
             })
         );
@@ -1242,7 +1345,7 @@ mod tests {
     #[test]
     fn a_reset_elsewhere_removes_the_copy_and_clock_screen_deletes_what_is_left() {
         let t = T::new();
-        let (mut px, mut tab, id) = pasta(&t);
+        let (mut px, mut tab, _) = pasta(&t);
         take(&mut tab, &t.ctx("tb", NOON + 500));
         let mut hlc = Hlc::default();
         // Reset on the Pixel: gone from its notifications before it rang.
@@ -1252,7 +1355,7 @@ mod tests {
         assert!(px.clock.is_empty());
         tab.merge(now, got[0].clone());
         // Alone on the Tab: paused, then reset with the notification's buttons.
-        let label = format!("Pasta ·{id}");
+        let label = "Pasta ·".to_string();
         let req = take(&mut tab, &t.ctx("tb", now + 200));
         assert_eq!(
             req,
@@ -1286,9 +1389,9 @@ mod tests {
     #[test]
     fn a_stop_by_hand_ends_the_timer_and_a_stop_by_the_app_does_not() {
         let t = T::new();
-        let (mut px, mut tab, id) = pasta(&t);
+        let (mut px, mut tab, _) = pasta(&t);
         take(&mut tab, &t.ctx("tb", NOON + 500));
-        let label = format!("Pasta ·{id}");
+        let label = "Pasta ·".to_string();
         let end = NOON + 10 * MIN;
         let mut hlc = Hlc::default();
         let now = end + 100;
@@ -1318,9 +1421,9 @@ mod tests {
     #[test]
     fn a_minute_added_to_a_ringing_copy_reaches_the_origin_as_a_new_copy() {
         let t = T::new();
-        let (mut px, mut tab, id) = pasta(&t);
+        let (mut px, mut tab, _) = pasta(&t);
         take(&mut tab, &t.ctx("tb", NOON + 500));
-        let label = format!("Pasta ·{id}");
+        let label = "Pasta ·".to_string();
         let end = NOON + 10 * MIN;
         let mut hlc = Hlc::default();
         tab.seen(
@@ -1356,9 +1459,9 @@ mod tests {
     #[test]
     fn several_timers_with_one_of_the_persons_are_left_alone_and_the_wrong_one_silenced() {
         let t = T::new();
-        let (mut px, mut tab, id) = pasta(&t);
+        let (mut px, mut tab, _) = pasta(&t);
         take(&mut tab, &t.ctx("tb", NOON + 500));
-        let label = format!("Pasta ·{id}");
+        let label = "Pasta ·".to_string();
         let mut hlc = Hlc::default();
         // The Tab's own "Rice" runs too, so its notification offers only "Reset all".
         let now = NOON + MIN;
@@ -1437,7 +1540,7 @@ mod tests {
             req,
             Some(ClockRequest::StartTimer {
                 seconds: ((rice.e - now - 400 + 500) / 1000) as u32,
-                label: format!("Rice ·{}", rice.id),
+                label: "Rice ·".to_string(),
             })
         );
         assert!(tab.ops(&t.ctx("tb", now + 600)).is_empty());
@@ -1448,7 +1551,8 @@ mod tests {
         let t = T::new();
         let mut kaylee = TimerBook::default();
         let mut hlc = Hlc::default();
-        let tm = kaylee.start(&t.ctx("ky", NOON), &mut hlc, "px", "Taxi", 300);
+        let (tm, was) = kaylee.start(&t.ctx("ky", NOON), &mut hlc, "px", "Taxi", 300);
+        assert!(was.is_none());
         let mut px = TimerBook::default();
         px.merge(NOON, tm.clone());
         let req = take(&mut px, &t.ctx("px", NOON + 300));
@@ -1456,7 +1560,7 @@ mod tests {
             req,
             Some(ClockRequest::StartTimer {
                 seconds: 300,
-                label: format!("Taxi ·{}", tm.id),
+                label: "Taxi ·".into(),
             })
         );
         // Paused on kaylee: the Pixel pauses it.
@@ -1493,5 +1597,112 @@ mod tests {
         assert!(!fresh.merge(NOON + KEEP_TIMER_MS + 11 * MIN, later));
         assert!(tab.expire(NOON + KEEP_TIMER_MS + 11 * MIN));
         assert!(tab.timers.is_empty());
+    }
+
+    #[test]
+    fn a_timer_has_one_key_for_its_name_or_its_length_and_its_copies_name_it() {
+        let t = T::new();
+        let (px, _, id) = pasta(&t);
+        assert_eq!(id, timer_key("pasta", 0));
+        assert_eq!(px.timers[&id].n, 600);
+        // Started by hand with no name, Clock labels it by its length.
+        let mut b = TimerBook::default();
+        let mut hlc = Hlc::default();
+        let got = b.seen(
+            &t.ctx("px", NOON),
+            &mut hlc,
+            &[running("1h 30m Timer", NOON + 90 * MIN - 400)],
+            true,
+        );
+        assert_eq!(
+            (got[0].id.as_str(), got[0].l.as_str(), got[0].n),
+            ("l5400", "", 5400)
+        );
+        assert_eq!(got[0].copy_label(), "Timer ·1:30:00");
+        for (label, key) in [
+            ("Pasta ·", Some(id.clone())),
+            ("Timer ·1:30:00", Some("l5400".to_string())),
+            ("Timer ·0:45", Some("l45".to_string())),
+            ("Timer ·10:00", Some("l600".to_string())),
+            ("Timer ·10:0", None),
+            ("Timer ·0:00", None),
+            ("Pasta", None),
+            (" ·", None),
+        ] {
+            assert_eq!(copy_key(label), key, "{label:?}");
+        }
+        assert_eq!(clock_length("10m Timer"), Some(Some(600)));
+        assert_eq!(clock_length("Timer"), Some(None));
+        assert_eq!(clock_length("Egg Timer"), None, "a name");
+    }
+
+    #[test]
+    fn starting_a_timer_of_a_name_in_use_starts_it_again() {
+        let t = T::new();
+        let mut kaylee = TimerBook::default();
+        let mut hlc = Hlc::default();
+        let (first, was) = kaylee.start(&t.ctx("ky", NOON), &mut hlc, "ky", "Pasta", 600);
+        assert!(was.is_none());
+        let (again, was) = kaylee.start(&t.ctx("ky", NOON + MIN), &mut hlc, "ky", "pasta", 480);
+        assert_eq!(again.id, first.id);
+        assert_eq!((again.n, again.e), (480, NOON + MIN + 480_000));
+        assert_eq!(was.map(|w| w.e), Some(first.e));
+        // With no name, one for each length.
+        let (ten, _) = kaylee.start(&t.ctx("ky", NOON), &mut hlc, "ky", "", 600);
+        let (five, _) = kaylee.start(&t.ctx("ky", NOON), &mut hlc, "ky", "", 300);
+        assert_ne!(ten.id, five.id);
+        assert_eq!(kaylee.timers.len(), 3);
+        // A timer whose key doesn't fit it is refused.
+        let mut tab = TimerBook::default();
+        assert!(!tab.merge(
+            NOON,
+            Timer {
+                n: 0,
+                ..ten.clone()
+            }
+        ));
+        assert!(!tab.merge(
+            NOON,
+            Timer {
+                id: "m2d".into(),
+                ..ten.clone()
+            }
+        ));
+        assert!(tab.merge(NOON, ten));
+    }
+
+    #[test]
+    fn a_second_timer_of_a_name_started_by_hand_replaces_the_first() {
+        let t = T::new();
+        let (mut px, _, id) = pasta(&t);
+        let mut hlc = Hlc::default();
+        // Another "Pasta", for 8 minutes, two minutes on.
+        let now = NOON + 2 * MIN;
+        let got = px.seen(
+            &t.open("px", now),
+            &mut hlc,
+            &[
+                running("Pasta", NOON + 10 * MIN),
+                running("Pasta", now + 8 * MIN),
+            ],
+            true,
+        );
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert_eq!(
+            (got[0].id.clone(), got[0].e, got[0].n),
+            (id, now + 8 * MIN, 480)
+        );
+        // The first, which no longer stands for it, is reset on Clock's screen.
+        let req = take(&mut px, &t.open("px", now + 500));
+        assert!(
+            matches!(
+                req,
+                Some(ClockRequest::TimerCard {
+                    button: TimerButton::Reset,
+                    ..
+                })
+            ),
+            "{req:?}"
+        );
     }
 }

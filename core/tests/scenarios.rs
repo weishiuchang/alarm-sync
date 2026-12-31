@@ -2673,8 +2673,7 @@ fn the_longest_label_reaches_the_other_devices_clock_whole() {
     let long: String = "Bins 😀 é ".chars().cycle().take(msg::MAX_LABEL).collect();
     s.person_makes(pixel, 6, 45, &long, 0);
     s.run(10_000);
-    let id = s.item_id(pixel, &long);
-    assert_eq!(s.alarms_on(tab), vec![(6, 45, format!("{long} ·{id}"))]);
+    assert_eq!(s.alarms_on(tab), vec![(6, 45, format!("{long} ·"))]);
 }
 
 #[test]
@@ -2684,7 +2683,7 @@ fn an_alarm_armed_on_the_pixel_is_copied_to_the_tab_waking_it_once() {
     s.person_makes(pixel, 6, 45, "Wake up", 0);
     s.run(10_000);
     let id = s.item_id(pixel, "Wake up");
-    assert_eq!(s.alarms_on(tab), vec![(6, 45, format!("Wake up ·{id}"))]);
+    assert_eq!(s.alarms_on(tab), vec![(6, 45, "Wake up ·".to_string())]);
     assert_eq!(s.devs[tab].wakes, 1, "arming wakes the Tab once");
     assert_eq!(s.holding(pixel, &id, "Tab S9"), Holding::Holds);
     assert!(
@@ -2723,7 +2722,7 @@ fn switching_the_tabs_copy_off_disarms_the_alarm_on_the_pixel_too() {
     s.person_makes(pixel, 6, 45, "Wake up", 0);
     s.run(10_000);
     s.sleep(&[pixel]);
-    let copy = format!("Wake up ·{}", s.item_id(pixel, "Wake up"));
+    let copy = "Wake up ·".to_string();
     s.person_opens_clock(tab);
     s.person_switches(tab, 6, 45, &copy, false);
     s.person_closes_clock(tab);
@@ -2747,7 +2746,7 @@ fn a_repeating_alarm_disarmed_elsewhere_skips_each_ring_until_clock_opens_there(
     let (mut s, pixel, tab, _) = house();
     s.person_makes(pixel, 6, 45, "Wake up", 0x7f);
     s.run(10_000);
-    let copy = format!("Wake up ·{}", s.item_id(pixel, "Wake up"));
+    let copy = "Wake up ·".to_string();
     assert_eq!(s.alarms_on(tab), vec![(6, 45, copy.clone())]);
     s.person_opens_clock(tab);
     s.person_switches(tab, 6, 45, &copy, false);
@@ -2775,8 +2774,8 @@ fn leaving_home_takes_the_copies_away_before_they_ring_and_coming_back_brings_th
     s.person_makes(pixel, 6, 45, "Wake up", 0);
     s.person_makes(tab, 7, 30, "School", 0);
     s.run(10_000);
-    let wake = format!("Wake up ·{}", s.item_id(tab, "Wake up"));
-    let school = format!("School ·{}", s.item_id(pixel, "School"));
+    let wake = "Wake up ·".to_string();
+    let school = "School ·".to_string();
     assert_eq!(s.alarms_on(tab).len(), 2);
     assert_eq!(s.alarms_on(pixel).len(), 2);
     s.sleep(&[pixel, tab]);
@@ -2869,7 +2868,7 @@ fn a_ring_dismissed_ahead_of_time_is_skipped_everywhere() {
         "Monday's ring wasn't skipped"
     );
     // Tuesday's copy is made a day ahead, and rings.
-    let copy = format!("Wake up ·{}", s.item_id(tab, "Wake up"));
+    let copy = "Wake up ·".to_string();
     assert_eq!(s.alarms_on(tab), vec![(6, 45, copy)]);
     s.run_until(pixel, 1, 6, 46);
     assert!(s.ringing(pixel) && s.ringing(tab));
@@ -2903,7 +2902,7 @@ fn a_repeating_alarm_set_before_the_app_is_shared_with_the_days_its_card_shows()
     assert!(s.alarms_on(tab).is_empty(), "Wednesday is over a day away");
     s.sleep(&[pixel, tab]);
     s.run_until(tab, 2, 11, 12);
-    let copy = format!("Bins ·{}", s.item_id(tab, "Bins"));
+    let copy = "Bins ·".to_string();
     assert_eq!(
         s.alarms_on(tab),
         vec![(11, 11, copy.clone())],
@@ -2932,7 +2931,7 @@ fn a_repeating_alarm_set_before_the_app_is_shared_with_the_days_its_card_shows()
     let key = s.ring_key(tab);
     s.person_stops(tab, &key);
     s.run(5_000);
-    let copy = format!("Bins ·{}", s.item_id(tab, "Bins"));
+    let copy = "Bins ·".to_string();
     assert_eq!(s.alarms_on(tab), vec![(11, 11, copy)], "Thursday's");
     s.assert_clocks_fine();
 }
@@ -2947,7 +2946,7 @@ fn days_ticked_on_a_copy_reach_the_alarm_on_its_own_device() {
     s.run(10_000);
     s.sleep(&[pixel, tab]);
     s.run_until(tab, 2, 11, 12);
-    let copy = format!("Bins ·{}", s.item_id(tab, "Bins"));
+    let copy = "Bins ·".to_string();
     assert_eq!(s.alarms_on(tab), vec![(11, 11, copy.clone())]);
     let days = |s: &Sim, d: usize| -> Vec<(String, u8)> {
         let mut on: Vec<(String, u8)> = s.devs[d]
@@ -3000,7 +2999,7 @@ fn a_timer_started_on_the_pixel_runs_on_the_tab_and_a_stop_ends_it_everywhere() 
     s.person_starts_timer(pixel, "Pasta", 10 * MIN);
     s.run(5_000);
     let id = s.timer_id(pixel, "Pasta");
-    let copy = format!("Pasta ·{id}");
+    let copy = "Pasta ·".to_string();
     let end = T0 + 30_000 + 2_000 + 10 * MIN;
     match s.timers_in(tab)[..] {
         [(ref l, Fake::Running(e))] if *l == copy => {
@@ -3043,7 +3042,7 @@ fn pausing_resuming_and_adding_a_minute_reach_the_copy() {
     let (mut s, pixel, tab, _) = house();
     s.person_starts_timer(pixel, "Pasta", 10 * MIN);
     s.run(5_000);
-    let copy = format!("Pasta ·{}", s.timer_id(pixel, "Pasta"));
+    let copy = "Pasta ·".to_string();
     s.run(2 * MIN);
     s.person_presses_timer(pixel, "Pasta", TimerButton::Pause);
     s.run(3_000);
@@ -3080,7 +3079,7 @@ fn a_timer_reset_on_one_device_leaves_no_ring_on_the_other() {
     let (mut s, pixel, tab, _) = house();
     s.person_starts_timer(pixel, "Pasta", 10 * MIN);
     s.run(5_000);
-    let copy = format!("Pasta ·{}", s.timer_id(pixel, "Pasta"));
+    let copy = "Pasta ·".to_string();
     s.person_presses_timer(pixel, "Pasta", TimerButton::Reset);
     s.run(5_000);
     // Reset with its notification's buttons, it stays in Clock's list.
@@ -3101,7 +3100,7 @@ fn a_copy_that_cant_be_changed_is_stopped_the_moment_it_rings() {
     s.person_starts_timer(tab, "Rice", 30 * MIN);
     s.person_starts_timer(pixel, "Pasta", 10 * MIN);
     s.run(5_000);
-    let pasta = format!("Pasta ·{}", s.timer_id(pixel, "Pasta"));
+    let pasta = "Pasta ·".to_string();
     // The Tab now has its own Rice and a copy of Pasta: its notification offers only "Reset
     // all", which would reset Rice. So a pause on the Pixel can't reach the copy.
     s.person_presses_timer(pixel, "Pasta", TimerButton::Pause);
@@ -3140,7 +3139,7 @@ fn several_copies_are_reset_together_and_those_still_running_started_again() {
     s.person_starts_timer(pixel, "Pasta", 10 * MIN);
     s.person_starts_timer(pixel, "Rice", 20 * MIN);
     s.run(5_000);
-    let rice = format!("Rice ·{}", s.timer_id(pixel, "Rice"));
+    let rice = "Rice ·".to_string();
     assert_eq!(s.timers_in(tab).len(), 2);
     s.person_presses_timer(pixel, "Pasta", TimerButton::Reset);
     s.run(5_000);
@@ -3222,7 +3221,7 @@ fn a_snooze_on_the_pixel_rings_every_device_again_at_its_minute() {
     assert_eq!((z.hour, z.minutes, z.label.as_str()), (6, 55, "Wake up"));
     assert_eq!(
         s.alarms_on(tab),
-        vec![(6, 55, format!("Wake up ·{}", z.id))]
+        vec![(6, 55, "Wake up ·snoozed".to_string())]
     );
     assert!(
         s.devs[pixel].clock.requests.is_empty(),
@@ -3346,7 +3345,7 @@ fn a_snoozed_copy_of_a_repeating_alarm_rings_again_before_tomorrows_copy_is_made
     let (mut s, pixel, tab, _) = house();
     s.person_makes(pixel, 6, 45, "Wake up", 0x7f);
     s.run(10_000);
-    let copy = format!("Wake up ·{}", s.item_id(pixel, "Wake up"));
+    let copy = "Wake up ·".to_string();
     s.run_until(pixel, 1, 6, 45);
     s.run(10_000);
     let key = s.ring_key(tab);
@@ -3373,7 +3372,7 @@ fn an_alarm_switched_off_while_snoozed_elsewhere_rings_nowhere_again() {
     let (mut s, pixel, tab, _) = house();
     s.person_makes(pixel, 6, 45, "Wake up", 0x7f);
     s.run(10_000);
-    let copy = format!("Wake up ·{}", s.item_id(pixel, "Wake up"));
+    let copy = "Wake up ·".to_string();
     s.run_until(pixel, 1, 6, 45);
     s.run(10_000);
     let key = s.ring_key(tab);
@@ -3449,20 +3448,14 @@ fn kaylee_restarting_still_shows_which_copies_are_in_place() {
 #[test]
 fn kaylee_moved_to_another_group_takes_its_own_alarms_and_the_devices_stay() {
     let (mut s, pixel, tab, kaylee) = house();
-    let p = s.devs[pixel].node.id().to_string();
-    let pixels = s
-        .on(kaylee, |n, now| {
-            n.make_alarm(now, (6, 10, 0), "Gym", Some(&p))
-        })
-        .expect("a device of the group");
-    let kaylees = s
-        .on(kaylee, |n, now| n.make_alarm(now, (7, 30, 0), "Taxi", None))
-        .expect("a device of the group");
-    let pasta = s
-        .on(kaylee, |n, now| n.make_timer(now, 3_600, "Pasta", None))
-        .expect("a device of the group");
+    s.person_makes(pixel, 6, 10, "Gym", 0);
+    let kaylees = s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 30, Some(0)), None, "Taxi").0.id
+    });
+    let pasta = s.on(kaylee, |n, now| n.make_timer(now, 3_600, "Pasta").0.id);
     s.run(10_000);
-    let gym = (6, 10, format!("Gym ·{pixels}"));
+    let gym = (6, 10, "Gym".to_string());
+    let copy = (6, 10, "Gym ·".to_string());
     assert_eq!(s.alarms_on(tab).len(), 2);
     assert_eq!(s.timers_in(tab).len(), 1);
     s.on(kaylee, |n, now| n.set_group(now, "Upstairs"));
@@ -3508,8 +3501,8 @@ fn kaylee_moved_to_another_group_takes_its_own_alarms_and_the_devices_stay() {
     assert_eq!(s.presence(pixel, tab), Presence::Together);
     assert_eq!(s.presence(tab, pixel), Presence::Together);
     s.run_until(tab, 1, 5, 31);
-    assert_eq!(s.alarms_on(pixel), vec![gym.clone()]);
-    assert_eq!(s.alarms_on(tab), vec![gym]);
+    assert_eq!(s.alarms_on(pixel), vec![gym]);
+    assert_eq!(s.alarms_on(tab), vec![copy]);
     s.assert_clocks_fine();
 }
 
@@ -3538,9 +3531,8 @@ fn kaylee_moved_to_another_group_and_back_reaches_sleeping_phones_at_once() {
         "Upstairs"
     );
     s.on(kaylee, |n, now| {
-        n.make_alarm(now, (9, 0, 0), "Upstairs", None)
-    })
-    .expect("a device of the group");
+        n.make_alarm(now, (9, 0, Some(0)), None, "Upstairs").0.id
+    });
     s.on(kaylee, Node::ping);
     s.run(10_000);
     assert_eq!(
@@ -3569,16 +3561,16 @@ fn kaylee_moved_to_another_group_and_back_reaches_sleeping_phones_at_once() {
     }
     // An alarm set through kaylee, by a new command, reaches both, as does the one kaylee
     // brought back.
-    let id = s
-        .on(kaylee, |n, now| n.make_alarm(now, (7, 15, 0), "Taxi", None))
-        .expect("a device of the group");
+    let id = s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 15, Some(0)), None, "Taxi").0.id
+    });
     s.run(10_000);
     let upstairs = s
         .alarms_on(pixel)
         .into_iter()
         .find(|a| a.0 == 9)
         .expect("kaylee's alarm");
-    let copy = (7, 15, format!("Taxi ·{id}"));
+    let copy = (7, 15, "Taxi ·".to_string());
     for d in [pixel, tab] {
         assert_eq!(
             s.alarms_on(d),
@@ -3608,8 +3600,9 @@ fn a_device_moved_to_another_group_and_back_keeps_its_link_to_kaylee() {
     assert!(s.view(kaylee, tab).is_none(), "kaylee still lists the Tab");
     // Nothing of the group's goes over its link: an alarm set through kaylee.
     let before = s.devs[tab].over_links;
-    s.on(kaylee, |n, now| n.make_alarm(now, (9, 0, 0), "Bins", None))
-        .expect("a device of the group");
+    s.on(kaylee, |n, now| {
+        n.make_alarm(now, (9, 0, Some(0)), None, "Bins").0.id
+    });
     s.run(10_000);
     assert_eq!(
         s.devs[tab].over_links, before,
@@ -3631,11 +3624,11 @@ fn a_device_moved_to_another_group_and_back_keeps_its_link_to_kaylee() {
 #[test]
 fn a_device_off_while_kaylee_moved_learns_it_left_once_it_links_again() {
     let (mut s, pixel, tab, kaylee) = house();
-    let taxi = s
-        .on(kaylee, |n, now| n.make_alarm(now, (7, 30, 0), "Taxi", None))
-        .expect("a device of the group");
+    s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 30, Some(0)), None, "Taxi")
+    });
     s.run(10_000);
-    assert_eq!(s.alarms_on(tab), vec![(7, 30, format!("Taxi ·{taxi}"))]);
+    assert_eq!(s.alarms_on(tab), vec![(7, 30, "Taxi ·".to_string())]);
     // The Tab is off the network while kaylee moves, so its leave never reaches the Tab.
     s.set_net(tab, None, None);
     s.run(1_000);
@@ -3716,7 +3709,7 @@ fn a_link_to_kaylee_hears_nothing_of_the_group_until_it_says_hello_in_it() {
     let ping = |n: &mut Node, now: i64| n.ping(now);
     assert_eq!(heard(&mut s, &ping), vec![]);
     let alarm = |n: &mut Node, now: i64| {
-        n.make_alarm(now, (7, 30, 0), "Taxi", None);
+        n.make_alarm(now, (7, 30, Some(0)), None, "Taxi");
     };
     assert_eq!(heard(&mut s, &alarm), vec![]);
     // A hello in another group gets one hello in no group, once, and nothing of the group.
@@ -3810,11 +3803,11 @@ impl Sim {
 fn an_alarm_kaylee_arms_for_the_house_is_held_by_every_phone_at_home() {
     let (mut s, pixel, tab, kaylee) = house();
     s.sleep(&[pixel, tab]);
-    let id = s
-        .on(kaylee, |n, now| n.make_alarm(now, (7, 30, 0), "Taxi", None))
-        .expect("a device of the group");
+    let id = s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 30, Some(0)), None, "Taxi").0.id
+    });
     s.run(10_000);
-    let copy = format!("Taxi ·{id}");
+    let copy = "Taxi ·".to_string();
     assert_eq!(s.alarms_on(pixel), vec![(7, 30, copy.clone())]);
     assert_eq!(s.alarms_on(tab), vec![(7, 30, copy.clone())]);
     assert_eq!(
@@ -3877,11 +3870,11 @@ impl Sim {
 fn deleting_an_alarm_kaylee_armed_tells_kaylee_when_each_copy_goes() {
     let (mut s, pixel, tab, kaylee) = house();
     s.sleep(&[pixel, tab]);
-    let id = s
-        .on(kaylee, |n, now| n.make_alarm(now, (7, 30, 0), "Taxi", None))
-        .expect("a device of the group");
+    let id = s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 30, Some(0)), None, "Taxi").0.id
+    });
     s.run(10_000);
-    let copy = format!("Taxi ·{id}");
+    let copy = "Taxi ·".to_string();
     let ring = s.ring_of(pixel, &copy);
     assert_eq!(s.ring_of(tab, &copy), ring);
     let wakes = (s.devs[pixel].wakes, s.devs[tab].wakes);
@@ -3915,11 +3908,11 @@ fn deleting_an_alarm_kaylee_armed_tells_kaylee_when_each_copy_goes() {
 #[test]
 fn a_copy_deleted_while_clock_is_open_goes_at_once_and_its_device_says_so() {
     let (mut s, pixel, tab, kaylee) = house();
-    let id = s
-        .on(kaylee, |n, now| n.make_alarm(now, (7, 30, 0), "Taxi", None))
-        .expect("a device of the group");
+    let id = s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 30, Some(0)), None, "Taxi").0.id
+    });
     s.run(10_000);
-    let ring = s.ring_of(pixel, &format!("Taxi ·{id}"));
+    let ring = s.ring_of(pixel, "Taxi ·");
     s.person_opens_clock(tab);
     let (states, _) = s.delete_on_kaylee(kaylee, &id);
     assert_eq!(
@@ -3962,54 +3955,11 @@ fn the_pixels_own_alarm_deleted_on_kaylee_is_switched_off_there_before_it_rings(
 }
 
 #[test]
-fn an_alarm_kaylee_arms_for_the_pixel_is_its_own_even_away() {
-    let (mut s, pixel, tab, kaylee) = house();
-    let p = s.devs[pixel].node.id().to_string();
-    let id = s
-        .on(kaylee, |n, now| {
-            n.make_alarm(now, (6, 10, 0x1f), "Gym", Some(&p))
-        })
-        .expect("a device of the group");
-    s.run(5);
-    assert!(
-        s.holders(kaylee, &id)
-            .contains(&("Pixel 7 Pro".to_string(), Holding::Unconfirmed)),
-        "the Pixel, which must set its alarm, isn't waited for: {:?}",
-        s.holders(kaylee, &id)
-    );
-    s.run(10_000);
-    let copy = format!("Gym ·{id}");
-    assert_eq!(s.alarms_on(pixel), vec![(6, 10, copy.clone())]);
-    assert_eq!(s.alarms_on(tab), vec![(6, 10, copy.clone())]);
-    assert!(
-        s.holders(kaylee, &id)
-            .contains(&("Pixel 7 Pro".to_string(), Holding::Holds)),
-        "{:?}",
-        s.holders(kaylee, &id)
-    );
-    // Away from home, the Pixel keeps it, and the Tab lets its copy go.
-    s.set_net(pixel, None, Some("100.64.0.60"));
-    s.run(COPY_GRACE_MS + 2 * MIN);
-    s.run_until(tab, 1, 4, 11);
-    assert_eq!(s.alarms_on(pixel), vec![(6, 10, copy.clone())]);
-    assert!(s.alarms_on(tab).is_empty());
-    // Deleted on kaylee while the Pixel is away: kaylee reaches it over Tailscale.
-    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, false, true)));
-    s.run(10_000);
-    assert!(s.alarms_on(pixel).is_empty(), "the Pixel kept its copy");
-    s.run_until(pixel, 1, 6, 11);
-    assert!(!s.ringing(pixel));
-    s.assert_clocks_fine();
-}
-
-#[test]
 fn a_timer_kaylee_starts_runs_on_every_phone_at_home_and_pauses_there() {
     let (mut s, pixel, tab, kaylee) = house();
-    let id = s
-        .on(kaylee, |n, now| n.make_timer(now, 600, "Pasta", None))
-        .expect("a device of the group");
+    let id = s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta").0.id);
     s.run(5_000);
-    let copy = format!("Pasta ·{id}");
+    let copy = "Pasta ·".to_string();
     for d in [pixel, tab] {
         assert!(
             matches!(s.timers_in(d)[..], [(ref l, Fake::Running(_))] if *l == copy),
@@ -4467,7 +4417,7 @@ fn house_after_a_reinstall() -> (Sim, usize, usize, usize, usize, String) {
 #[test]
 fn forgetting_a_reinstalled_phones_old_install_hands_its_alarms_to_the_new_one() {
     let (mut s, pixel, tab, kaylee, _old, id) = house_after_a_reinstall();
-    let copy = (16, 15, format!("Tea ·{id}"));
+    let copy = (16, 15, "Tea ·".to_string());
     assert!(s.alarms_on(tab).contains(&copy));
     let asked = s.devs[tab].clock.requests.len();
     let now = s.now(tab);
@@ -4521,7 +4471,7 @@ fn a_device_forgotten_while_still_about_joins_again_and_its_copies_stay() {
     let (mut s, pixel, tab, kaylee) = house();
     s.person_makes(tab, 7, 30, "School", 0);
     s.run(10_000);
-    let copy = (7, 30, format!("School ·{}", s.item_id(pixel, "School")));
+    let copy = (7, 30, "School ·".to_string());
     assert!(s.alarms_on(pixel).contains(&copy));
     let now = s.now(pixel);
     assert!(s.devs[pixel].node.forget(now, TAB));
@@ -4589,5 +4539,86 @@ fn a_reinstalled_app_takes_up_its_alarms_again_and_makes_no_new_ones() {
     );
     s.run_until(pixel, 1, 7, 31);
     assert!(s.ringing(pixel) && s.ringing(tab), "both ring at 07:30");
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn setting_a_name_in_use_from_kaylee_moves_that_alarm_on_every_device() {
+    let (mut s, pixel, tab, kaylee) = house();
+    s.on(kaylee, |n, now| {
+        n.make_alarm(now, (7, 30, Some(0)), None, "Pills")
+    });
+    s.run(10_000);
+    let (it, was) = s.on(kaylee, |n, now| {
+        n.make_alarm(now, (8, 15, None), None, "pills")
+    });
+    assert_eq!(was.map(|w| (w.h, w.mi)), Some((7, 30)));
+    assert_eq!((it.h, it.mi, it.dy), (8, 15, 0), "its days kept");
+    s.run(10_000);
+    let items = s.devs[tab].node.snapshot(s.now(tab)).items;
+    assert_eq!(items.len(), 1, "{items:?}");
+    // The copies move once Clock can let go of the old ones: at their "Upcoming alarm".
+    s.run_until(tab, 1, 7, 31);
+    for d in [pixel, tab] {
+        assert_eq!(
+            s.alarms_on(d),
+            vec![(8, 15, "pills ·".to_string())],
+            "device {d}"
+        );
+        assert!(!s.ringing(d));
+    }
+    s.run_until(tab, 1, 8, 15);
+    s.run(30_000);
+    assert!(s.ringing(pixel) && s.ringing(tab));
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_second_alarm_of_a_name_made_by_hand_elsewhere_moves_the_first() {
+    let (mut s, pixel, tab, kaylee) = house();
+    s.person_makes(pixel, 8, 0, "Pills", 0x7f);
+    s.run(10_000);
+    assert_eq!(s.alarms_on(tab), vec![(8, 0, "Pills ·".to_string())]);
+    // On the Tab, a person makes another "Pills", for 09:00: the Pixel's moves to it.
+    s.person_makes(tab, 9, 0, "Pills", 0x7f);
+    s.run(10_000);
+    for d in [pixel, tab, kaylee] {
+        let items = s.devs[d].node.snapshot(s.now(d)).items;
+        let got: Vec<(u8, u8, &str)> = items
+            .iter()
+            .map(|i| (i.hour, i.minutes, i.label.as_str()))
+            .collect();
+        assert_eq!(got, vec![(9, 0, "Pills")], "device {d}");
+    }
+    s.run_until(tab, 1, 8, 0);
+    s.run(30_000);
+    assert!(!s.ringing(pixel) && !s.ringing(tab), "the 08:00 rang");
+    s.run_until(tab, 1, 9, 0);
+    s.run(30_000);
+    assert!(s.ringing(pixel) && s.ringing(tab));
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_of_a_name_in_use_started_from_kaylee_starts_again_everywhere() {
+    let (mut s, pixel, tab, kaylee) = house();
+    s.person_starts_timer(pixel, "Pasta", 600_000);
+    s.run(10_000);
+    assert_eq!(s.timers_in(tab).len(), 1);
+    let (t, was) = s.on(kaylee, |n, now| n.make_timer(now, 480, "Pasta"));
+    assert!(was.is_some());
+    assert_eq!(t.n, 480);
+    s.run(10_000);
+    for d in [pixel, tab, kaylee] {
+        let timers = s.devs[d].node.snapshot(s.now(d)).timers;
+        assert_eq!(timers.len(), 1, "device {d}: {timers:?}");
+        assert_eq!(timers[0].length, 480);
+    }
+    // Two with no name are one for each length.
+    s.on(kaylee, |n, now| n.make_timer(now, 300, ""));
+    s.on(kaylee, |n, now| n.make_timer(now, 300, ""));
+    s.on(kaylee, |n, now| n.make_timer(now, 120, ""));
+    s.run(10_000);
+    assert_eq!(s.devs[tab].node.snapshot(s.now(tab)).timers.len(), 3);
     s.assert_clocks_fine();
 }

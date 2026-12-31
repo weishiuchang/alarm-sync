@@ -1332,7 +1332,27 @@ Data: `probe/data/app-logs/long-label-test.log`.
   group from a snapshot published before the first move. The group is now read and moved in one
   call on the node.
 
+## Names, not ids (2026-12-31)
+
+- **A small model can't use ids it must look up.** mobimux's Jarvis (Qwen3-4B, 2,048 tokens of
+  context, the 11 tools taking about 1,340 of them) passed 0 of 10 requests that changed an
+  existing alarm or timer: it made ids up (`timer_123`, `7`, `t123`), put the time in the label
+  ("half seven tomorrow"), gave "tomorrow" as days, asked about devices, and read "rings
+  15:06:12" as 15 minutes and 6 seconds. Qwen3.5-4B cancelled the wrong timer by id. Now nothing
+  has an id anyone sees: an alarm is its name, or its time; a timer its name, or its length
+  (DESIGN.md, "Names, not ids"), and `status` says time left in words.
+- **The protocol's version stays 1 for such a change.** A device refuses any other version, and
+  learns of new builds only from kaylee's hellos, so a bump would leave the devices unable to
+  update. Items and timers under keys that don't fit them are refused instead, as heard and as
+  loaded: a device that updates drops its old ones, removes their copies, and takes its own
+  alarms in Clock in again when it next sees them. None was shared when the change went out.
+- **A key made from a name must be a hash:** the name as the key would double an item's size,
+  and the longest label already fills most of a message (MAX_BYTES).
+
 ## Not yet known
+
+- How Clock labels a timer with no name of an hour or more. The app takes `1h 30m Timer`, as
+  `10m Timer` is seen; another form gives the timer the length it has left when first seen.
 
 - Whether Samsung puts Alarm Sync to sleep on the Tab. On 2026-12-29 the owner found its "Never
   auto sleeping apps" list held the probe app ("Alarm Sync probe"), not Alarm Sync, and the list's

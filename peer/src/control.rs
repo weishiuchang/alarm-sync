@@ -221,27 +221,35 @@ mod tests {
             "{out}"
         );
         // Alone in its group: the peer holds the alarm, and no device shares it.
-        let (out, err, code) = p.command(&["alarm", "07:30", "--label", "Taxi"]);
+        let (out, err, code) = p.command(&["alarm", "07:30", "--name", "Taxi"]);
         assert_eq!((code, err.as_str()), (1, ""), "{out}");
-        assert!(out.ends_with(": on no device yet\n"), "{out}");
-        let id = out.split(':').next().unwrap().to_string();
+        assert!(
+            out.starts_with("alarm \"Taxi\" 07:30 once: set, but on no device yet; rings 07:30"),
+            "{out}"
+        );
         assert!(
             p.command(&["status"])
                 .0
-                .contains(&format!("{id}  07:30 once  \"Taxi\""))
+                .contains("\n  \"Taxi\"  07:30 once  ·  next 07:30")
         );
-        assert_eq!(p.command(&["delete", &id]).0, format!("{id}: deleted\n"));
-        let (_, err, code) = p.command(&["off", &id]);
+        assert_eq!(
+            p.command(&["delete", "taxi"]).0,
+            "alarm \"Taxi\" 07:30 once: deleted\n"
+        );
+        let (_, err, code) = p.command(&["off", "Taxi"]);
         assert_eq!(code, 1);
+        assert_eq!(err, "no alarm named \"Taxi\"; there are no alarms\n");
+        // One with no name goes by its time.
+        p.command(&["alarm", "6:15 am", "--days", "weekdays"]);
         assert_eq!(
-            err,
-            format!("{id}: no such alarm, or it is disarmed already\n")
+            p.command(&["delete", "06:15"]).0,
+            "alarm 06:15 mon,tue,wed,thu,fri: deleted\n"
         );
-        let (_, err, code) = p.command(&["alarm", "07:30", "--device", "Pixel 8"]);
         assert_eq!(
-            (code, err.as_str()),
-            (1, "no device \"Pixel 8\" in Before\n")
+            p.command(&["alarm", "07:30", "--device", "Pixel 8"]).2,
+            MISREAD
         );
+        assert_eq!(p.command(&["alarm", "07:30", "--name", "7pm"]).2, MISREAD);
         assert_eq!(p.command(&["alarm", "7.30"]).2, MISREAD);
         assert_eq!(p.command(&["serve"]).2, MISREAD, "serve over the socket");
     }

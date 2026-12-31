@@ -14,7 +14,7 @@ use alarm_sync_core::node::{
     DeviceView, HolderView, Holding, LetGo, Node, PING_WAIT_MS, Presence, Snapshot,
 };
 use alarm_sync_core::runtime::{Runtime, now_ms};
-use alarm_sync_core::timers::TimerChange;
+use alarm_sync_core::timers::{self, TimerChange};
 use serde_json::json;
 
 /// The command's usage, shown for a request it can't read.
@@ -24,21 +24,27 @@ pub const USAGE: &str = "usage:
   alarm-sync status
   alarm-sync ping
   alarm-sync watch
-  alarm-sync alarm HH:MM [--days DAYS] [--label LABEL] [--device NAME|ID]
-  alarm-sync on|off|delete ID
-  alarm-sync timer LENGTH [--label LABEL] [--device NAME|ID]
-  alarm-sync pause|resume|cancel ID
+  alarm-sync alarm HH:MM [--days DAYS] [--name NAME]
+  alarm-sync on|off|delete NAME|HH:MM
+  alarm-sync timer LENGTH [--name NAME]
+  alarm-sync pause|resume|cancel [NAME|LENGTH]
   alarm-sync stop [--device NAME|ID]
   alarm-sync forget NAME|ID
 
-DAYS: daily, weekdays, weekends, or days and ranges such as mon-fri or mon,wed,fri.
-LENGTH: 10m, 90s, 1h30m, 25:00 or 1:30:00.
+Only one alarm has a name: setting an alarm with a name in use changes that alarm, keeping
+its days unless --days is given. An alarm with no name is known by its time, and setting one
+at a time in use changes that one. Timers likewise, by name or by length; pause, resume or
+cancel with nothing after it is for the only timer.
+HH:MM: 06:45, 6:45, 6:45 am or 7pm.
+DAYS: once, today, tomorrow, daily, weekdays, weekends, or days and ranges such as mon-fri or
+mon,wed,fri.
+LENGTH: 10m, 90s, 1h30m, 10 min, 25:00 or 1:30:00.
 Every command but serve asks the peer that serve runs on this machine, as the same user.
 serve's --group is the group a new peer starts in; after that, `group NAME` moves it.
 Each option takes the word after it as its value, whatever it is; -- ends the options.";
 
 /// The options the command takes, each with a value.
-const OPTIONS: [&str; 5] = ["--group", "--name", "--days", "--label", "--device"];
+const OPTIONS: [&str; 4] = ["--group", "--name", "--days", "--device"];
 
 /// How long a change waits for every device to say what its Clock did.
 const ANSWER_MS: u64 = 10_000;
@@ -48,15 +54,15 @@ const ANSWER_MS: u64 = 10_000;
 pub struct Line {
     /// What to do: `status`, `alarm` and so on.
     pub verb: Option<String>,
-    /// The verb's argument: a time, a length, an id or a group's name.
+    /// The verb's argument: a time, a length, a name or a group's name.
     pub arg: Option<String>,
     /// Each option given, with its value.
     pub opts: HashMap<String, String>,
 }
 
 /// Reads the words after the command's name, left to right: each option takes the next word as
-/// its value, and `--` ends the options, so that a label or an id from another program is never
-/// read as an option. Returns None for an unknown option, an option without a value, or more
+/// its value, and `--` ends the options, so that a name from another program is never read as an
+/// option. Returns None for an unknown option, an option without a value, or more
 /// than one argument.
 ///
 /// * `words` - The words, as the shell split them.
@@ -83,7 +89,7 @@ pub fn read_line(words: &[String]) -> Option<Line> {
     Some(line)
 }
 
-/// A change to one alarm or timer, by its id.
+/// A change to one alarm or timer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Change {
     /// Arms an alarm.
@@ -98,6 +104,49 @@ pub enum Change {
     Resume,
     /// Ends a timer.
     Cancel,
+}
+
+impl Change {
+    /// Checks whether it is a change to a timer.
+    pub fn of_timer(self) -> bool {
+        matches!(self, Change::Pause | Change::Resume | Change::Cancel)
+    }
+}
+
+/// Which alarm or timer a change is for: by its name, or, for one with no name, by its time (an
+/// alarm) or its length (a timer). A timer change with neither is for the only timer.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Target {
+    /// Its name, in any case.
+    pub name: Option<String>,
+    /// For an alarm with no name, its time; for a timer with no name, its length; as written.
+    pub at: Option<String>,
+}
+
+impl Target {
+    /// Gets what the command's one word names: a time for an alarm or a length for a timer, else
+    /// a name.
+    ///
+    /// * `c` - The change it is for.
+    /// * `w` - The word.
+    pub fn word(c: Change, w: &str) -> Target {
+        let at = if c.of_timer() {
+            parse_length(w).is_some()
+        } else {
+            parse_time(w).is_some()
+        };
+        if at {
+            Target {
+                name: None,
+                at: Some(w.to_string()),
+            }
+        } else {
+            Target {
+                name: Some(w.to_string()),
+                at: None,
+            }
+        }
+    }
 }
 
 /// One thing to do, as the command line or an MCP tool asks it. Times, days and lengths are as
@@ -119,21 +168,22 @@ pub enum Request {
     },
     /// Forgets a device, by its name or id, on every device.
     Forget(String),
-    /// Arms an alarm.
+    /// Sets an alarm: a new one, or the one with this name (for no name, at this time) changed.
     Alarm {
         time: String,
+        /// None to keep the days it has; one time for a new alarm.
         days: Option<String>,
-        label: String,
-        device: Option<String>,
+        /// Empty for none.
+        name: String,
     },
-    /// Starts a timer.
+    /// Starts a timer: a new one, or the one with this name (for no name, of this length) again.
     Timer {
         length: String,
-        label: String,
-        device: Option<String>,
+        /// Empty for none.
+        name: String,
     },
-    /// Changes one alarm or timer, by its id.
-    Change(Change, String),
+    /// Changes one alarm or timer.
+    Change(Change, Target),
 }
 
 impl Request {
@@ -143,8 +193,24 @@ impl Request {
     /// * `line` - The command line, as [`read_line`] read it.
     pub fn read(line: &Line) -> Option<Request> {
         let opt = |name: &str| line.opts.get(name).cloned();
-        let label = opt("--label").unwrap_or_default();
-        let change = |c| Some(Request::Change(c, line.arg.clone()?));
+        let name = opt("--name").unwrap_or_default();
+        let change = |c: Change| {
+            let target = match &line.arg {
+                Some(w) => Target::word(c, w),
+                None if c.of_timer() => Target::default(),
+                None => return None,
+            };
+            Some(Request::Change(c, target))
+        };
+        let takes: &[&str] = match line.verb.as_deref() {
+            Some("alarm") => &["--days", "--name"],
+            Some("timer") => &["--name"],
+            Some("stop") => &["--device"],
+            _ => &[],
+        };
+        if line.opts.keys().any(|k| !takes.contains(&k.as_str())) {
+            return None;
+        }
         match (line.verb.as_deref(), line.arg.clone()) {
             (Some("status"), None) => Some(Request::Status),
             (Some("ping"), None) => Some(Request::Ping),
@@ -157,14 +223,9 @@ impl Request {
             (Some("alarm"), Some(time)) => Some(Request::Alarm {
                 time,
                 days: opt("--days"),
-                label,
-                device: opt("--device"),
+                name,
             }),
-            (Some("timer"), Some(length)) => Some(Request::Timer {
-                length,
-                label,
-                device: opt("--device"),
-            }),
+            (Some("timer"), Some(length)) => Some(Request::Timer { length, name }),
             (Some("on"), _) => change(Change::On),
             (Some("off"), _) => change(Change::Off),
             (Some("delete"), _) => change(Change::Delete),
@@ -314,18 +375,9 @@ impl Verb<'_> {
             Request::Group(name) => self.group(name),
             Request::Stop { device } => self.stop(device.as_deref()),
             Request::Forget(d) => self.forget(&d),
-            Request::Alarm {
-                time,
-                days,
-                label,
-                device,
-            } => self.alarm(&time, days.as_deref(), &label, device.as_deref()),
-            Request::Timer {
-                length,
-                label,
-                device,
-            } => self.timer(&length, &label, device.as_deref()),
-            Request::Change(c, id) => self.change(c, &id),
+            Request::Alarm { time, days, name } => self.alarm(&time, days.as_deref(), &name),
+            Request::Timer { length, name } => self.timer(&length, &name),
+            Request::Change(c, target) => self.change(c, &target),
         }
     }
 
@@ -499,75 +551,105 @@ impl Verb<'_> {
         DONE
     }
 
-    /// Arms an alarm, then says which devices hold it.
-    fn alarm(&mut self, time: &str, days: Option<&str>, label: &str, device: Option<&str>) -> u8 {
+    /// Sets an alarm, then says what it is now, which devices hold it, and what it was.
+    fn alarm(&mut self, time: &str, days: Option<&str>, name: &str) -> u8 {
         let Some((h, mi)) = parse_time(time) else {
-            self.err(format!("not a time: {time:?} (HH:MM, 24-hour)\n"));
+            self.err(format!(
+                "not a time: {time:?} (for example 06:45, 6:45 am or 7pm)\n"
+            ));
             return MISREAD;
         };
-        let dy = match days.map(parse_days) {
-            None => ONCE,
-            Some(Some(d)) => d,
+        if let Err(why) = check_name(name) {
+            self.err(format!("{why}\n"));
+            return MISREAD;
+        }
+        let (z, now) = (zone(), now_ms());
+        let (dy, day) = match days.map(parse_days) {
+            None => (None, None),
+            Some(Some(Days::Once)) => (Some(ONCE), None),
+            Some(Some(Days::On(bits))) => (Some(bits), None),
+            Some(Some(Days::Today)) if z.at(z.day(now), h, mi) <= now => {
+                self.err(format!("{h:02}:{mi:02} today has passed\n"));
+                return MISREAD;
+            }
+            Some(Some(Days::Today)) => (Some(ONCE), Some(z.day(now))),
+            Some(Some(Days::Tomorrow)) => (Some(ONCE), Some(z.day(now) + 1)),
             Some(None) => {
                 self.err(format!(
-                    "not days: {:?} (daily, weekdays, weekends, or days such as mon-fri or \
-                     mon,wed,fri)\n",
+                    "not days: {:?} (once, today, tomorrow, daily, weekdays, weekends, or days \
+                     such as mon-fri or mon,wed,fri)\n",
                     days.unwrap_or_default()
                 ));
                 return MISREAD;
             }
         };
-        let Ok(dev) = self.device(device) else {
-            return FAILED;
-        };
         let rx = self.peer.hub.subscribe();
-        let label = label.to_string();
-        let id = self.act(move |n, now| n.make_alarm(now, (h, mi, dy), &label, dev.as_deref()));
-        match id {
-            Some(id) => self.report(&rx, &id, "set"),
-            None => self.not_done("the peer made no alarm: is the device blocked?"),
+        let name = name.trim().to_string();
+        let Some((it, was)) =
+            self.act(move |n, now| Some(n.make_alarm(now, (h, mi, dy), day, &name)))
+        else {
+            return self.not_done("the peer set no alarm");
+        };
+        let what = alarm_text(&it.l, it.h, it.mi, it.dy);
+        let mut note = it
+            .next_ring(now, z)
+            .map(|r| format!("rings {}", when(z, now, r)))
+            .unwrap_or_default();
+        if let Some(w) = was {
+            let before = alarm_text(&w.l, w.h, w.mi, w.dy);
+            if before != what {
+                note += &format!(" (was {before})");
+            }
         }
+        self.report(&rx, &it.id, &what, "set", &note)
     }
 
-    /// Starts a timer, then says which devices run it.
-    fn timer(&mut self, length: &str, label: &str, device: Option<&str>) -> u8 {
+    /// Starts a timer, then says what it is, which devices run it, and what it was.
+    fn timer(&mut self, length: &str, name: &str) -> u8 {
         let Some(secs) = parse_length(length) else {
             self.err(format!(
-                "not a length: {length:?} (for example 10m, 90s, 1h30m, 25:00 or 1:30:00)\n"
+                "not a length: {length:?} (for example 10m, 90s, 1h30m, 10 min or 25:00)\n"
             ));
             return MISREAD;
         };
-        let Ok(dev) = self.device(device) else {
-            return FAILED;
-        };
-        let rx = self.peer.hub.subscribe();
-        let label = label.to_string();
-        let id = self.act(move |n, now| n.make_timer(now, secs, &label, dev.as_deref()));
-        match id {
-            Some(id) => self.report(&rx, &id, "started"),
-            None => self.not_done("the peer started no timer: is the device blocked?"),
+        if let Err(why) = check_name(name) {
+            self.err(format!("{why}\n"));
+            return MISREAD;
         }
+        let rx = self.peer.hub.subscribe();
+        let name = name.trim().to_string();
+        let Some((t, was)) = self.act(move |n, now| Some(n.make_timer(now, secs, &name))) else {
+            return self.not_done("the peer started no timer");
+        };
+        let what = timer_text(&t.l, t.n);
+        let mut note = format!("rings {}", when(zone(), now_ms(), t.e));
+        if let Some(w) = was {
+            let left = if w.paused() { w.p } else { w.e - now_ms() };
+            note += &format!(
+                " (started again: it was {} with {} left)",
+                span(i64::from(w.n) * 1000),
+                span(left)
+            );
+        }
+        self.report(&rx, &t.id, &what, "started", &note)
     }
 
-    /// Gets the id of the device a person named, if they named one; Err, said, if the group
-    /// has no such device.
-    fn device(&mut self, named: Option<&str>) -> Result<Option<String>, ()> {
-        let Some(d) = named else {
-            return Ok(None);
+    /// Arms, disarms or deletes an alarm, or pauses, resumes or ends a timer.
+    fn change(&mut self, c: Change, target: &Target) -> u8 {
+        let found = if c.of_timer() {
+            self.find_timer(target)
+        } else {
+            self.find_alarm(target)
         };
-        match device_named(&self.now(), d) {
-            Ok(v) => Ok(Some(v.id.clone())),
-            Err(why) => {
+        let (key, what) = match found {
+            Ok(found) => found,
+            Err((why, code)) => {
                 self.err(format!("{why}\n"));
-                Err(())
+                return code;
             }
-        }
-    }
-
-    /// Arms, disarms or deletes an alarm, or pauses, resumes or ends a timer, by its id.
-    fn change(&mut self, c: Change, id: &str) -> u8 {
+        };
         let rx = self.peer.hub.subscribe();
-        let target = id.to_string();
+        let target = key.clone();
         // The devices that hold an alarm before it is disarmed or deleted, which answer it.
         let done = self.act(move |n, now| {
             let held = n.holders_of(&target);
@@ -582,34 +664,200 @@ impl Verb<'_> {
             done.then_some(held)
         });
         let Some(held) = done else {
-            let (what, state) = match c {
-                Change::On => ("alarm", "armed"),
-                Change::Off => ("alarm", "disarmed"),
-                Change::Delete => ("alarm", "deleted"),
-                Change::Pause => ("timer", "paused"),
-                Change::Resume => ("timer", "running"),
-                Change::Cancel => ("timer", "ended"),
+            let state = match c {
+                Change::On => "armed",
+                Change::Off => "disarmed",
+                Change::Delete => "deleted",
+                Change::Pause => "paused",
+                Change::Resume => "running",
+                Change::Cancel => "ended",
             };
-            return self.not_done(&format!("{id}: no such {what}, or it is {state} already"));
+            return self.not_done(&format!("{what}: it is {state} already"));
         };
         match c {
-            Change::On => self.report(&rx, id, "set"),
-            Change::Pause => self.report(&rx, id, "paused"),
-            Change::Resume => self.report(&rx, id, "running"),
-            Change::Off => self.let_go(&rx, id, "disarmed", &held),
-            Change::Delete => self.let_go(&rx, id, "deleted", &held),
+            Change::On => self.report(&rx, &key, &what, "set", ""),
+            Change::Pause => self.report(&rx, &key, &what, "paused", ""),
+            Change::Resume => self.report(&rx, &key, &what, "running", ""),
+            Change::Off => self.let_go(&rx, &key, &what, "disarmed", &held),
+            Change::Delete => self.let_go(&rx, &key, &what, "deleted", &held),
             Change::Cancel => {
                 // Gone from the list: the devices end their copies as they hear of it.
                 std::thread::sleep(Duration::from_millis(1_500));
-                self.out(format!("{id}: cancelled\n"));
+                self.out(format!("{what}: cancelled\n"));
                 DONE
             }
         }
     }
 
+    /// Gets the key of the alarm a target names, and how it reads; Err with what to say, and
+    /// the exit code, if there is none.
+    fn find_alarm(&self, t: &Target) -> Result<(String, String), (String, u8)> {
+        let at = match t.at.as_deref().filter(|a| !a.trim().is_empty()) {
+            Some(a) => match parse_time(a) {
+                Some(hm) => Some(hm),
+                None => return Err((format!("not a time: {a:?} (for example 06:45)"), MISREAD)),
+            },
+            None => None,
+        };
+        let name = t.name.as_deref().map(str::trim).filter(|n| !n.is_empty());
+        let key = match (name, at) {
+            (Some(n), _) => items::alarm_key(n, 0, 0),
+            (None, Some((h, mi))) => items::alarm_key("", h, mi),
+            (None, None) => {
+                return Err((
+                    format!(
+                        "which alarm? Give its name, or for one with no name its time{}",
+                        self.alarm_list()
+                    ),
+                    MISREAD,
+                ));
+            }
+        };
+        let k = key.clone();
+        let it = self.peer.rt.ask(move |n, _| n.alarm(&k).cloned()).flatten();
+        let Some(it) = it else {
+            let s = self.now();
+            let mut why = match (name, at) {
+                (Some(n), _) => format!("no alarm named {n:?}"),
+                (None, Some((h, mi))) => {
+                    let named: Vec<String> = s
+                        .items
+                        .iter()
+                        .filter(|i| !i.snooze && (i.hour, i.minutes) == (h, mi))
+                        .map(|i| format!("{:?}", i.label))
+                        .collect();
+                    if named.is_empty() {
+                        format!("no alarm at {h:02}:{mi:02}")
+                    } else {
+                        format!(
+                            "no alarm with no name at {h:02}:{mi:02}; {} at {h:02}:{mi:02}: give its name",
+                            named.join(", ")
+                        )
+                    }
+                }
+                (None, None) => unreachable!("a target was given"),
+            };
+            if let Some(n) = name
+                && s.timers
+                    .iter()
+                    .any(|t| msg::name_of(&t.label) == msg::name_of(n))
+            {
+                why += &format!("; {n:?} is a timer");
+            }
+            return Err((why + &self.alarm_list(), FAILED));
+        };
+        if let (Some(_), Some((h, mi))) = (name, at)
+            && (it.h, it.mi) != (h, mi)
+            && t.at != t.name
+        {
+            return Err((
+                format!(
+                    "{} is at {:02}:{:02}, not {h:02}:{mi:02}: give only its name",
+                    alarm_text(&it.l, it.h, it.mi, it.dy),
+                    it.h,
+                    it.mi
+                ),
+                FAILED,
+            ));
+        }
+        Ok((key, alarm_text(&it.l, it.h, it.mi, it.dy)))
+    }
+
+    /// Gets the key of the timer a target names, and how it reads; Err with what to say, and
+    /// the exit code, if there is none. With no name and no length, the only timer.
+    fn find_timer(&self, t: &Target) -> Result<(String, String), (String, u8)> {
+        let secs = match t.at.as_deref().filter(|a| !a.trim().is_empty()) {
+            Some(a) => match parse_length(a) {
+                Some(secs) => Some(secs),
+                None => {
+                    return Err((format!("not a length: {a:?} (for example 10m)"), MISREAD));
+                }
+            },
+            None => None,
+        };
+        let name = t.name.as_deref().map(str::trim).filter(|n| !n.is_empty());
+        let s = self.now();
+        let key = match (name, secs) {
+            (Some(n), _) => timers::timer_key(n, 0),
+            (None, Some(secs)) => timers::timer_key("", secs),
+            (None, None) => match &s.timers[..] {
+                [only] => only.id.clone(),
+                [] => return Err(("no timer runs or is paused".into(), FAILED)),
+                _ => {
+                    return Err((
+                        format!(
+                            "which timer? Give its name, or for one with no name its length{}",
+                            self.timer_list()
+                        ),
+                        MISREAD,
+                    ));
+                }
+            },
+        };
+        let k = key.clone();
+        let tm = self.peer.rt.ask(move |n, _| n.timer(&k).cloned()).flatten();
+        let Some(tm) = tm else {
+            let mut why = match (name, secs) {
+                (Some(n), _) => format!("no timer named {n:?}"),
+                (None, Some(secs)) => {
+                    format!("no timer with no name of {}", span(i64::from(secs) * 1000))
+                }
+                (None, None) => "no timer".into(),
+            };
+            if let Some(n) = name
+                && s.items
+                    .iter()
+                    .any(|i| msg::name_of(&i.label) == msg::name_of(n))
+            {
+                why += &format!("; {n:?} is an alarm");
+            }
+            return Err((why + &self.timer_list(), FAILED));
+        };
+        Ok((key, timer_text(&tm.l, tm.n)))
+    }
+
+    /// Gets the alarms there are, as an error lists them: "; alarms: ..." or "; there are no
+    /// alarms".
+    fn alarm_list(&self) -> String {
+        let s = self.now();
+        let all: Vec<String> = s
+            .items
+            .iter()
+            .filter(|i| !i.snooze)
+            .map(|i| alarm_text(&i.label, i.hour, i.minutes, i.days))
+            .collect();
+        if all.is_empty() {
+            "; there are no alarms".into()
+        } else {
+            format!("; the alarms: {}", all.join(", "))
+        }
+    }
+
+    /// Gets the timers there are, as an error lists them.
+    fn timer_list(&self) -> String {
+        let s = self.now();
+        let all: Vec<String> = s
+            .timers
+            .iter()
+            .map(|t| timer_text(&t.label, t.length))
+            .collect();
+        if all.is_empty() {
+            "; there are no timers".into()
+        } else {
+            format!("; the timers: {}", all.join(", "))
+        }
+    }
+
     /// Waits up to [`ANSWER_MS`] for each device in `held` to say what its Clock did with an
     /// alarm just disarmed or deleted, then says so ([`let_go_text`]).
-    fn let_go(&mut self, rx: &Receiver<Snapshot>, id: &str, done: &str, held: &[String]) -> u8 {
+    fn let_go(
+        &mut self,
+        rx: &Receiver<Snapshot>,
+        id: &str,
+        what: &str,
+        done: &str,
+        held: &[String],
+    ) -> u8 {
         let read = |v: &Self| {
             let (id, held) = (id.to_string(), held.to_vec());
             v.act(move |n, _| n.letting_go(&id, &held))
@@ -626,14 +874,27 @@ impl Verb<'_> {
             }
             states = read(self);
         }
-        let text = let_go_text(zone(), now_ms(), id, done, &states);
+        let text = let_go_text(zone(), now_ms(), what, done, &states);
         self.out(format!("{text}\n"));
         DONE
     }
 
     /// Waits up to [`ANSWER_MS`] for every device sharing an alarm or timer to say what its
-    /// Clock did, then says so: "k7q: set on Pixel 7 Pro, Tab S9; no answer yet from Tab S9".
-    fn report(&mut self, rx: &Receiver<Snapshot>, id: &str, done: &str) -> u8 {
+    /// Clock did, then says so: `alarm "Pills" 08:00 daily: set on Pixel 7 Pro; no answer yet
+    /// from Tab S9; rings 08:00 tomorrow`.
+    ///
+    /// * `id` - Its key.
+    /// * `what` - How it reads.
+    /// * `done` - What was done, as "set".
+    /// * `note` - What to say after, if anything.
+    fn report(
+        &mut self,
+        rx: &Receiver<Snapshot>,
+        id: &str,
+        what: &str,
+        done: &str,
+        note: &str,
+    ) -> u8 {
         let start = Instant::now();
         let mut last: Option<Vec<HolderView>> = None;
         let limit = Duration::from_millis(ANSWER_MS);
@@ -651,8 +912,8 @@ impl Verb<'_> {
                         .map(|t| t.holders.clone())
                 });
             if let Some(h) = holders {
-                let settled =
-                    !h.is_empty() && h.iter().all(|h| !matches!(h.holding, Holding::Unconfirmed));
+                // With no device of the group to hold it, none will answer.
+                let settled = h.iter().all(|h| !matches!(h.holding, Holding::Unconfirmed));
                 last = Some(h);
                 if settled {
                     break;
@@ -660,7 +921,9 @@ impl Verb<'_> {
             }
         }
         let Some(holders) = last else {
-            return self.err(format!("{id}: made, but the peer hasn't shown it yet\n"));
+            return self.err(format!(
+                "{what}: {done}, but the peer hasn't shown it yet\n"
+            ));
         };
         let names = |want: fn(&Holding) -> bool| -> Vec<&str> {
             holders
@@ -674,9 +937,9 @@ impl Verb<'_> {
         let apart = names(|h| matches!(h, Holding::NotShared));
         let not = names(|h| matches!(h, Holding::Not { .. }));
         let mut line = if on.is_empty() {
-            format!("{id}: on no device yet")
+            format!("{what}: {done}, but on no device yet")
         } else {
-            format!("{id}: {done} on {}", on.join(", "))
+            format!("{what}: {done} on {}", on.join(", "))
         };
         if !waiting.is_empty() {
             line += &format!("; no answer yet from {}", waiting.join(", "));
@@ -689,6 +952,9 @@ impl Verb<'_> {
                 "; not shared with {} (apart, or syncing off)",
                 apart.join(", ")
             );
+        }
+        if !note.is_empty() {
+            line += &format!("; {note}");
         }
         let code = if on.is_empty() { FAILED } else { DONE };
         self.out(format!("{line}\n"));
@@ -854,35 +1120,101 @@ pub fn device_named<'a>(s: &'a Snapshot, d: &str) -> Result<&'a DeviceView, Stri
     }
 }
 
-/// Gets an hour and minute from "06:45" or "6:45".
+/// Gets an hour and minute from a time as people write it: "06:45", "6:45", "6:45:00",
+/// "6:45 am", "6:45pm" or "7 am". A time with am or pm has its hour from 1 to 12.
 ///
 /// * `s` - The time, as typed.
 pub fn parse_time(s: &str) -> Option<(u8, u8)> {
-    let (h, m) = s.split_once(':')?;
-    let (h, m): (u8, u8) = (h.parse().ok()?, m.parse().ok()?);
-    (h < 24 && m < 60 && s.len() <= 5).then_some((h, m))
+    let t = s
+        .trim()
+        .to_ascii_lowercase()
+        .replace("a.m.", "am")
+        .replace("p.m.", "pm");
+    let (hm, pm) = match (t.strip_suffix("am"), t.strip_suffix("pm")) {
+        (Some(hm), _) => (hm.trim_end(), Some(false)),
+        (_, Some(hm)) => (hm.trim_end(), Some(true)),
+        _ => (t.as_str(), None),
+    };
+    let number = |p: &str, most: usize| -> Option<u8> {
+        let ok = (1..=most).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit());
+        ok.then(|| p.parse().ok()).flatten()
+    };
+    let mut parts = hm.split(':');
+    let h = number(parts.next()?, 2)?;
+    let mi = match parts.next() {
+        Some(m) if m.len() == 2 => number(m, 2)?,
+        Some(_) => return None,
+        None if pm.is_some() => 0,
+        None => return None,
+    };
+    if let Some(sec) = parts.next()
+        && (sec.len() != 2 || number(sec, 2)? != 0)
+    {
+        return None;
+    }
+    if parts.next().is_some() {
+        return None;
+    }
+    let h = match pm {
+        None => h,
+        Some(_) if !(1..=12).contains(&h) => return None,
+        Some(pm) => h % 12 + if pm { 12 } else { 0 },
+    };
+    (h < 24 && mi < 60).then_some((h, mi))
 }
 
-/// Gets days as bits, bit 0 Monday: "daily", "weekdays", "weekends", or names and ranges such
-/// as "mon-fri" or "mon,wed,fri".
+/// When an alarm rings, as a person gives it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Days {
+    /// One time: the next time the clock reads its time.
+    Once,
+    /// One time, today.
+    Today,
+    /// One time, tomorrow.
+    Tomorrow,
+    /// On these days, bit 0 Monday.
+    On(u8),
+}
+
+/// Gets when an alarm rings from what a person wrote: "once", "today", "tomorrow", "daily",
+/// "weekdays", "weekends", or day names and ranges such as "mon-fri", "mon to fri",
+/// "mon,wed,fri" or "tuesdays and thursdays".
 ///
 /// * `s` - The days, as typed.
-pub fn parse_days(s: &str) -> Option<u8> {
-    const NAMES: [&str; 7] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-    let day = |n: &str| {
-        let n = n.trim().to_ascii_lowercase();
-        NAMES
-            .iter()
-            .position(|d| n.len() >= 3 && d.starts_with(&n[..3]))
-    };
-    match s.to_ascii_lowercase().as_str() {
-        "daily" | "every day" => return Some(0x7f),
-        "weekdays" => return Some(0x1f),
-        "weekends" => return Some(0x60),
+pub fn parse_days(s: &str) -> Option<Days> {
+    const NAMES: [&str; 7] = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+    ];
+    let t = s.trim().to_ascii_lowercase();
+    match t.as_str() {
+        "once" | "one time" | "no repeat" => return Some(Days::Once),
+        "today" | "tonight" => return Some(Days::Today),
+        "tomorrow" => return Some(Days::Tomorrow),
+        "daily" | "every day" | "everyday" => return Some(Days::On(0x7f)),
+        "weekdays" | "weekday" | "every weekday" => return Some(Days::On(0x1f)),
+        "weekends" | "weekend" | "every weekend" => return Some(Days::On(0x60)),
         _ => {}
     }
+    let day = |w: &str| {
+        let w = w.strip_suffix('s').filter(|w| w.len() >= 3).unwrap_or(w);
+        NAMES.iter().position(|d| w.len() >= 3 && d.starts_with(w))
+    };
+    let t = t
+        .replace(" to ", "-")
+        .replace(" through ", "-")
+        .replace(" and ", ",")
+        .replace('&', ",");
     let mut bits = 0u8;
-    for part in s.split(',') {
+    for part in t
+        .split([',', ' '])
+        .filter(|p| !p.is_empty() && *p != "every")
+    {
         match part.split_once('-') {
             Some((a, b)) => {
                 let (a, b) = (day(a)?, day(b)?);
@@ -898,14 +1230,15 @@ pub fn parse_days(s: &str) -> Option<u8> {
             None => bits |= 1 << day(part)?,
         }
     }
-    (bits != 0).then_some(bits)
+    (bits != 0).then_some(Days::On(bits))
 }
 
-/// Gets a length in seconds from "10m", "90s", "1h30m", "25:00" (minutes and seconds) or
-/// "1:30:00"; at most 24 hours.
+/// Gets a length in seconds from what a person wrote: "10m", "90s", "1h30m", "10 min",
+/// "1 hour 30 minutes", "25:00" (minutes and seconds) or "1:30:00"; at most 24 hours.
 ///
 /// * `s` - The length, as typed.
 pub fn parse_length(s: &str) -> Option<u32> {
+    let s = s.trim().to_ascii_lowercase();
     let secs: u64 = if s.contains(':') {
         let parts: Vec<u64> = s
             .split(':')
@@ -917,29 +1250,102 @@ pub fn parse_length(s: &str) -> Option<u32> {
             _ => return None,
         }
     } else {
-        let mut total = 0;
-        let mut n = String::new();
-        for c in s.chars() {
-            match c {
-                '0'..='9' => n.push(c),
-                'h' | 'm' | 's' if !n.is_empty() => {
-                    let v: u64 = n.parse().ok()?;
-                    total += v * match c {
-                        'h' => 3600,
-                        'm' => 60,
-                        _ => 1,
-                    };
-                    n.clear();
-                }
-                _ => return None,
+        // Numbers and units, in turn: "1", "hour", "30", "minutes".
+        let mut words: Vec<String> = Vec::new();
+        for c in s.replace(" and ", " ").chars() {
+            let digit = c.is_ascii_digit();
+            match words.last_mut() {
+                _ if c == ' ' => words.push(String::new()),
+                Some(w) if !w.is_empty() && w.as_bytes()[0].is_ascii_digit() == digit => w.push(c),
+                _ => words.push(c.to_string()),
             }
         }
-        if !n.is_empty() {
+        words.retain(|w| !w.is_empty());
+        if words.is_empty() || words.len() % 2 != 0 {
             return None;
+        }
+        let mut total = 0u64;
+        for pair in words.chunks(2) {
+            let n: u64 = pair[0].parse().ok()?;
+            let per = match pair[1].as_str() {
+                "h" | "hr" | "hrs" | "hour" | "hours" => 3600,
+                "m" | "min" | "mins" | "minute" | "minutes" => 60,
+                "s" | "sec" | "secs" | "second" | "seconds" => 1,
+                _ => return None,
+            };
+            total = total.checked_add(n.checked_mul(per)?)?;
         }
         total
     };
     (1..=86_400).contains(&secs).then_some(secs as u32)
+}
+
+/// Checks a name given for an alarm or timer: Err, saying why, for one that can't be told from
+/// a time, a length or days, or that Clock's copies can't carry.
+///
+/// * `name` - The name; empty for none.
+pub fn check_name(name: &str) -> Result<(), String> {
+    let n = name.trim();
+    if n.chars().count() > msg::MAX_LABEL {
+        return Err(format!("a name has at most {} characters", msg::MAX_LABEL));
+    }
+    if n.contains(items::TAG.trim_start()) {
+        return Err(format!(
+            "a name can't have {:?} in it",
+            items::TAG.trim_start()
+        ));
+    }
+    let days = matches!(
+        parse_days(n),
+        Some(Days::Once | Days::Today | Days::Tomorrow)
+    );
+    if !n.is_empty() && (parse_time(n).is_some() || parse_length(n).is_some() || days) {
+        return Err(format!(
+            "{n:?} is a time, a length or days, not a name: give it as that, and the name apart, \
+             or no name"
+        ));
+    }
+    Ok(())
+}
+
+/// Gets how an alarm reads in what the command says: `alarm "Pills" 08:00 daily`, or for one
+/// with no name `alarm 07:00 weekdays`.
+pub fn alarm_text(name: &str, h: u8, mi: u8, dy: u8) -> String {
+    let name = if name.trim().is_empty() {
+        String::new()
+    } else {
+        format!("{name:?} ")
+    };
+    format!("alarm {name}{h:02}:{mi:02} {}", days(dy))
+}
+
+/// Gets how a timer reads in what the command says: `timer "Pasta" 10 min`, or for one with no
+/// name `timer 10 min`.
+pub fn timer_text(name: &str, secs: u32) -> String {
+    let name = if name.trim().is_empty() {
+        String::new()
+    } else {
+        format!("{name:?} ")
+    };
+    format!("timer {name}{}", span(i64::from(secs) * 1000))
+}
+
+/// Gets a length of time as a person says it: "45 s", "10 min", "6 min 12 s", "1 h 30 min".
+///
+/// * `ms` - The length, in milliseconds: rounded up to the second.
+pub fn span(ms: i64) -> String {
+    let s = (ms.max(0) + 999) / 1000;
+    let (h, m, s) = (s / 3600, s / 60 % 60, s % 60);
+    let parts: Vec<String> = [(h, "h"), (m, "min"), (s, "s")]
+        .iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, unit)| format!("{n} {unit}"))
+        .collect();
+    if parts.is_empty() {
+        "0 s".into()
+    } else {
+        parts.join(" ")
+    }
 }
 
 /// Gets what changed from one snapshot to the next, as JSON lines; everything, without one
@@ -988,9 +1394,9 @@ fn events(before: Option<&Snapshot>, s: &Snapshot, at: i64) -> Vec<String> {
         if before.is_none_or(|b| !b.items.contains(it)) {
             ev(
                 "alarm",
-                json!({"id": it.id, "label": it.label, "hour": it.hour, "minutes": it.minutes,
-                       "days": days(it.days), "next": it.next, "origin": it.origin,
-                       "snooze": it.snooze, "holders": holders(&it.holders)}),
+                json!({"name": it.label, "hour": it.hour, "minutes": it.minutes,
+                       "days": days(it.days), "next": it.next, "snooze": it.snooze,
+                       "holders": holders(&it.holders)}),
             );
         }
     }
@@ -998,8 +1404,8 @@ fn events(before: Option<&Snapshot>, s: &Snapshot, at: i64) -> Vec<String> {
         if before.is_none_or(|b| !b.timers.contains(t)) {
             ev(
                 "timer",
-                json!({"id": t.id, "label": t.label, "end": t.end, "left": t.left,
-                       "origin": t.origin, "holders": holders(&t.holders)}),
+                json!({"name": t.label, "length": t.length, "end": t.end, "left": t.left,
+                       "holders": holders(&t.holders)}),
             );
         }
     }
@@ -1009,14 +1415,18 @@ fn events(before: Option<&Snapshot>, s: &Snapshot, at: i64) -> Vec<String> {
             .iter()
             .filter(|i| !s.items.iter().any(|x| x.id == i.id))
         {
-            ev("alarm_gone", json!({"id": it.id}));
+            ev(
+                "alarm_gone",
+                json!({"name": it.label, "hour": it.hour, "minutes": it.minutes,
+                       "snooze": it.snooze}),
+            );
         }
         for t in b
             .timers
             .iter()
             .filter(|t| !s.timers.iter().any(|x| x.id == t.id))
         {
-            ev("timer_gone", json!({"id": t.id}));
+            ev("timer_gone", json!({"name": t.label, "length": t.length}));
         }
     }
     for text in s
@@ -1101,10 +1511,21 @@ fn render(s: &Snapshot, now: i64, here: &str) -> String {
     } else {
         format!("pinged {}, {}", clock(s.pinged), ago(now - s.pinged))
     };
+    const DAYS: [&str; 7] = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ];
+    let today = DAYS[items::weekday(zone().day(now)) as usize];
     let mut out = format!(
-        "{}  ·  syncing {}  ·  {pinged}\n\n",
+        "{}  ·  syncing {}  ·  {pinged}\nNow {} {today}\n\n",
         s.group,
-        if s.sync_on { "on" } else { "off" }
+        if s.sync_on { "on" } else { "off" },
+        &clock(now)[..5]
     );
     let w = s
         .devices
@@ -1146,30 +1567,36 @@ fn render(s: &Snapshot, now: i64, here: &str) -> String {
     if !s.items.is_empty() {
         out += "\nAlarms:\n";
         for it in &s.items {
-            let when = format!(
-                "{:02}:{:02} {}",
-                it.hour,
-                it.minutes,
-                if it.snooze {
-                    "snoozed".to_string()
-                } else {
-                    days(it.days)
-                }
-            );
-            out += &shared_line(&it.id, &it.label, &when, &it.origin, &it.holders);
+            let (what, next) = if it.snooze {
+                (
+                    format!("snoozed until {:02}:{:02}", it.hour, it.minutes),
+                    String::new(),
+                )
+            } else {
+                (
+                    format!("{:02}:{:02} {}", it.hour, it.minutes, days(it.days)),
+                    format!("next {}", when(zone(), now, it.next)),
+                )
+            };
+            out += &shared_line(&it.label, &what, &next, &it.holders);
         }
     }
     if !s.timers.is_empty() {
         out += "\nTimers:\n";
         for t in &s.timers {
-            let when = if t.end == 0 {
-                format!("paused, {} left", length(t.left))
+            let state = if t.end == 0 {
+                format!("paused, {} left", span(t.left))
             } else if t.end <= now {
                 "ringing".to_string()
             } else {
-                format!("rings {}", clock(t.end))
+                format!("{} left, rings {}", span(t.end - now), &clock(t.end)[..5])
             };
-            out += &shared_line(&t.id, &t.label, &when, &t.origin, &t.holders);
+            out += &shared_line(
+                &t.label,
+                &span(i64::from(t.length) * 1000),
+                &state,
+                &t.holders,
+            );
         }
     }
     for b in &s.banners {
@@ -1184,13 +1611,14 @@ fn render(s: &Snapshot, now: i64, here: &str) -> String {
     out
 }
 
-/// Gets one alarm or timer as `status` lists it: its id, label and time, whose it is, and who
-/// holds it.
-fn shared_line(id: &str, label: &str, when: &str, origin: &str, holders: &[HolderView]) -> String {
-    let label = if label.is_empty() {
-        String::new()
+/// Gets one alarm or timer as `status` lists it: its name, what it is, where it stands, and
+/// which devices hold it, for example
+/// `  "Pills"  08:00 daily  ·  next 08:00 tomorrow  ·  on Pixel 7 Pro ✓, Tab S9 ✓`.
+fn shared_line(name: &str, what: &str, state: &str, holders: &[HolderView]) -> String {
+    let name = if name.trim().is_empty() {
+        "(no name)".to_string()
     } else {
-        format!("  \"{label}\"")
+        format!("{name:?}")
     };
     let held: Vec<String> = holders
         .iter()
@@ -1201,21 +1629,13 @@ fn shared_line(id: &str, label: &str, when: &str, origin: &str, holders: &[Holde
             Holding::Not { .. } => format!("not on {}", h.name),
         })
         .collect();
-    let mut line = format!("  {id}  {when}{label}  from {origin}");
-    if !held.is_empty() {
-        line += &format!("  ·  {}", held.join(", "));
+    let mut line = format!("  {name}  {what}");
+    for part in [state.to_string(), held.join(", ")] {
+        if !part.is_empty() {
+            line += &format!("  ·  {part}");
+        }
     }
     line + "\n"
-}
-
-/// Gets a length of time as "4:12" or "1:04:12".
-fn length(ms: i64) -> String {
-    let s = (ms + 999) / 1000;
-    if s >= 3600 {
-        format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
-    } else {
-        format!("{}:{:02}", s / 60, s % 60)
-    }
 }
 
 /// Gets the local time of a time in milliseconds since 1970 as the command says it, from `now`:
@@ -1235,12 +1655,20 @@ fn when(zone: &Zone, now: i64, ms: i64) -> String {
 }
 
 /// Gets what the command says after disarming or deleting an alarm, from what each device that
-/// held it said since, for example "4e1: deleted; still armed in Clock on Pixel 7 Pro, Tab S9
-/// until 15:45 tomorrow (17:30 at the latest), or until Clock is opened there".
+/// held it said since, for example `alarm "Pills" 08:00 daily: deleted; still armed in Clock on
+/// Pixel 7 Pro, Tab S9 until 15:45 tomorrow (17:30 at the latest), or until Clock is opened
+/// there`.
 ///
+/// * `what` - How the alarm reads ([`alarm_text`]).
 /// * `done` - What was done: "disarmed" or "deleted".
 /// * `states` - Each device's name and what its Clock did, from [`Node::letting_go`].
-fn let_go_text(zone: &Zone, now: i64, id: &str, done: &str, states: &[(String, LetGo)]) -> String {
+fn let_go_text(
+    zone: &Zone,
+    now: i64,
+    what: &str,
+    done: &str,
+    states: &[(String, LetGo)],
+) -> String {
     let names = |want: &dyn Fn(&LetGo) -> bool| -> String {
         let n: Vec<&str> = states
             .iter()
@@ -1249,7 +1677,7 @@ fn let_go_text(zone: &Zone, now: i64, id: &str, done: &str, states: &[(String, L
             .collect();
         n.join(", ")
     };
-    let mut parts = vec![format!("{id}: {done}")];
+    let mut parts = vec![format!("{what}: {done}")];
     let mut part = |text: String, names: String| {
         if !names.is_empty() {
             parts.push(text.replace("{}", &names));
@@ -1365,8 +1793,8 @@ mod tests {
             ("Pixel 7 Pro", LetGo::Goes(Goes::Before(ring))),
         ]);
         assert_eq!(
-            let_go_text(&utc, now, "4e1", "deleted", &both),
-            "4e1: deleted; still armed in Clock on Galaxy Tab S9, Pixel 7 Pro until 15:45 \
+            let_go_text(&utc, now, "alarm \"Bins\" 17:45 once", "deleted", &both),
+            "alarm \"Bins\" 17:45 once: deleted; still armed in Clock on Galaxy Tab S9, Pixel 7 Pro until 15:45 \
              tomorrow (17:30 at the latest), or until Clock is opened there"
         );
         let soon = now + 3_600_000;
@@ -1378,14 +1806,14 @@ mod tests {
             ("Watch", LetGo::Goes(Goes::Open)),
         ]);
         assert_eq!(
-            let_go_text(&utc, now, "k7q", "disarmed", &mixed),
-            "k7q: disarmed; taken out of Clock on Tab S9; switched off on Pixel 7 Pro; still armed \
+            let_go_text(&utc, now, "alarm 07:00 daily", "disarmed", &mixed),
+            "alarm 07:00 daily: disarmed; taken out of Clock on Tab S9; switched off on Pixel 7 Pro; still armed \
              in Clock on Tablet until 19:07 at the latest, or until Clock is opened there; still \
              armed in Clock on Watch until Clock is opened there; no answer yet from Old phone"
         );
         assert_eq!(
-            let_go_text(&utc, now, "k7q", "deleted", &[]),
-            "k7q: deleted"
+            let_go_text(&utc, now, "alarm 07:00 daily", "deleted", &[]),
+            "alarm 07:00 daily: deleted"
         );
     }
 
@@ -1424,29 +1852,30 @@ mod tests {
     fn reads_every_value_as_given_whatever_it_looks_like() {
         let read =
             |words: &[&str]| read_line(&words.iter().map(ToString::to_string).collect::<Vec<_>>());
-        let line = read(&["alarm", "--label", "--device", "--days", "mon-fri", "06:45"]).unwrap();
+        let line = read(&["alarm", "--name", "--device", "--days", "mon-fri", "06:45"]).unwrap();
         assert_eq!(line.verb.as_deref(), Some("alarm"));
         assert_eq!(line.arg.as_deref(), Some("06:45"));
         assert_eq!(
-            line.opts.get("--label").map(String::as_str),
+            line.opts.get("--name").map(String::as_str),
             Some("--device")
         );
         assert_eq!(line.opts.get("--days").map(String::as_str), Some("mon-fri"));
         assert_eq!(line.opts.get("--device"), None);
-        let line = read(&["on", "--", "--label"]).unwrap();
-        assert_eq!(line.arg.as_deref(), Some("--label"));
-        assert_eq!(line.opts.get("--label"), None);
+        let line = read(&["on", "--", "--name"]).unwrap();
+        assert_eq!(line.arg.as_deref(), Some("--name"));
+        assert_eq!(line.opts.get("--name"), None);
         assert_eq!(
-            read(&["status", "--label"]),
+            read(&["status", "--name"]),
             None,
             "an option without its value"
         );
+        assert_eq!(read(&["alarm", "07:00", "--label", "x"]), None, "gone");
         assert_eq!(
             read(&["status", "--colour", "red"]),
             None,
             "an unknown option"
         );
-        assert_eq!(read(&["on", "k7q", "hu0"]), None, "two arguments");
+        assert_eq!(read(&["on", "Pills", "Gym"]), None, "two arguments");
         let line = read(&["group", "--", "Upstairs"]).unwrap();
         assert_eq!(
             (line.verb.as_deref(), line.arg.as_deref()),
@@ -1456,25 +1885,98 @@ mod tests {
 
     #[test]
     fn reads_times_days_and_lengths_as_people_write_them() {
-        assert_eq!(parse_time("06:45"), Some((6, 45)));
-        assert_eq!(parse_time("6:05"), Some((6, 5)));
-        assert_eq!(parse_time("24:00"), None);
-        assert_eq!(parse_time("6.45"), None);
-        assert_eq!(parse_days("mon-fri"), Some(0x1f));
-        assert_eq!(parse_days("Sat-Mon"), Some(0x61));
-        assert_eq!(parse_days("mon,wed,fri"), Some(0x15));
-        assert_eq!(parse_days("weekends"), Some(0x60));
-        assert_eq!(parse_days("daily"), Some(0x7f));
-        assert_eq!(parse_days("someday"), None);
-        assert_eq!(parse_length("10m"), Some(600));
-        assert_eq!(parse_length("1h30m"), Some(5_400));
-        assert_eq!(parse_length("90s"), Some(90));
-        assert_eq!(parse_length("25:00"), Some(1_500));
-        assert_eq!(parse_length("1:30:00"), Some(5_400));
-        assert_eq!(parse_length("10"), None);
-        assert_eq!(parse_length("25h"), None);
+        for (t, hm) in [
+            ("06:45", Some((6, 45))),
+            ("6:05", Some((6, 5))),
+            ("06:45:00", Some((6, 45))),
+            ("6:45 am", Some((6, 45))),
+            ("6:45PM", Some((18, 45))),
+            ("7 p.m.", Some((19, 0))),
+            ("12 am", Some((0, 0))),
+            ("12:30 pm", Some((12, 30))),
+            ("24:00", None),
+            ("6.45", None),
+            ("6:5", None),
+            ("13 pm", None),
+            ("06:45:30", None),
+            ("7", None),
+        ] {
+            assert_eq!(parse_time(t), hm, "{t:?}");
+        }
+        for (d, days) in [
+            ("mon-fri", Some(Days::On(0x1f))),
+            ("Sat-Mon", Some(Days::On(0x61))),
+            ("mon,wed,fri", Some(Days::On(0x15))),
+            ("mon to fri", Some(Days::On(0x1f))),
+            ("tuesdays and thursdays", Some(Days::On(0x0a))),
+            ("mon wed", Some(Days::On(0x05))),
+            ("weekends", Some(Days::On(0x60))),
+            ("every weekday", Some(Days::On(0x1f))),
+            ("daily", Some(Days::On(0x7f))),
+            ("once", Some(Days::Once)),
+            ("Tomorrow", Some(Days::Tomorrow)),
+            ("today", Some(Days::Today)),
+            ("someday", None),
+            ("monkey", None),
+        ] {
+            assert_eq!(parse_days(d), days, "{d:?}");
+        }
+        for (l, secs) in [
+            ("10m", Some(600)),
+            ("1h30m", Some(5_400)),
+            ("90s", Some(90)),
+            ("10 min", Some(600)),
+            ("1 hour 30 minutes", Some(5_400)),
+            ("1 h 30 min", Some(5_400)),
+            ("2 minutes and 30 seconds", Some(150)),
+            ("25:00", Some(1_500)),
+            ("1:30:00", Some(5_400)),
+            ("10", None),
+            ("25h", None),
+            ("10 parsecs", None),
+        ] {
+            assert_eq!(parse_length(l), secs, "{l:?}");
+        }
         assert_eq!(days(0x1f), "mon,tue,wed,thu,fri");
         assert_eq!(days(ONCE), "once");
+        assert_eq!(span(372_000), "6 min 12 s");
+        assert_eq!(span(5_400_000), "1 h 30 min");
+        assert_eq!(span(44_100), "45 s");
+    }
+
+    #[test]
+    fn names_that_read_as_times_lengths_or_days_are_refused() {
+        for bad in [
+            "7:30",
+            "7pm",
+            "10m",
+            "tomorrow",
+            "Pills ·",
+            &"a".repeat(101),
+        ] {
+            assert!(check_name(bad).is_err(), "{bad:?}");
+        }
+        for good in ["", "Pills", "Wake up 😀", "Monday gym", &"a".repeat(100)] {
+            assert!(check_name(good).is_ok(), "{good:?}");
+        }
+        assert_eq!(
+            alarm_text("Pills", 8, 0, 0x7f),
+            "alarm \"Pills\" 08:00 daily"
+        );
+        assert_eq!(
+            alarm_text("", 7, 0, 0x1f),
+            "alarm 07:00 mon,tue,wed,thu,fri"
+        );
+        assert_eq!(timer_text("", 600), "timer 10 min");
+        let w = |c, w: &str| Target::word(c, w);
+        assert_eq!(w(Change::Off, "07:00").at.as_deref(), Some("07:00"));
+        assert_eq!(w(Change::Off, "Pills").name.as_deref(), Some("Pills"));
+        assert_eq!(w(Change::Cancel, "10m").at.as_deref(), Some("10m"));
+        assert_eq!(
+            w(Change::Cancel, "07:00").at.as_deref(),
+            Some("07:00"),
+            "25:00 is a length"
+        );
     }
 
     fn snapshot() -> Snapshot {
@@ -1533,6 +2035,45 @@ mod tests {
         assert_eq!(
             quiet,
             vec![r#"{"at":4,"device":"Pixel 7 Pro","event":"quiet"}"#]
+        );
+        // Alarms and timers go by their names, never by their keys.
+        let mut c = a.clone();
+        c.items.push(alarm_sync_core::node::ItemView {
+            id: items::alarm_key("Pills", 8, 0),
+            label: "Pills".into(),
+            hour: 8,
+            minutes: 0,
+            days: 0x7f,
+            next: 9,
+            origin: "kaylee".into(),
+            mine: true,
+            holders: vec![],
+            snooze: false,
+        });
+        c.timers.push(alarm_sync_core::node::TimerView {
+            id: timers::timer_key("", 600),
+            label: String::new(),
+            length: 600,
+            end: 10,
+            left: 0,
+            origin: "kaylee".into(),
+            mine: true,
+            holders: vec![],
+        });
+        let set = events(Some(&a), &c, 5);
+        assert_eq!(
+            set,
+            vec![
+                r#"{"at":5,"days":"daily","event":"alarm","holders":{},"hour":8,"minutes":0,"name":"Pills","next":9,"snooze":false}"#,
+                r#"{"at":5,"end":10,"event":"timer","holders":{},"left":0,"length":600,"name":""}"#,
+            ]
+        );
+        assert_eq!(
+            events(Some(&c), &a, 6),
+            vec![
+                r#"{"at":6,"event":"alarm_gone","hour":8,"minutes":0,"name":"Pills","snooze":false}"#,
+                r#"{"at":6,"event":"timer_gone","length":600,"name":""}"#,
+            ]
         );
     }
 }

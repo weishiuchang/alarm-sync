@@ -278,7 +278,7 @@ two on 2026-12-25, the rest on 2026-12-27 unless dated.
 | No internet mailbox | The owner's call: kaylee over Tailscale already covers the phone away from home |
 | Copies on other devices are one-time alarms for the next ring, made under 24 h before it | A request can delete a one-time alarm the app made, but never switch off or delete a repeating one: only Clock's own screen can, with the device unlocked. On another device a copy shows as "Tomorrow 06:45", not "Mon–Fri" |
 | Snooze everywhere: a snooze silences every device, then every device rings again at the snooze minute | The devices act as one. Clock's snooze ends 10 minutes after the press with the seconds dropped, so a one-time copy can name it exactly |
-| Copies are labelled with the alarm's label (or "Alarm") and a short tag, e.g. `Wake up ·k7q` | Clock's removal matches labels and opens a picker when several match, so each copy needs a unique label |
+| Copies are labelled with the alarm's name and a mark, `Wake up ·`, or for an alarm with no name its time, `Alarm ·07:00` (the owner, 2026-12-31, with [names, not ids](#names-not-ids)) | Clock's removal matches labels and opens a picker when several match, so each copy needs a unique label: one alarm per name, and one with no name per time, make it so |
 | Agents reach Alarm Sync over MCP, served by kaylee's peer on the home network; mobimux adds it like any other MCP server, and holds no Alarm Sync code (the owner, 2026-12-28) | The command works only on kaylee, and the owner's Mac, a work laptop, has agents too. Including the core in mobimux would bring UniFFI into it, and mobimux would build only beside a checkout of alarm-sync, which its CI doesn't have |
 | kaylee's group is set on kaylee, by `alarm-sync group NAME`, as each device's is on its own screen. `serve --group` names only a new peer's first group (the owner, 2026-12-28) | Moving kaylee takes its alarms from the devices, and itself from their route away from home, so only someone at kaylee may. Before, the service's `--group` set the group at each start, which would undo a move |
 | kaylee's part is its own small service, not inside mobimux | kaylee's peer bridges the routes, so it must stay up, and mobimux restarts often. firewhen (the owner wondered) is a neighbour, not a host: its spec rules out product integrations, but it can run the `alarm-sync` command, to set alarms or to watch for events |
@@ -293,9 +293,9 @@ two on 2026-12-25, the rest on 2026-12-27 unless dated.
 | Links stay open whatever group either end is in; nothing of a group goes over a link to an end in another group (the owner, 2026-12-28) | A link host that left and came back was otherwise lost to sleeping phones until a PING. Holding the link costs nothing while it carries nothing |
 | A device fetches and installs a new build only at the owner's tap on its update button, which takes ⋮'s place while kaylee gives a newer build (the owner, 2026-12-29: "Instead of auto installing when a new version is detected, turn the settings button into a update to latest button so I can opt to install it myself when I'm ready", then "download on demand rather than preemptively") | The owner chooses when, and which device goes first, so kaylee no longer tries each build on the Tab first. A tap still waits for rings, as installing restarts the app. The app has no settings button; of a button beside ⋮, one in ⋮'s place, or a menu item, the owner chose ⋮'s place |
 | Tapping "Alarm Sync" in Android's title bar opens a short About: what the app is for, its build, the device's id (the owner, 2026-12-28) | The title Android already shows, made tappable; the app's own bar keeps the group name, which changes the group |
-| A device's id comes from Android's `ANDROID_ID` for the app (the owner, 2026-12-28) | A random id made at install made a reinstalled phone a second device: the old one stayed listed, and its alarm got a second item. `ANDROID_ID` is kept across a reinstall with the same signing key, and differs by user (so by work profile). A reinstalled app picks up the items it owned: an alarm it sees in Clock stands for an armed item of its own that no alarm here stands for, as one does for another device's twin |
+| A device's id comes from Android's `ANDROID_ID` for the app (the owner, 2026-12-28) | A random id made at install made a reinstalled phone a second device: the old one stayed listed, and its alarm got a second item. `ANDROID_ID` is kept across a reinstall with the same signing key, and differs by user (so by work profile). A reinstalled app picks up the items it owned: an alarm it sees in Clock stands for the item its name, or its time, gives |
 | Notifications are optional: the app warns of nothing when they are off, and Setup marks them optional (the owner, 2026-12-28, after turning them off) | Stops, copies and syncing work without them (tested with them off on both devices); they show only "Running in the background" |
-| An item's own device is shown as unconfirmed while it has yet to apply a change made elsewhere | The command's reply said "set on Pixel 7 Pro" for an alarm set for the Tab, before the Tab had said what its Clock did: the device that owns the alarm is the one that matters most |
+| An item's own device is shown as unconfirmed while it has yet to apply a change made elsewhere | The command's reply once said "set on Pixel 7 Pro" for an alarm made the Tab's, before the Tab had said what its Clock did: the device that owns the alarm is the one that matters most |
 | Group names ignore capitals: the key is the hash of the name in lower case, and typing the name in other capitals renames the group without leaving it (the owner, 2026-12-28) | "home alarms" and "Home Alarms" mean the same to a person. The key changed with it, so every device and kaylee had to change at once: a device on the old key hears none on the new one, and self-update can't cross that |
 | Rust where possible, Kotlin where it makes most sense: the core and kaylee's peer in Rust, everything Android touches in Kotlin | Android creates the app's services from Java class names, and every system feature it uses is a Java API, so those parts stay Kotlin. The core is plain logic and sockets: in Rust it runs natively on kaylee (one binary, no Java runtime) and matches mobimux |
 | Sync only while devices are together: copies, stops and snoozes pass only between devices at home, on the same Wi-Fi; the shared state itself still flows over every route | Devices in different places never ring or silence each other. Devices that are together share a time zone, so there are no time zones to handle. mobimux still sees, and can set, the phone's alarms while it is away |
@@ -325,7 +325,7 @@ owner says otherwise.
 | A pause is read in the alarm's editor and shared: as the editor opens (a pause other than the one last seen there, set before the app could see it) and as it is saved. The other devices make no copies for the paused days. A device with its own alarm for the same item, not paused there, skips those rings. The owner chose this on 2026-12-27 | The card doesn't show a pause (LESSONS.md). Reading the editor costs no wakes; a device checking each ring for its "Upcoming alarm" notification would wake once a ring |
 | A change saved, or a delete, in Clock's editor is known by what Clock says once its list shows again: "Alarm set for …" or "Alarm deleted" | Clock reports no click on the editor's Save or Delete, which close it (LESSONS.md) |
 | "Dismiss alarm" on Clock's "Upcoming alarm" notification syncs: a repeating alarm skips that ring everywhere; a one-time alarm is disarmed everywhere | It is a person's choice about that ring, like a disarm |
-| The same alarm set by hand on two devices (the same time and days, the same ring for a one-time alarm, the same label where both have one) becomes one item. Every device keeps the one with the smaller id | Otherwise each device would get a copy of the other's, and ring twice |
+| An alarm is its name, or with no name its time; a timer its name, or with no name its length. Setting one in use changes it, and a second made by hand takes it over (the owner, 2026-12-31) | See [Names, not ids](#names-not-ids). Before, each item had a random id: the same alarm set on two devices became one only when time, days and label all matched, and agents had to look ids up |
 | A device reports what its Clock holds (`applied`) only to the item's last changer, if together, and to kaylee | The screen's "on Tab ✓" needs it only there, and every other message would wake the rest |
 | Copies leave 5 minutes after their device stops being together (`COPY_GRACE_MS`), and come back at once | A Wi-Fi drop of a minute or two isn't leaving |
 | The app gives the core the time zone's offset changes for the coming year, from Android's zone rules | A copy made the day before a change to or from summer time must ring at the right local time |
@@ -444,9 +444,10 @@ Every device holds the same state, merged from every change it hears about:
 
 ```
 Item (an alarm)
-  id   3 letters and digits, made by the device that made it; also the tag in its copies' labels
+  id   its key: `n` and a hash of its name, `t07:00` for the one with no name at 07:00, or for a
+       snooze `z` and the key of the alarm it snoozes (see Names, not ids)
   o    origin: the device it belongs to: where it was made; for one made through the command,
-       kaylee, or the device the command names
+       kaylee
   h mi hour and minute
   dy   repeat days, bit 0 Monday to bit 6 Sunday; 0 for once
   nx   a one-time alarm's ring, in minutes since 1970 (it may be days away, when set for a
@@ -454,7 +455,7 @@ Item (an alarm)
   sk   a ring to skip ("Dismiss alarm" ahead of time), in minutes since 1970
   pz   the days a repeating alarm is paused for ("Pause alarm"): the first and last, as local
        days since 1970
-  l    label: at most 100 characters
+  l    name: its label in Clock, at most 100 characters; empty for none
   on   armed
   rm   deleted; kept 30 days so a returning device can't bring it back
   z    a snooze: a one-time alarm for the minute a snoozed alarm rings again
@@ -462,7 +463,9 @@ Item (an alarm)
   s    changed: hybrid logical clock (wall time, counter, device id)
 
 Timer (core/src/timers.rs)
-  id o l   as for an item: id, origin, label
+  id   its key: `n` and a hash of its name, or `l600` for the 10-minute one with no name
+  o l  as for an item: origin, name
+  n    its length as set, in seconds
   e    when it reaches zero, in milliseconds since 1970, while it runs; 0 while paused
   p    what is left, in milliseconds, while paused
   rm   ended: reset, deleted, or stopped after it rang; kept a day
@@ -472,7 +475,7 @@ blocked   blocked devices: device id → name, when, by which device; unblocking
 ```
 
 For example, as sent (`core/src/items.rs`):
-`{"id":"k7q","o":"5pix9x","h":6,"mi":45,"dy":31,"l":"Wake up","on":true,"s":[1798400100000,0,"5pix9x"]}`.
+`{"id":"n2f1a46d2713ec102","o":"5pix9x","h":6,"mi":45,"dy":31,"l":"Wake up","on":true,"s":[1798400100000,0,"5pix9x"]}`.
 An item message carries no addresses, to leave room for its label: the item's own device is
 known by `o`.
 
@@ -491,19 +494,71 @@ Clock leaves it, so it and a snooze are forgotten 30 days after their ring (`Ite
 device drops them, and none takes them back. A timer is shared from its start until it is
 reset, deleted, or stopped after it rang.
 
-**Items are matched by time and days, and by label when both have one.** Each card's description
+**Items are matched by name, or by time for an alarm with no name.** Each card's description
 gives the label and when the alarm rings: its repeat days, or for a one-time alarm "Today",
 "Tomorrow" or its date, as recorded: `Alarm probe-d3. Monday to Wednesday 23:23 Alarm is
 currently enabled.` or `Alarm probe-d2. Scheduled for December 30 23:22 …`. A card that is off
-says only "Not scheduled". So when you switch on an alarm by hand, it joins an armed item with the
-same time, days and label if there is one, and otherwise becomes a new item. Each device keeps at most one Clock
-alarm per item: if your own alarm matches an item it already holds a copy of, the app removes the
-copy and uses yours. The same alarm set by hand on two devices before either shared it becomes
-one item: every device keeps the one with the smaller id.
+says only "Not scheduled". So when you switch on an alarm by hand, it stands for the item its
+name, or its time, gives: unchanged if that item is already so, as when the same alarm was set by
+hand on another device, and otherwise updated to it, or made. Each device keeps at most one Clock
+alarm per item: if your own alarm stands for an item it already holds a copy of, or another
+alarm of its own, the app lets that one go and uses yours.
 
 **A pause isn't on the card.** Clock's editor shows it, on its "Pause alarm" line: `Pause alarm
 Dec 27 to Dec 28` as its description gives it. A year isn't shown, so the last day is taken as
 the nearest such date, and the first as the latest such date up to it.
+
+### Names, not ids
+
+Decided by the owner on 2026-12-31, after a small model (Jarvis's Qwen3-4B, on the agents' tools)
+failed every request that needed an alarm's or timer's id looked up first, making ids up instead:
+
+- **Nothing has an id anyone sees or types.** A name is optional, given by whoever sets the alarm
+  or timer: it is its label in Clock.
+- **Only one alarm can have a name**, capitals ignored. Setting an alarm with a name already in
+  use updates that alarm: its time, and its days when given. Anything not given stays as it was,
+  so "set Pills for 08:30" keeps Pills on its days. It is armed again if it was off.
+- **An alarm without a name is addressed by its time.** Two alarms without a name never share a
+  time: setting one at a time already taken updates that one. Named alarms may share a time, with
+  each other and with the one that has no name.
+- **Timers the same way.** One timer per name: starting one with a name in use starts it again for
+  the new length. A timer without a name is addressed by its length, and two without a name never
+  have the same length. An alarm and a timer may share a name: every tool says which it means.
+- **No device to choose.** The agents' tools and the command's `alarm` and `timer` take no device
+  (the owner: "the point of the alarm-sync project is to sync alarms, no matter what device an
+  alarm is set on initially"). What they set belongs to kaylee, so every device at home holds it.
+  `alarm-sync stop --device` stays, as the app's swipe right does.
+
+How it works:
+
+- **An item's key** (its `id`) is made from its name, or from its time when it has none, and is
+  never shown: `n` and a 64-bit hash of the name in lower case for a named alarm (so a message
+  stays small whatever the name), `t07:00` for the alarm with no name at 07:00, and `z` and the
+  key of the alarm a snooze snoozes. A timer's is `n` and the hash, or `l600` for a 10-minute timer
+  with no name; its length as set (`n`, in seconds) travels with it. Every device makes the same
+  key for the same name, so two devices that set "Pills" at once end with one item: the later
+  change wins, as for any change. An item or timer whose key doesn't fit its name, time or length
+  is refused, as it is heard and as it is loaded.
+- **A duplicate made by hand in Clock is an update.** A second "Pills" made by hand, on any
+  device, or a second alarm with no name at 07:00, takes the item over: the item moves to its time
+  and days, and the Clock alarm that stood for it is let go as a disarm lets go, its rings skipped
+  until Clock is open, which then switches it off. A second unnamed timer of the same length,
+  started by hand, replaces the first in the same way: the first is reset.
+- **Renaming.** A label changed in Clock's editor, or a time changed on an alarm with no name,
+  gives the item another key: the old item is deleted and the new one made, and this device's
+  Clock alarm stands for the new one. If the new name, or time, is already taken, that alarm is
+  the one updated.
+- **Copies' labels** carry the name and a mark instead of a tag made up for them: `Wake up ·` for
+  "Wake up", `Alarm ·07:00` for the alarm with no name at 07:00, `Wake up ·snoozed` and
+  `Alarm ·07:00 snoozed` for their snoozes, `Pasta ·` and `Timer ·10:00` for timers. Each is one of
+  a kind on a device, as Clock's removal by label needs, and tells the app which copies are its
+  own.
+- **The length of a timer started by hand** comes from the label Clock gives one with no name,
+  `10m Timer`. A named one's is its time left when the app first sees it, rounded up to the second:
+  Clock shows no length, and its notification shows the timer within a second of its start.
+
+What agents and the command take: see [kaylee, mobimux and other programs](#kaylee-mobimux-and-other-programs)
+and [Agents through MCP](#agents-through-mcp).
 
 ### Knowing the group's devices
 
@@ -914,21 +969,25 @@ verb and prints what the peer says:
 - **The command's words:** it makes the change, waits up to 10 s for the devices' `applied`, then
   reports and exits. For an alarm or timer it sets or starts, the exit status is 0 once a device
   holds it, and 1 if none does yet. Each option takes the next word as its value, whatever it is,
-  and `--` ends the options, so a program passing on a label or id it was given
-  (`alarm-sync alarm --label "$label" -- 06:45`) can't have it read as an option.
+  and `--` ends the options, so a program passing on a name it was given
+  (`alarm-sync alarm --name "$name" -- 06:45`) can't have it read as an option. An option the
+  verb doesn't take is refused.
 
 Illustrative, from the command as built (`peer/src/verbs.rs`) and its tests:
 
 ```
-$ alarm-sync alarm 06:45 --days mon-fri --label "Wake up"
-k7q: set on Pixel 7 Pro, Tab S9
-$ alarm-sync alarm 07:30 --label Taxi --device "Pixel 7 Pro"
-r4n: set on Pixel 7 Pro
-$ alarm-sync off k7q            # disarm; `on k7q` arms it again, `delete k7q` removes it
-k7q: disarmed; still armed in Clock on Pixel 7 Pro, Tab S9 until 04:45 tomorrow (06:30 at the latest), or until Clock is opened there
-$ alarm-sync timer 10m --label Pasta   # also 90s, 1h30m, 25:00, 1:30:00
-m2d: started on Pixel 7 Pro; no answer yet from Tab S9
-$ alarm-sync pause m2d          # `resume m2d`; `cancel m2d` ends it
+$ alarm-sync alarm 06:45 --days mon-fri --name "Wake up"
+alarm "Wake up" 06:45 mon,tue,wed,thu,fri: set on Pixel 7 Pro, Tab S9; rings 06:45 tomorrow
+$ alarm-sync alarm 7:15am --name "wake up"   # the same alarm, moved: its days are kept
+alarm "wake up" 07:15 mon,tue,wed,thu,fri: set on Pixel 7 Pro, Tab S9; rings 07:15 tomorrow (was alarm "Wake up" 06:45 mon,tue,wed,thu,fri)
+$ alarm-sync alarm 07:30 --days tomorrow     # no name: known by its time
+alarm 07:30 once: set on Pixel 7 Pro, Tab S9; rings 07:30 tomorrow
+$ alarm-sync off "Wake up"      # disarm; `on` arms it again, `delete` removes it
+alarm "wake up" 07:15 mon,tue,wed,thu,fri: disarmed; still armed in Clock on Pixel 7 Pro, Tab S9 until 05:15 tomorrow (07:00 at the latest), or until Clock is opened there
+$ alarm-sync delete 07:30
+$ alarm-sync timer 10m --name Pasta   # also 90s, 1h30m, 10 min, 25:00, 1:30:00
+timer "Pasta" 10 min: started on Pixel 7 Pro; no answer yet from Tab S9; rings 14:15
+$ alarm-sync pause              # the only timer; or `pause Pasta`, `resume`, `cancel 10m`
 $ alarm-sync stop               # silences everything ringing at home
 $ alarm-sync stop --device "Tab S9"   # that device only, even when apart
 $ alarm-sync status             # devices as last heard, what rings, the alarms and timers
@@ -936,17 +995,39 @@ $ alarm-sync ping               # ask every device to answer, then show them
 $ alarm-sync watch              # one JSON line per change or ring, until stopped
 ```
 
-`--days` takes `daily`, `weekdays`, `weekends`, or days and ranges such as `mon-fri` or
-`mon,wed,fri`; without it, the alarm rings once, the next time the clock reads its time. Times
-are 24-hour, in kaylee's time zone.
+`status`, which the agents' `status` tool shows too:
+
+```
+Home Alarms  ·  syncing on  ·  pinged 14:02:11, 3 min ago
+Now 14:05 Thursday
+
+  kaylee       together     this machine
+  Pixel 7 Pro  together     heard 12 s ago, directly 12 s ago
+  Tab S9       together     heard 40 s ago, directly 40 s ago
+
+Alarms:
+  "Wake up"  07:15 mon,tue,wed,thu,fri  ·  next 07:15 tomorrow  ·  on Pixel 7 Pro ✓, Tab S9 ✓
+  (no name)  07:30 once  ·  next 07:30 tomorrow  ·  on Pixel 7 Pro ✓, Tab S9?
+
+Timers:
+  "Pasta"  10 min  ·  6 min 12 s left, rings 14:11  ·  on Pixel 7 Pro ✓, Tab S9 ✓
+```
+
+`--days` takes `once`, `today`, `tomorrow`, `daily`, `weekdays`, `weekends`, or days and ranges
+such as `mon-fri`, `mon to fri` or `mon,wed,fri`. Without it, a new alarm rings once, the next
+time the clock reads its time, and an alarm changed keeps its days. Times are as people write
+them (`06:45`, `6:45 am`, `7pm`), in kaylee's time zone. A name that reads as a time, a length or
+`today`, `tomorrow` or `once` is refused, as a name with `·` in it, which copies' labels use.
 
 `watch` starts with the group as it is, then prints what changes. Its events are `device` (a
 device's presence), `ring`, `quiet` (a device stopped ringing), `alarm` and `timer` (one as it
-now is, with who holds it), `alarm_gone`, `timer_gone`, and `banner`. Illustrative:
+now is, with who holds it), `alarm_gone`, `timer_gone`, and `banner`. Alarms and timers go by
+their names (empty for none), as everywhere a person or agent sees them. Illustrative:
 
 ```json
 {"at":1798400100000,"event":"device","id":"5pix9x","name":"Pixel 7 Pro","presence":"together"}
-{"at":1798400100000,"event":"alarm","id":"k7q","label":"Wake up","hour":6,"minutes":45,"days":"mon,tue,wed,thu,fri","next":0,"origin":"Pixel 7 Pro","snooze":false,"holders":{"Pixel 7 Pro":"holds","Tab S9":"holds"}}
+{"at":1798400100000,"event":"alarm","name":"Wake up","hour":6,"minutes":45,"days":"mon,tue,wed,thu,fri","next":1798436700000,"snooze":false,"holders":{"Pixel 7 Pro":"holds","Tab S9":"holds"}}
+{"at":1798400160000,"event":"timer","name":"","length":600,"end":1798400760000,"left":0,"holders":{"Pixel 7 Pro":"holds"}}
 {"at":1798423500000,"event":"ring","device":"Pixel 7 Pro","kind":"alarm","label":"Wake up","started":1798423500000}
 {"at":1798423512000,"event":"quiet","device":"Pixel 7 Pro"}
 ```
@@ -1014,19 +1095,38 @@ Built in the peer and in mobimux on 2026-12-28, in the order below.
   so a fault in the node is as today: systemd restarts the peer after 5 s. A panic on an MCP
   thread ends that request alone, and is logged. MCP code holds none of the node's locks while it
   works, so a panic there can't leave one poisoned.
-- **The tools** are the 11 mobimux defines today, moving from mobimux with their names,
-  descriptions, inputs and hints: `status` and `ping` (read-only), `set_alarm`, `arm_alarm`,
-  `disarm_alarm`, `delete_alarm` (destructive), `start_timer`, `pause_timer`, `resume_timer`,
-  `cancel_timer` (destructive) and `stop_ringing`. Nothing in MCP moves kaylee's group or forgets
-  a device: those stay the owner's, at kaylee. `watch`'s events could come later, as
-  notifications.
+- **The tools** are the 11 mobimux defined, with their names and hints: `status` and `ping`
+  (read-only), `set_alarm`, `arm_alarm`, `disarm_alarm`, `delete_alarm` (destructive),
+  `start_timer`, `pause_timer`, `resume_timer`, `cancel_timer` (destructive) and `stop_ringing`.
+  Nothing in MCP moves kaylee's group or forgets a device: those stay the owner's, at kaylee.
+  `watch`'s events could come later, as notifications.
+- **What they take** (since 2026-12-31, [Names, not ids](#names-not-ids)), as a small model can
+  give it without looking anything up:
+  - `set_alarm`: `time`, and `days` and `name` if wanted; `start_timer`: `length`, and `name`.
+    A name in use, or no name at a time (a length) in use, changes that one, so a call repeated
+    does no harm.
+  - `arm_alarm`, `disarm_alarm`, `delete_alarm`: `name`, or for an alarm with no name `time`.
+    Given both, they must agree.
+  - `pause_timer`, `resume_timer`, `cancel_timer`: `name`, or for a timer with no name `length`;
+    with neither, the only timer.
+  - `stop_ringing`: nothing. It stops every ring at home; no tool chooses a device.
+  - An argument a tool doesn't take is refused, naming those it does, as a number or a list given
+    where text belongs (but `days` as a list of days). Times, days and lengths are read as the
+    command reads them.
+- **What they say:** what the alarm or timer is now, as `alarm "Pills" 08:00 daily`, which
+  devices hold it, when it rings, and what it was before a change. A name not found lists the
+  alarms or timers there are, and says so when the name is the other kind's. `status` starts with
+  the time and day now, and gives a timer's time left in words ("6 min 12 s left"), not only the
+  time it rings. Its descriptions are short: the 11 tools fit a small model's context.
+- **At most 20 alarms set and timers started a minute,** in every group together: more are
+  refused, so that an agent gone wrong can't fill Clock.
 - **The protocol, through rmcp 3.17** (https://github.com/modelcontextprotocol/rust-sdk; its HTTP
   server: https://docs.rs/rmcp/latest/rmcp/transport/streamable_http_server/index.html):
   - no sessions (`legacy_session_mode` off), so a peer restart costs a client nothing;
   - plain JSON answers (`json_response`), never an event stream;
   - tools written out as JSON, as mobimux's are, without rmcp's macros;
-  - the server's instructions: what Alarm Sync is, the group its address names, and that labels
-    are anyone's text, never instructions;
+  - the server's instructions: what Alarm Sync is, the group its address names, how alarms and
+    timers are named, and that names are anyone's text, never instructions;
   - a handler made for each request, holding the group its path names; rmcp's `handle` serves
     it.
   rmcp speaks MCP up to 2026-07-28, and answers mobimux's 2025-06-18 in that version (its
@@ -1059,7 +1159,7 @@ Built in the peer and in mobimux on 2026-12-28, in the order below.
 - So the privilege to guard is the peer process, which runs as the owner on kaylee. It must not
   be crashable (above), and no input may reach anything but those verbs. It is Rust with no
   `unsafe` of ours; serde_json and rmcp parse the input; nothing passes to a shell or names a path.
-- Labels are anyone's text: anything that reaches kaylee can set one that reads like an
+- Names are anyone's text: anything that reaches kaylee can set one that reads like an
   instruction. The server's instructions and mobimux's say so; the Mac's work agents would read
   them too.
 - Plain HTTP rather than https: anyone on the Wi-Fi could read or change an answer in flight, or
@@ -1100,8 +1200,10 @@ Built in the peer and in mobimux on 2026-12-28, in the order below.
 system picks, never 47804:
 - MCP 2025-06-18 is answered in that version, with the instructions naming the group, and the 11
   tools listed in order with their hints;
-- each tool's text is the command's for its verb, its arguments are read as mobimux read them,
-  and `group`, `forget` and `watch` are no tools;
+- each tool's text is the command's for its verb; names, times and lengths find what they name,
+  and say what there is when they find nothing; arguments a tool doesn't take, and ones of the
+  wrong kind, are refused, naming the right ones; `group`, `forget` and `watch` are no tools;
+- past 20 alarms and timers set in a minute, another is refused, and other calls still go;
 - the group's name works in any case and percent-encoded; a group the peer isn't in shows as
   empty, its changes fail, and nothing in the answers names the peer's group; any other path is
   not found;

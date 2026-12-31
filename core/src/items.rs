@@ -17,10 +17,15 @@
 //! alarm), so an item is whole from the moment its card is seen. Only a pause isn't on the card:
 //! it is read in the alarm's editor.
 //!
+//! An item's key is made from its name, or from its time when it has none ([`alarm_key`]), so
+//! that only one alarm has a name, two alarms with no name never share a time, and every device
+//! makes the same key for the same alarm. A person's own alarm in Clock that takes a key already
+//! in use updates that item.
+//!
 //! Illustrative, an item as it travels: the Pixel's "Wake up", Monday to Friday at 06:45:
 //!
 //! ```json
-//! {"id":"k7q","o":"5pix9x","h":6,"mi":45,"dy":31,"l":"Wake up","on":true,"s":[1798400100000,0,"5pix9x"]}
+//! {"id":"n2f1a46d2713ec102","o":"5pix9x","h":6,"mi":45,"dy":31,"l":"Wake up","on":true,"s":[1798400100000,0,"5pix9x"]}
 //! ```
 
 use std::collections::BTreeMap;
@@ -41,11 +46,15 @@ pub const EVERY_DAY: u8 = 0x7f;
 /// device coming back can't bring it back.
 pub const KEEP_ITEM_MS: i64 = 30 * DAY_MS;
 
-/// What marks a copy's label: the item's label, then this, then the item's id.
+/// What marks a copy's label: the item's name, then this, then for an alarm with no name its
+/// time ([`Item::copy_label`]).
 pub const TAG: &str = " ·";
 
-/// The label a copy of an unlabelled item carries before its tag, as Clock names such alarms.
+/// The label a copy of an alarm with no name carries before its tag, as Clock names such alarms.
 pub const NO_LABEL: &str = "Alarm";
+
+/// What ends a snooze's copy's label.
+pub const SNOOZED: &str = "snoozed";
 
 /// How far ahead `DISMISS_ALARM` reaches: Clock refuses an alarm further away.
 pub const DISMISS_REACH_MS: i64 = DAY_MS;
@@ -75,8 +84,7 @@ const DAY_MIN: i64 = 1_440;
 /// One shared alarm, as every device holds it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Item {
-    /// Three letters and digits, made by whoever created the item; also the tag in its copies'
-    /// labels.
+    /// Its key, made from its name, its time or what it snoozes ([`Item::key`]). Never shown.
     pub id: String,
     /// The device it belongs to: where it was made.
     pub o: String,
@@ -109,8 +117,8 @@ pub struct Item {
     /// alarm rings again.
     #[serde(default, skip_serializing_if = "is_false")]
     pub z: bool,
-    /// For a snooze, the id of the item it snoozes, if known: disarming that item ends the
-    /// snooze, as switching an alarm off does in Clock. Empty otherwise.
+    /// For a snooze, the key of the item it snoozes: disarming that item ends the snooze, as
+    /// switching an alarm off does in Clock. Empty otherwise.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub of: String,
     /// When a person last changed it: the larger stamp wins.
@@ -170,11 +178,100 @@ impl Item {
         self.live(r - 1) && self.next_ring(r - 1, z) == Some(r)
     }
 
-    /// Gets the label its copies carry: its own, or "Alarm", then the tag.
-    pub fn copy_label(&self) -> String {
-        let l = if self.l.is_empty() { NO_LABEL } else { &self.l };
-        format!("{l}{TAG}{}", self.id)
+    /// Gets the key it must have: [`alarm_key`] of its name and time, or for a snooze
+    /// [`snooze_key`] of the alarm it snoozes.
+    pub fn key(&self) -> String {
+        if self.z {
+            snooze_key(&self.of)
+        } else {
+            alarm_key(&self.l, self.h, self.mi)
+        }
     }
+
+    /// Checks whether it is under the key it must have, and a snooze snoozes the alarm its name
+    /// gives: so that its copies' labels name it.
+    pub fn fits(&self) -> bool {
+        let of = !self.z
+            || if self.named() {
+                self.of == alarm_key(&self.l, 0, 0)
+            } else {
+                self.of.strip_prefix('t').and_then(hm).is_some()
+            };
+        of && self.id == self.key()
+    }
+
+    /// Checks whether it has a name.
+    pub fn named(&self) -> bool {
+        !msg::name_of(&self.l).is_empty()
+    }
+
+    /// Gets the label its copies carry, one of a kind on a device: `Wake up ·` for "Wake up",
+    /// `Alarm ·07:00` for the alarm with no name at 07:00, and for their snoozes
+    /// `Wake up ·snoozed` and `Alarm ·07:00 snoozed`.
+    pub fn copy_label(&self) -> String {
+        match (self.z, self.named()) {
+            (false, true) => format!("{}{TAG}", self.l),
+            (false, false) => format!("{NO_LABEL}{TAG}{:02}:{:02}", self.h, self.mi),
+            (true, true) => format!("{}{TAG}{SNOOZED}", self.l),
+            (true, false) => {
+                let of = self.of.strip_prefix('t').filter(|t| hm(t).is_some());
+                let at = of.map_or_else(|| format!("{:02}:{:02}", self.h, self.mi), str::to_string);
+                format!("{NO_LABEL}{TAG}{at} {SNOOZED}")
+            }
+        }
+    }
+}
+
+/// Gets the key of the alarm with this name, or, for an alarm with no name, of the one at this
+/// time: `n` and [`msg::name_key`], or `t` and the time, as `t07:00`.
+///
+/// * `label` - Its label; empty, or nothing but spaces, for none.
+/// * `h`, `mi` - Its time.
+pub fn alarm_key(label: &str, h: u8, mi: u8) -> String {
+    let n = msg::name_key(label);
+    if n.is_empty() {
+        format!("t{h:02}:{mi:02}")
+    } else {
+        format!("n{n}")
+    }
+}
+
+/// Gets the key of the snooze of the alarm with key `of`: one snooze for each alarm.
+pub fn snooze_key(of: &str) -> String {
+    format!("z{of}")
+}
+
+/// Gets an hour and minute from "07:00", as copies' labels and keys give them.
+fn hm(s: &str) -> Option<(u8, u8)> {
+    let (h, m) = s.split_once(':')?;
+    if h.len() != 2 || m.len() != 2 {
+        return None;
+    }
+    let (h, m): (u8, u8) = (h.parse().ok()?, m.parse().ok()?);
+    (h < 24 && m < 60).then_some((h, m))
+}
+
+/// What a copy's label says of the item it stands for: its key, and the name a person sees
+/// (empty for an alarm with no name). None for a label that isn't a copy's.
+///
+/// * `label` - The label, as Clock shows it.
+pub fn copy_key(label: &str) -> Option<(String, &str)> {
+    let (base, mark) = label.rsplit_once(TAG)?;
+    let named = |base: &str| (!msg::name_key(base).is_empty()).then(|| alarm_key(base, 0, 0));
+    if mark.is_empty() {
+        return named(base).map(|k| (k, base));
+    }
+    if mark == SNOOZED {
+        return named(base).map(|k| (snooze_key(&k), base));
+    }
+    if base != NO_LABEL {
+        return None;
+    }
+    if let Some((h, mi)) = hm(mark) {
+        return Some((alarm_key("", h, mi), ""));
+    }
+    let (h, mi) = hm(mark.strip_suffix(SNOOZED)?.strip_suffix(' ')?)?;
+    Some((snooze_key(&alarm_key("", h, mi)), ""))
 }
 
 /// An alarm as Clock holds it: what `SET_ALARM` matches on. The label is Clock's own, uncut.
@@ -342,11 +439,12 @@ impl Zone {
     }
 
     /// Gets the local day (days since 1970) of a moment.
-    fn day(&self, t: i64) -> i64 {
+    pub fn day(&self, t: i64) -> i64 {
         self.local_min(t).div_euclid(DAY_MIN)
     }
 
-    fn at(&self, day: i64, h: u8, mi: u8) -> i64 {
+    /// Gets the moment the local clock reads `h`:`mi` on a local day (days since 1970).
+    pub fn at(&self, day: i64, h: u8, mi: u8) -> i64 {
         self.at_local(day * DAY_MIN + h as i64 * 60 + mi as i64)
     }
 
@@ -759,10 +857,10 @@ impl Book {
     /// Merges an item heard from another device and returns true if it changed anything.
     ///
     /// * `now` - Now, in milliseconds since 1970: an item that [`Item::old`] says may be
-    ///   forgotten is not taken back.
+    ///   forgotten is not taken back, nor one whose key doesn't fit it.
     /// * `it` - The item heard.
     pub fn merge(&mut self, now: i64, it: Item) -> bool {
-        if it.old(now) {
+        if it.old(now) || !it.fits() {
             return false;
         }
         match self.items.get_mut(&it.id) {
@@ -812,33 +910,22 @@ impl Book {
         };
     }
 
-    /// Joins an item heard from elsewhere with its twin, if this device made one: an item for
-    /// the same alarm (time, days, and label when both have one), as when the same alarm was set
-    /// by hand on two devices before either shared it. Every device keeps the twin with the
-    /// smaller id; the other's origin deletes its own, and its own alarm stands for the one kept.
-    /// Returns the item this device deleted, if any.
-    pub fn join_twin(&mut self, ctx: &Ctx, hlc: &mut Hlc, id: &str) -> Option<Item> {
-        let it = self.items.get(id)?;
-        if !it.active() || it.o == ctx.me {
-            return None;
+    /// Drops the items whose key doesn't fit them, as [`Book::merge`] refuses them: for a book
+    /// as it was saved. Their copies are removed, and a person's own alarm is taken in again
+    /// when next seen.
+    pub fn fit(&mut self) {
+        self.items.retain(|k, it| *k == it.id && it.fits());
+        let gone: Vec<String> = self
+            .held
+            .keys()
+            .filter(|k| !self.items.contains_key(*k))
+            .cloned()
+            .collect();
+        for k in gone {
+            if let Some(k) = self.held.remove(&k).and_then(|h| h.copy) {
+                self.orphans.push(k);
+            }
         }
-        let mine = self.own_twin(ctx, it)?;
-        if mine.as_str() < id {
-            // Kept: the other device deletes its twin when it hears of this one.
-            return None;
-        }
-        let own = self.held.get_mut(&mine)?.own.take()?;
-        let held = self.held.entry(id.to_string()).or_default();
-        if let Some(k) = held.copy.take() {
-            self.orphans.push(k);
-        }
-        held.own = Some(own);
-        self.held.retain(|_, h| !h.is_empty());
-        let gone = self.items.get_mut(&mine)?;
-        gone.rm = true;
-        gone.on = false;
-        gone.s = hlc.stamp(ctx.now, ctx.me);
-        Some(gone.clone())
     }
 
     /// Takes over the items of a forgotten device: an armed one this device holds as its own
@@ -860,29 +947,14 @@ impl Book {
         taken
     }
 
-    /// Gets the id of an armed item this device made and holds as its own alarm that is a twin
-    /// of `it`, if any.
-    fn own_twin(&self, ctx: &Ctx, it: &Item) -> Option<String> {
-        // The cheap tests first, and the map lookup only for a twin.
-        self.items
-            .values()
-            .filter(|m| twins(m, it) && m.id != it.id && m.active() && m.o == ctx.me)
-            .find(|m| {
-                self.held
-                    .get(&m.id)
-                    .is_some_and(|h| h.own.as_ref().is_some_and(|o| o.on))
-            })
-            .map(|m| m.id.clone())
-    }
-
-    /// Gets the id of the item whose copy has this label in Clock: the item held with it, else
-    /// the one its tag names.
+    /// Gets the key of the item whose copy has this label in Clock: the item held with it, else
+    /// the one the label names ([`copy_key`]).
     fn copy_of(&self, label: &str) -> Option<String> {
         self.held
             .iter()
             .find(|(_, h)| h.copy.as_ref().is_some_and(|k| k.l == label))
             .map(|(id, _)| id.clone())
-            .or_else(|| tag_of(label).map(str::to_string))
+            .or_else(|| copy_key(label).map(|(k, _)| k))
     }
 
     /// Gets the id of the item an own alarm's card stands for: the one held with its time, label
@@ -935,31 +1007,30 @@ impl Book {
         id: &str,
         c: &Card,
         ring: Option<i64>,
-    ) -> Option<Item> {
+    ) -> Vec<Item> {
         let held = self.held.get(id);
         if let Some(k) = held.and_then(|h| h.copy.as_ref()) {
             if !c.on {
                 // Clock deletes a copy once it rings, so one switched off was a person's doing.
                 self.drop_copy(id);
-                let it = self.items.get_mut(id)?;
-                if !it.active() {
-                    return None;
-                }
+                let Some(it) = self.items.get_mut(id).filter(|it| it.active()) else {
+                    return Vec::new();
+                };
                 it.on = false;
                 it.s = hlc.stamp(ctx.now, ctx.me);
-                return Some(it.clone());
+                return vec![it.clone()];
             }
             let dy = c.day.days().unwrap_or(k.dy);
             let moved = dy == ONCE && k.r > ctx.now && ring.is_some_and(|r| r != k.r);
             if (c.hour, c.minutes, dy, c.label.as_str()) == (k.h, k.mi, k.dy, k.l.as_str())
                 && !moved
             {
-                return None;
+                return Vec::new();
             }
             return self.copy_changed(ctx, hlc, id, c, ring);
         }
         if !c.on {
-            return None;
+            return Vec::new();
         }
         let own = held.is_some_and(|h| h.own.is_some());
         let wanted = self
@@ -989,12 +1060,12 @@ impl Book {
                 dy: c.day.days().unwrap_or(ONCE),
             });
         }
-        None
+        Vec::new()
     }
 
     /// Takes note of a copy a person changed in Clock (its time, date, days or label), which
-    /// changes the item, and returns the item. Ticked days make the item repeat on them; the
-    /// copy itself is made one-time again on Clock's screen.
+    /// changes the item, and returns the items changed ([`Book::rekey`]). Ticked days make the
+    /// item repeat on them; the copy itself is made one-time again on Clock's screen.
     fn copy_changed(
         &mut self,
         ctx: &Ctx,
@@ -1002,8 +1073,10 @@ impl Book {
         id: &str,
         c: &Card,
         ring: Option<i64>,
-    ) -> Option<Item> {
-        let dy = c.day.days()?;
+    ) -> Vec<Item> {
+        let Some(dy) = c.day.days() else {
+            return Vec::new();
+        };
         let r = ring.unwrap_or(0);
         self.held.entry(id.to_string()).or_default().copy = Some(CopyAlarm {
             l: c.label.clone(),
@@ -1012,32 +1085,76 @@ impl Book {
             r,
             dy,
         });
-        let it = self.items.get_mut(id)?;
-        let l = untagged(&c.label);
-        if !(l == NO_LABEL && it.l.is_empty()) {
-            it.l = msg::label(l);
-        }
+        let Some(mut it) = self.items.get(id).cloned() else {
+            return Vec::new();
+        };
+        it.l = msg::label(untagged(&c.label));
         it.h = c.hour;
         it.mi = c.minutes;
         it.set_days(if dy == ONCE { it.dy } else { dy }, r / MIN_MS);
         it.sk = 0;
-        it.s = hlc.stamp(ctx.now, ctx.me);
-        Some(it.clone())
+        self.rekey(ctx, hlc, id, it)
     }
 
-    fn own_seen(&mut self, ctx: &Ctx, hlc: &mut Hlc, c: &Card, ring: Option<i64>) -> Option<Item> {
+    /// Records an item a person changed here, with a new stamp, under the key its name and time
+    /// now give, and returns the items changed. If that key isn't `old` (a new name, or a new
+    /// time for an alarm with no name), the item under `old` is deleted, and what this device
+    /// holds for it moves to the new key. An alarm the new key had here goes ([`Book::let_go`]),
+    /// and the item it had keeps its origin: it is the one updated.
+    fn rekey(&mut self, ctx: &Ctx, hlc: &mut Hlc, old: &str, mut it: Item) -> Vec<Item> {
+        let key = it.key();
+        let mut changed = Vec::new();
+        if key != old {
+            if let Some(gone) = self.items.get_mut(old).filter(|g| !g.rm) {
+                gone.rm = true;
+                gone.on = false;
+                gone.s = hlc.stamp(ctx.now, ctx.me);
+                changed.push(gone.clone());
+            }
+            let moved = self.held.remove(old);
+            if let Some(was) = self.held.remove(&key) {
+                self.let_go(was);
+            }
+            if let Some(h) = moved {
+                self.held.insert(key.clone(), h);
+            }
+            if let Some(was) = self.items.get(&key).filter(|w| w.active()) {
+                it.o = was.o.clone();
+            }
+            it.id = key.clone();
+        }
+        it.s = hlc.stamp(ctx.now, ctx.me);
+        self.items.insert(key, it.clone());
+        changed.push(it);
+        changed
+    }
+
+    /// Lets go of what this device held in Clock for an item that another alarm here now
+    /// stands for: its own alarm is switched off, and its copy removed.
+    fn let_go(&mut self, h: Held) {
+        if let Some(o) = h.own.filter(|o| o.on) {
+            self.stale.push(o);
+        }
+        if let Some(k) = h.copy {
+            self.orphans.push(k);
+        }
+    }
+
+    fn own_seen(&mut self, ctx: &Ctx, hlc: &mut Hlc, c: &Card, ring: Option<i64>) -> Vec<Item> {
         if self.stale.iter().any(|st| st.a.shown_by(c)) {
             // An own alarm replaced after a change made elsewhere, on its way out. A card that
             // is off, with its time and label, may be either: it can't be told.
-            return None;
+            return Vec::new();
         }
         let Some(id) = self.own_for(c) else {
             return match c.day.days() {
                 Some(dy) if c.on => self.new_own(ctx, hlc, c, ring, dy),
-                _ => None,
+                _ => Vec::new(),
             };
         };
-        let o = self.held.get_mut(&id)?.own.as_mut()?;
+        let Some(o) = self.held.get_mut(&id).and_then(|h| h.own.as_mut()) else {
+            return Vec::new();
+        };
         let was_on = o.on;
         o.on = c.on;
         // Days are changed in the editor, which the app reports as an edit; a card showing other
@@ -1047,7 +1164,9 @@ impl Book {
             o.a.dy = dy;
         }
         let dy = o.a.dy;
-        let it = self.items.get_mut(&id)?;
+        let Some(it) = self.items.get_mut(&id) else {
+            return Vec::new();
+        };
         if c.on && (!was_on && !it.live(ctx.now) || redone) {
             // Switched on by hand, a one-time alarm that rang among them, or changed.
             it.on = true;
@@ -1055,18 +1174,25 @@ impl Book {
             it.set_days(dy, ring_of(ctx, c, ring, dy));
             it.sk = 0;
             it.s = hlc.stamp(ctx.now, ctx.me);
-            return Some(it.clone());
+            return vec![it.clone()];
         }
         if !c.on && was_on && it.active() && !(it.dy == ONCE && it.nx * MIN_MS <= ctx.now) {
             // Switched off by hand. A one-time alarm Clock switched off once it rang is simply
             // done, and nobody needs telling.
             it.on = false;
             it.s = hlc.stamp(ctx.now, ctx.me);
-            return Some(it.clone());
+            return vec![it.clone()];
         }
-        None
+        Vec::new()
     }
 
+    /// Takes in an alarm a person switched on or made in Clock that no item held here stands for,
+    /// and returns the items changed. It stands for the item its name, or its time if it has no
+    /// name, gives ([`alarm_key`]). An item already so (the same alarm set by hand on another
+    /// device, or this device's own from before the app was reinstalled, which lost what it
+    /// held) is only held. Otherwise the alarm is the latest change: a new item, or the item
+    /// updated to it, as when a second "Pills" is made by hand. What stood for the item here
+    /// goes ([`Book::let_go`]).
     fn new_own(
         &mut self,
         ctx: &Ctx,
@@ -1074,73 +1200,43 @@ impl Book {
         c: &Card,
         ring: Option<i64>,
         dy: u8,
-    ) -> Option<Item> {
+    ) -> Vec<Item> {
         let l = msg::label(&c.label);
-        let a = Alarm {
+        let key = alarm_key(&l, c.hour, c.minutes);
+        if let Some(was) = self.held.remove(&key) {
+            self.let_go(was);
+        }
+        self.held.insert(
+            key.clone(),
+            Held {
+                own: Some(OwnAlarm {
+                    a: Alarm {
+                        h: c.hour,
+                        mi: c.minutes,
+                        dy,
+                        l: c.label.clone(),
+                    },
+                    on: true,
+                    skipped: 0,
+                    pz: None,
+                }),
+                ..Held::default()
+            },
+        );
+        let was = self.items.get(&key).filter(|w| w.active());
+        let same = was.is_some_and(|w| {
+            (w.h, w.mi, w.dy, w.l.as_str()) == (c.hour, c.minutes, dy, l.as_str())
+                && (dy != ONCE || ring.is_none() || w.next_ring(ctx.now - 1, ctx.zone) == ring)
+        });
+        if same {
+            return Vec::new();
+        }
+        let it = Item {
+            id: key.clone(),
+            o: was.map_or(ctx.me, |w| w.o.as_str()).to_string(),
             h: c.hour,
             mi: c.minutes,
             dy,
-            l: c.label.clone(),
-        };
-        let own = |a: Alarm| OwnAlarm {
-            a,
-            on: true,
-            skipped: 0,
-            pz: None,
-        };
-        // An item this device deleted moments ago comes back with Clock's Undo.
-        let undone = self
-            .items
-            .values()
-            .find(|it| {
-                it.rm
-                    && it.o == ctx.me
-                    && it.s.2 == ctx.me
-                    && ctx.now - it.s.0 < 60_000
-                    && (it.h, it.mi, it.dy) == (a.h, a.mi, a.dy)
-                    && it.l == l
-            })
-            .map(|it| it.id.clone());
-        if let Some(id) = undone {
-            let it = self.items.get_mut(&id)?;
-            it.rm = false;
-            it.on = true;
-            it.s = hlc.stamp(ctx.now, ctx.me);
-            let it = it.clone();
-            self.held.entry(id).or_default().own = Some(own(a));
-            return Some(it);
-        }
-        // An armed item for the same alarm (the same time, days and ring, and label when both
-        // have one) that no alarm here stands for: this alarm does. The item is another
-        // device's, set by hand there too, or this device's own from before the app was
-        // reinstalled, which lost what it held. A copy of it here goes.
-        let same = self
-            .items
-            .values()
-            .filter(|it| {
-                it.active()
-                    && (it.h, it.mi, it.dy) == (a.h, a.mi, a.dy)
-                    && (it.l.is_empty() || l.is_empty() || it.l == l)
-                    && (dy != ONCE || ring.is_none() || it.next_ring(ctx.now - 1, ctx.zone) == ring)
-                    && !self.held.get(&it.id).is_some_and(|h| h.own.is_some())
-            })
-            .map(|it| it.id.clone())
-            .min();
-        if let Some(id) = same {
-            let held = self.held.entry(id).or_default();
-            if let Some(k) = held.copy.take() {
-                self.orphans.push(k);
-            }
-            held.own = Some(own(a));
-            return None;
-        }
-        let id = self.new_id(ctx.now, ctx.me);
-        let it = Item {
-            id: id.clone(),
-            o: ctx.me.to_string(),
-            h: a.h,
-            mi: a.mi,
-            dy: a.dy,
             nx: ring_of(ctx, c, ring, dy),
             sk: 0,
             pz: None,
@@ -1151,15 +1247,8 @@ impl Book {
             of: String::new(),
             s: hlc.stamp(ctx.now, ctx.me),
         };
-        self.held.insert(
-            id.clone(),
-            Held {
-                own: Some(own(a)),
-                ..Held::default()
-            },
-        );
-        self.items.insert(id, it.clone());
-        Some(it)
+        self.items.insert(key, it.clone());
+        vec![it]
     }
 
     /// Takes note of the pause an alarm's editor shows as it opens, and returns the item that
@@ -1206,7 +1295,8 @@ impl Book {
     }
 
     /// Takes note of an alarm a person changed and saved in Clock's editor (its time, label, days,
-    /// date or pause), and returns the item that changed, if any.
+    /// date or pause), and returns the items that changed: with a new name, or a new time for an
+    /// alarm with no name, the item under its old key is deleted ([`Book::rekey`]).
     ///
     /// * `from` - The card before the change.
     /// * `to` - The card after it.
@@ -1218,7 +1308,7 @@ impl Book {
         from: &Card,
         to: &Card,
         pause: PauseLine,
-    ) -> Option<Item> {
+    ) -> Vec<Item> {
         let ring = ctx.zone.card_ring(ctx.now, to);
         let copy = self
             .copy_of(&from.label)
@@ -1227,9 +1317,11 @@ impl Book {
             return self.copy_changed(ctx, hlc, &id, to, ring);
         }
         let Some(id) = self.own_for(from) else {
-            return self.cards_seen(ctx, hlc, std::slice::from_ref(to)).pop();
+            return self.cards_seen(ctx, hlc, std::slice::from_ref(to));
         };
-        let o = self.held.get_mut(&id)?.own.as_mut()?;
+        let Some(o) = self.held.get_mut(&id).and_then(|h| h.own.as_mut()) else {
+            return Vec::new();
+        };
         o.a.h = to.hour;
         o.a.mi = to.minutes;
         o.a.l = to.label.clone();
@@ -1239,7 +1331,9 @@ impl Book {
         o.on = to.on;
         let dy = o.a.dy;
         self.pause_seen(ctx, &id, pause);
-        let it = self.items.get_mut(&id)?;
+        let Some(mut it) = self.items.get(&id).cloned() else {
+            return Vec::new();
+        };
         it.h = to.hour;
         it.mi = to.minutes;
         it.l = msg::label(&to.label);
@@ -1247,8 +1341,7 @@ impl Book {
         it.on = to.on;
         it.rm = false;
         it.sk = 0;
-        it.s = hlc.stamp(ctx.now, ctx.me);
-        Some(it.clone())
+        self.rekey(ctx, hlc, &id, it)
     }
 
     /// Takes note of an alarm deleted in Clock by hand, and returns the item that changed, if
@@ -1443,8 +1536,24 @@ impl Book {
             Some(r) => (fresh(r.dy), r.of),
             None => (fresh(ONCE), String::new()),
         };
+        // An alarm not known here is the one its label names, or the one with no name at the
+        // start of the ring.
+        let of = if of.is_empty() {
+            match copy_key(label) {
+                Some((k, _)) => k.strip_prefix('z').map_or(k.clone(), str::to_string),
+                None if unnamed(label) => alarm_key("", alarm.h, alarm.mi),
+                None => alarm_key(label, 0, 0),
+            }
+        } else {
+            of
+        };
+        let l = if of.starts_with('t') {
+            String::new()
+        } else {
+            msg::label(untagged(label))
+        };
         let it = Item {
-            id: self.new_id(ctx.now, ctx.me),
+            id: snooze_key(&of),
             o: ctx.me.to_string(),
             h,
             mi,
@@ -1452,13 +1561,20 @@ impl Book {
             nx: ring / MIN_MS,
             sk: 0,
             pz: None,
-            l: msg::label(untagged(label)),
+            l,
             on: true,
             rm: false,
             z: true,
             of,
             s: hlc.stamp(ctx.now, ctx.me),
         };
+        if !it.fits() {
+            return None;
+        }
+        if let Some(was) = self.held.remove(&it.id) {
+            // An older snooze of the same alarm, as when a snooze made elsewhere rang here too.
+            self.let_go(Held { sn: None, ..was });
+        }
         self.held.entry(it.id.clone()).or_default().sn = Some(alarm);
         self.items.insert(it.id.clone(), it.clone());
         Some(it)
@@ -1564,23 +1680,37 @@ impl Book {
         }
     }
 
-    /// Makes a new armed item, as kaylee's command and MCP tools do, and returns it.
+    /// Sets an alarm, as kaylee's command and MCP tools do: a new item, or the one with this name
+    /// (for no name, at this time) updated and armed. Returns it, and the item as it was, if
+    /// there was one.
     ///
-    /// * `o` - The device it belongs to: the one that makes it, or a device of the group it
-    ///   names.
+    /// * `o` - The device a new item belongs to: the one that makes it. An item updated keeps
+    ///   its own.
     /// * `h`, `mi` - Its time.
-    /// * `dy` - Its days; [`ONCE`] for the next time the clock reads `h`:`mi`.
+    /// * `dy` - Its days: [`ONCE`] for the next time the clock reads `h`:`mi`; None to keep the
+    ///   days it has ([`ONCE`] for a new item).
+    /// * `on` - For a one-time alarm, the day it rings, in whole days since 1970, if not the
+    ///   next time the clock reads its time.
+    /// * `label` - Its name; empty for none.
     pub fn make(
         &mut self,
         ctx: &Ctx,
         hlc: &mut Hlc,
         o: &str,
-        (h, mi, dy): (u8, u8, u8),
+        (h, mi, dy): (u8, u8, Option<u8>),
+        on: Option<i64>,
         label: &str,
-    ) -> Item {
+    ) -> (Item, Option<Item>) {
+        let key = alarm_key(label, h, mi);
+        let was = self.items.get(&key).filter(|w| w.active()).cloned();
+        let dy = dy.or(was.as_ref().map(|w| w.dy)).unwrap_or(ONCE);
+        let next = match on {
+            Some(day) if dy == ONCE => ctx.zone.at(day, h, mi),
+            _ => ctx.zone.next_hm(ctx.now, h, mi),
+        };
         let mut it = Item {
-            id: self.new_id(ctx.now, ctx.me),
-            o: o.to_string(),
+            id: key.clone(),
+            o: was.as_ref().map_or(o, |w| w.o.as_str()).to_string(),
             h,
             mi,
             dy: ONCE,
@@ -1594,9 +1724,9 @@ impl Book {
             of: String::new(),
             s: hlc.stamp(ctx.now, ctx.me),
         };
-        it.set_days(dy, ctx.zone.next_hm(ctx.now, h, mi) / MIN_MS);
-        self.items.insert(it.id.clone(), it.clone());
-        it
+        it.set_days(dy, next / MIN_MS);
+        self.items.insert(key, it.clone());
+        (it, was)
     }
 
     /// Arms, disarms or deletes an item, as kaylee's command and MCP tools do, and returns it if
@@ -1930,10 +2060,11 @@ impl Book {
     }
 
     /// Checks whether this device should hold a copy of an item, unless it holds its own alarm
-    /// for it: one shared with it, or its own, armed, unless Clock rings it as a snooze here.
+    /// for it: one shared with it, or its own, armed, unless Clock rings it here as a snooze of
+    /// its own.
     fn holds_copy(&self, ctx: &Ctx, it: &Item) -> bool {
         let snoozed = self.held.get(&it.id).is_some_and(|h| h.sn.is_some());
-        Self::shares(ctx, it) || (it.o == ctx.me && it.active() && !snoozed)
+        !snoozed && (Self::shares(ctx, it) || (it.o == ctx.me && it.active()))
     }
 
     /// Gets the copy this device should hold for an item now: one for its next ring, once that
@@ -1944,7 +2075,7 @@ impl Book {
     fn copy_wanted(&self, ctx: &Ctx, it: &Item) -> Option<CopyAlarm> {
         let own = self.held.get(&it.id).and_then(|h| h.own.as_ref());
         match own {
-            None if !self.holds_copy(ctx, it) || self.own_twin(ctx, it).is_some() => return None,
+            None if !self.holds_copy(ctx, it) => return None,
             Some(o) if !it.live(ctx.now) || !o.on => return None,
             _ => {}
         }
@@ -2109,24 +2240,6 @@ impl Book {
         }
         (!on.iter().any(|o| (o.1, o.2) == (h, mi))).then(|| dismiss("", h, mi))
     }
-
-    /// Makes an id no item has: three letters and digits.
-    fn new_id(&self, now: i64, me: &str) -> String {
-        const ABC: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789";
-        (0u32..)
-            .map(|n| {
-                let mut x = msg::fnv32(format!("{me}{now}{n}").as_bytes());
-                (0..3)
-                    .map(|_| {
-                        let c = ABC[(x % 36) as usize] as char;
-                        x /= 36;
-                        c
-                    })
-                    .collect::<String>()
-            })
-            .find(|id| !self.items.contains_key(id))
-            .expect("an id is free")
-    }
 }
 
 /// Gets the request that gives an own alarm the item's days, on Clock's screen.
@@ -2150,20 +2263,10 @@ fn set_days(id: &str, o: &OwnAlarm, days: u8) -> Op {
     }
 }
 
-/// Gets a copy's label without its tag: the label a person sees as the alarm's.
+/// Gets the name a label gives: a copy's, without its mark; empty for a copy of an alarm with no
+/// name.
 fn untagged(label: &str) -> &str {
-    match tag_of(label) {
-        Some(tag) => &label[..label.len() - tag.len() - TAG.len()],
-        None => label,
-    }
-}
-
-/// Checks whether two items are for the same alarm: the same time, days and ring, and the same
-/// label when both have one.
-fn twins(a: &Item, b: &Item) -> bool {
-    (a.h, a.mi, a.dy) == (b.h, b.mi, b.dy)
-        && (a.dy != ONCE || a.nx == b.nx)
-        && (a.l.is_empty() || b.l.is_empty() || a.l == b.l)
+    copy_key(label).map_or(label, |(_, name)| name)
 }
 
 /// Gets an item's `nx` for an alarm a card shows: a one-time alarm's ring, in whole minutes since
@@ -2184,18 +2287,6 @@ fn dismiss(label: &str, hour: u8, minutes: u8) -> ClockRequest {
         hour,
         minutes,
     }
-}
-
-/// Gets the item id a copy's label ends with, if it is a copy's.
-///
-/// * `label` - The label, as Clock shows it.
-pub fn tag_of(label: &str) -> Option<&str> {
-    let (_, tag) = label.rsplit_once(TAG)?;
-    (tag.len() == 3
-        && tag
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()))
-    .then_some(tag)
 }
 
 fn is_false(b: &bool) -> bool {
@@ -2261,7 +2352,17 @@ mod tests {
                 together: &self.all,
             }
         }
+
+        /// Gets a ledger context with Clock open.
+        fn open<'a>(&'a self, me: &'a str, now: i64) -> Ctx<'a> {
+            Ctx {
+                clock_open: true,
+                ..self.ctx(me, now)
+            }
+        }
     }
+
+    const WEEKDAYS: u8 = 0b001_1111;
 
     fn next(b: &Book, c: &Ctx) -> Option<Op> {
         b.ops(c).into_iter().next()
@@ -2338,7 +2439,7 @@ mod tests {
         assert!(tab.merge(SUN_0800, it.clone()));
         let c = t.ctx("tab", SUN_0800);
         let op = next(&tab, &c).expect("a copy to make");
-        let label = format!("Wake up{TAG}{}", it.id);
+        let label = it.copy_label();
         assert_eq!(
             op.req,
             ClockRequest::SetAlarm {
@@ -2407,7 +2508,7 @@ mod tests {
         let t = T::new();
         let mut tab = Book::default();
         let mut it = Item {
-            id: "k7q".into(),
+            id: alarm_key("Run", 6, 45),
             o: "pix".into(),
             h: 6,
             mi: 45,
@@ -2448,8 +2549,9 @@ mod tests {
             .remove(0);
         let rang = it.nx * MIN_MS;
         let snooze = Item {
-            id: "snz".into(),
+            id: snooze_key(&it.id),
             z: true,
+            of: it.id.clone(),
             ..it.clone()
         };
         assert!(pixel.merge(SUN_0800, snooze.clone()));
@@ -2516,7 +2618,7 @@ mod tests {
             .remove(0);
         tab.merge(c.now, it.clone());
         tab.done(&next(&tab, &c).unwrap());
-        let copy = format!("Alarm{TAG}{}", it.id);
+        let copy = it.copy_label();
         let off = tab.cards_seen(
             &c,
             &mut th,
@@ -2636,7 +2738,7 @@ mod tests {
     }
 
     #[test]
-    fn the_same_alarm_made_on_two_devices_becomes_one_item() {
+    fn the_same_alarm_made_on_two_devices_is_one_item() {
         let t = T::new();
         let (mut pixel, mut tab) = (Book::default(), Book::default());
         let (mut ph, mut th) = (Hlc::default(), Hlc::default());
@@ -2645,28 +2747,181 @@ mod tests {
         let gym = [card(7, 0, "Gym", true, CardDay::Tomorrow)];
         let x = pixel.cards_seen(&p, &mut ph, &gym).remove(0);
         let y = tab.cards_seen(&c, &mut th, &gym).remove(0);
-        assert_ne!(x.id, y.id, "ids made on two devices differ");
-        let (keep, lose) = if x.id < y.id { (&x, &y) } else { (&y, &x) };
-        // Each hears of the other's; neither makes a copy meanwhile.
+        assert_eq!(x.id, y.id, "one name, one key, on every device");
+        // Each hears of the other's: the later change wins on both, and neither makes a copy,
+        // as each has its own alarm.
         pixel.merge(p.now, y.clone());
         tab.merge(c.now, x.clone());
-        assert!(next(&pixel, &p).is_none() && next(&tab, &c).is_none());
-        let gone = [
-            pixel.join_twin(&p, &mut ph, &y.id),
-            tab.join_twin(&c, &mut th, &x.id),
-        ];
-        let mut gone: Vec<Item> = gone.into_iter().flatten().collect();
-        assert_eq!(gone.len(), 1, "exactly one device deletes its twin");
-        let gone = gone.remove(0);
-        assert_eq!(gone.id, lose.id);
-        assert!(gone.rm);
-        pixel.merge(p.now, gone.clone());
-        tab.merge(c.now, gone);
+        assert_eq!(pixel.items[&x.id], tab.items[&x.id]);
         for (b, ctx) in [(&pixel, &p), (&tab, &c)] {
-            assert!(b.held[&keep.id].own.as_ref().is_some_and(|o| o.on));
-            assert!(!b.held.contains_key(&lose.id));
+            assert!(b.held[&x.id].own.as_ref().is_some_and(|o| o.on));
             assert!(next(b, ctx).is_none(), "no request: each has its own alarm");
         }
+    }
+
+    #[test]
+    fn a_second_alarm_of_a_name_made_by_hand_updates_it_and_the_first_goes() {
+        let t = T::new();
+        let (mut pixel, mut ph) = (Book::default(), Hlc::default());
+        let p = t.open("pix", SUN_0800);
+        let pills = card(8, 0, "Pills", true, CardDay::Days { days: EVERY_DAY });
+        let it = pixel
+            .cards_seen(&p, &mut ph, std::slice::from_ref(&pills))
+            .remove(0);
+        // A second "Pills", at 09:00, made by hand: the item moves to it.
+        let later = card(9, 0, "pills", true, CardDay::Days { days: EVERY_DAY });
+        let changed = pixel.cards_seen(&p, &mut ph, &[pills.clone(), later.clone()]);
+        assert_eq!(changed.len(), 1, "{changed:?}");
+        assert_eq!(changed[0].id, it.id);
+        assert_eq!((changed[0].h, changed[0].l.as_str()), (9, "pills"));
+        assert!(pixel.held[&it.id].own.as_ref().is_some_and(|o| o.a.h == 9));
+        // The first is let go as a disarm lets go: switched off, with Clock open.
+        let op = next(&pixel, &p).expect("the 08:00 alarm switched off");
+        assert!(
+            matches!(
+                op.req,
+                ClockRequest::SwitchOff {
+                    hour: 8,
+                    minutes: 0,
+                    ..
+                }
+            ),
+            "{op:?}"
+        );
+        // Seen again, neither changes anything.
+        assert!(pixel.cards_seen(&p, &mut ph, &[pills, later]).is_empty());
+    }
+
+    #[test]
+    fn an_alarm_with_no_name_is_one_for_each_time() {
+        let t = T::new();
+        let (mut pixel, mut ph) = (Book::default(), Hlc::default());
+        let p = t.open("pix", SUN_0800);
+        let daily = card(7, 0, "", true, CardDay::Days { days: EVERY_DAY });
+        let it = pixel
+            .cards_seen(&p, &mut ph, std::slice::from_ref(&daily))
+            .remove(0);
+        assert_eq!(it.id, "t07:00");
+        assert_eq!(it.copy_label(), "Alarm ·07:00");
+        // Another with no name at 07:00, on weekdays: the same alarm, now on weekdays.
+        let weekdays = card(7, 0, "", true, CardDay::Days { days: WEEKDAYS });
+        let changed = pixel.cards_seen(&p, &mut ph, &[daily, weekdays]);
+        assert_eq!(changed.len(), 1, "{changed:?}");
+        assert_eq!(
+            (changed[0].id.as_str(), changed[0].dy),
+            ("t07:00", WEEKDAYS)
+        );
+        // A named one at 07:00 is another alarm.
+        let gym = card(7, 0, "Gym", true, CardDay::Days { days: WEEKDAYS });
+        let g = pixel.cards_seen(&p, &mut ph, &[gym]).remove(0);
+        assert_ne!(g.id, it.id);
+    }
+
+    #[test]
+    fn renaming_an_alarm_moves_it_to_its_new_key() {
+        let t = T::new();
+        let (mut pixel, mut ph) = (Book::default(), Hlc::default());
+        let p = t.open("pix", SUN_0800);
+        let wake = card(7, 0, "Wake up", true, CardDay::Days { days: WEEKDAYS });
+        let it = pixel
+            .cards_seen(&p, &mut ph, std::slice::from_ref(&wake))
+            .remove(0);
+        let renamed = Card {
+            label: "Get up".into(),
+            ..wake.clone()
+        };
+        let changed = pixel.edited(&p, &mut ph, &wake, &renamed, PauseLine::Absent);
+        assert_eq!(changed.len(), 2, "{changed:?}");
+        assert!(
+            changed[0].id == it.id && changed[0].rm,
+            "the old name is deleted"
+        );
+        let new = &changed[1];
+        assert_eq!(
+            (new.id.clone(), new.l.as_str()),
+            (alarm_key("Get up", 7, 0), "Get up")
+        );
+        assert!(!pixel.held.contains_key(&it.id));
+        assert!(
+            pixel.held[&new.id].own.is_some(),
+            "its own alarm stands for the new one"
+        );
+        assert!(next(&pixel, &p).is_none(), "{:?}", next(&pixel, &p));
+        // An alarm with no name moved to another time is the one at that time.
+        let bare = card(6, 0, "", true, CardDay::Days { days: WEEKDAYS });
+        pixel.cards_seen(&p, &mut ph, &[renamed, bare.clone()]);
+        let moved = Card {
+            minutes: 30,
+            ..bare.clone()
+        };
+        let changed = pixel.edited(&p, &mut ph, &bare, &moved, PauseLine::Absent);
+        let keys: Vec<(&str, bool)> = changed.iter().map(|i| (i.id.as_str(), i.rm)).collect();
+        assert_eq!(keys, vec![("t06:00", true), ("t06:30", false)]);
+    }
+
+    #[test]
+    fn setting_a_name_in_use_updates_that_alarm_and_keeps_what_is_not_given() {
+        let t = T::new();
+        let (mut kaylee, mut kh) = (Book::default(), Hlc::default());
+        let k = t.ctx("kay", SUN_0800);
+        let (pills, was) = kaylee.make(&k, &mut kh, "kay", (8, 0, Some(WEEKDAYS)), None, "Pills");
+        assert!(was.is_none());
+        let (moved, was) = kaylee.make(&k, &mut kh, "kay", (8, 30, None), None, "PILLS");
+        assert_eq!(moved.id, pills.id);
+        assert_eq!(
+            (moved.h, moved.mi, moved.dy),
+            (8, 30, WEEKDAYS),
+            "its days kept"
+        );
+        assert_eq!(was.map(|w| (w.h, w.mi)), Some((8, 0)));
+        // Disarmed, it is armed again by being set.
+        kaylee.set(&k, &mut kh, &pills.id, false, false);
+        let (on, _) = kaylee.make(&k, &mut kh, "kay", (8, 30, None), None, "Pills");
+        assert!(on.on);
+        // A one-time alarm for a given day rings then.
+        let (once, _) = kaylee.make(
+            &k,
+            &mut kh,
+            "kay",
+            (7, 0, Some(ONCE)),
+            Some(k.zone.day(k.now) + 2),
+            "",
+        );
+        assert_eq!(once.id, "t07:00");
+        assert_eq!(once.nx * MIN_MS, k.zone.at(k.zone.day(k.now) + 2, 7, 0));
+    }
+
+    #[test]
+    fn items_whose_keys_do_not_fit_are_refused() {
+        let t = T::new();
+        let (mut tab, mut th) = (Book::default(), Hlc::default());
+        let c = t.ctx("tab", SUN_0800);
+        let mut kaylee = Book::default();
+        let (it, _) = kaylee.make(&c, &mut th, "kay", (7, 0, Some(ONCE)), None, "Gym");
+        assert!(tab.merge(c.now, it.clone()));
+        let wrong = Item {
+            id: "k7q".into(),
+            ..it.clone()
+        };
+        assert!(!tab.merge(c.now, wrong.clone()));
+        let renamed = Item {
+            l: "Run".into(),
+            s: th.stamp(c.now + 1, "kay"),
+            ..it.clone()
+        };
+        assert!(!tab.merge(c.now, renamed), "a name its key doesn't give");
+        // As saved: dropped, with its copy removed.
+        tab.items.insert("k7q".into(), wrong);
+        tab.held.entry("k7q".into()).or_default().copy = Some(CopyAlarm {
+            l: "Gym ·k7q".into(),
+            h: 7,
+            mi: 0,
+            r: c.zone.next_hm(c.now, 7, 0),
+            dy: ONCE,
+        });
+        tab.fit();
+        assert!(!tab.items.contains_key("k7q") && !tab.held.contains_key("k7q"));
+        assert_eq!(tab.orphans.len(), 1);
     }
 
     #[test]
@@ -2782,7 +3037,7 @@ mod tests {
         // The Tab's copy, too, shows its "Upcoming alarm" by then.
         let shown = [Upcoming {
             at: monday,
-            label: format!("Wake up{TAG}{}", it.id),
+            label: it.copy_label(),
         }];
         let c5 = Ctx {
             upcoming: Some(&shown),
@@ -2935,7 +3190,7 @@ mod tests {
         let monday_ring = t.zone.next_hm(SUN_0800, 6, 45);
         let shown = [Upcoming {
             at: monday_ring,
-            label: format!("Wake up{TAG}{}", it.id),
+            label: it.copy_label(),
         }];
         let soon = Ctx {
             upcoming: Some(&shown),
@@ -2953,6 +3208,7 @@ mod tests {
         // Cancelled in the editor, and saved.
         let back = pixel
             .edited(&p, &mut ph, &wake, &wake, PauseLine::Off)
+            .pop()
             .expect("shared");
         assert_eq!(back.pz, None);
         assert!(
@@ -3019,7 +3275,7 @@ mod tests {
             from: date(0, 12, 28),
             to: date(0, 12, 29),
         };
-        let paused = pixel.edited(&p, &mut ph, &wake, &wake, line).unwrap();
+        let paused = pixel.edited(&p, &mut ph, &wake, &wake, line).pop().unwrap();
         tab.merge(c.now, paused);
         tab.changed_elsewhere(&it.id);
         let monday = t.zone.next_hm(SUN_0800, 6, 45);
@@ -3096,7 +3352,7 @@ mod tests {
                 hour: 6,
                 minutes: 45,
                 days: ONCE,
-                label: format!("Wake up{TAG}{}", it.id)
+                label: it.copy_label()
             }
         );
         assert!(sat - DAY_MS <= now && now < sat);
@@ -3141,12 +3397,13 @@ mod tests {
             .remove(0);
         tab.merge(c.now, it.clone());
         tab.done(&next(&tab, &c).unwrap());
-        let label = format!("Gym{TAG}{}", it.id);
+        let label = it.copy_label();
         let weekdays = 0b001_1111;
         let from = card(7, 0, &label, true, CardDay::Tomorrow);
         let to = card(7, 0, &label, true, CardDay::Days { days: weekdays });
         let ticked = tab
             .edited(&c, &mut th, &from, &to, PauseLine::Off)
+            .pop()
             .expect("a change");
         assert_eq!((ticked.dy, ticked.nx), (weekdays, 0));
         let open = Ctx {
@@ -3186,25 +3443,59 @@ mod tests {
                 days: weekdays
             }
         );
-        // A label given on the copy is the item's too.
-        let renamed = card(
-            7,
-            0,
-            &format!("Gym and swim{TAG}{}", it.id),
-            true,
-            CardDay::Tomorrow,
-        );
-        let to = tab
-            .edited(&c, &mut th, &from, &renamed, PauseLine::Absent)
-            .expect("a change");
-        assert_eq!(to.l, "Gym and swim");
+        // A name given on the copy is the item's too, under its new key.
+        let renamed = card(7, 0, "Gym and swim", true, CardDay::Tomorrow);
+        let to = tab.edited(&c, &mut th, &from, &renamed, PauseLine::Absent);
+        assert_eq!(to.len(), 2, "{to:?}");
+        assert!(to[0].rm && to[0].id == it.id);
+        assert_eq!(to[1].l, "Gym and swim");
+        assert_eq!(to[1].id, alarm_key("Gym and swim", 7, 0));
     }
 
     #[test]
-    fn labels_tag_copies_and_nothing_else() {
-        assert_eq!(tag_of("Wake up ·k7q"), Some("k7q"));
-        assert_eq!(tag_of("Alarm ·m2d"), Some("m2d"));
-        assert_eq!(tag_of("Wake up"), None);
-        assert_eq!(tag_of("Pay ·Rent"), None);
+    fn copies_labels_name_their_items_and_nothing_else_does() {
+        let wake = alarm_key("Wake up", 0, 0);
+        assert_eq!(copy_key("Wake up ·"), Some((wake.clone(), "Wake up")));
+        assert_eq!(
+            copy_key("Wake up ·snoozed"),
+            Some((snooze_key(&wake), "Wake up"))
+        );
+        assert_eq!(copy_key("Alarm ·07:05"), Some(("t07:05".into(), "")));
+        assert_eq!(
+            copy_key("Alarm ·07:05 snoozed"),
+            Some(("zt07:05".into(), ""))
+        );
+        assert_eq!(copy_key("Wake up"), None);
+        assert_eq!(copy_key("Pay ·Rent"), None);
+        assert_eq!(copy_key("Alarm ·25:00"), None);
+        assert_eq!(copy_key("Alarm ·7:05"), None);
+        assert_eq!(copy_key(" ·"), None, "no name");
+        // Each label a copy is given names its item again.
+        let t = T::new();
+        let mut b = Book::default();
+        let c = t.ctx("kay", SUN_0800);
+        let mut h = Hlc::default();
+        for l in ["Wake up", "", "a ·b"] {
+            let (it, _) = b.make(&c, &mut h, "kay", (7, 5, Some(ONCE)), None, l);
+            assert_eq!(
+                copy_key(&it.copy_label()).map(|k| k.0),
+                Some(it.id.clone()),
+                "{l:?}"
+            );
+            let z = Item {
+                id: snooze_key(&it.id),
+                z: true,
+                of: it.id.clone(),
+                h: 7,
+                mi: 14,
+                ..it
+            };
+            assert!(z.fits(), "{z:?}");
+            assert_eq!(
+                copy_key(&z.copy_label()).map(|k| k.0),
+                Some(z.id.clone()),
+                "{l:?}"
+            );
+        }
     }
 }

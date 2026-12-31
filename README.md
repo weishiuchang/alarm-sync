@@ -52,17 +52,23 @@ updates** lets the update button install a new build without Android asking you 
 ## Using it
 
 - **Arm, disarm, change or delete alarms in Clock as usual.** Each device with you gets a copy of
-  your armed alarms, made a day before each ring and labelled with a short tag, for example
-  "Wake up ·k7q". A copy is a one-time alarm, so a repeating alarm shows on the other devices as
-  its next ring only. Switching a copy off disarms the alarm everywhere; changing its time, label
+  your armed alarms, made a day before each ring and labelled with its label and a dot, for
+  example "Wake up ·", or "Alarm ·07:00" for an alarm without a label. A copy is a one-time alarm,
+  so a repeating alarm shows on the other devices as its next ring only. Switching a copy off disarms the alarm everywhere; changing its time, label
   or days changes the alarm everywhere. A copy whose days you tick turns back into a one-time
   copy within a second, while the alarm repeats on those days.
 - **"Pause alarm" in an alarm's editor** pauses it on every device. Open the editor of an alarm
   you paused before installing the app, so that the others learn of it.
 - **"Dismiss alarm" on Clock's "Upcoming alarm" notification** skips that ring on every device. A
   one-time alarm is disarmed everywhere.
+- **An alarm's label is its name, and only one alarm has each name.** A second alarm you make
+  with a label already in use, on any device, replaces the first: the alarm moves to the new one's
+  time and days, and the old one is switched off the next time you open Clock where it is.
+  Alarms without a label work the same way by their time: there is one for each time.
 - **Start, pause, resume, add a minute to or reset timers in Clock as usual.** Each device with
-  you runs a copy, labelled the same way, for example "Pasta ·m2d", and it does the same.
+  you runs a copy, labelled the same way, for example "Pasta ·", or "Timer ·10:00" for a 10-minute
+  timer without a label, and it does the same. A second timer with a label in use, or without a
+  label and of a length in use, replaces the first.
 - **The app's screen lists the shared alarms and timers**, with the device each belongs to and
   whether each other device holds its copy: "on Tab S9 ✓", "on Tab S9?" (not confirmed yet), or
   "not shared with Tab S9" (apart, or syncing off). An alarm changed somewhere other than its own
@@ -126,23 +132,29 @@ alarm-sync stop                   # stop every ring on the devices together
 alarm-sync stop --device "Tab S9" # stop whatever rings on one device, together or not
 alarm-sync forget 5pix9x          # forget a device for good, on every device; name or id
 
-alarm-sync alarm 06:45 --days mon-fri --label "Wake up"   # every device at home holds it
-alarm-sync alarm 07:30 --label Taxi --device "Pixel 7 Pro" # the Pixel's own, wherever it is
-alarm-sync off k7q                # disarm, by the id it printed; `on` arms it, `delete` removes it
-alarm-sync timer 10m --label Pasta  # also 90s, 1h30m, 25:00; --device as for alarms
-alarm-sync pause m2d              # `resume m2d`; `cancel m2d` ends it
+alarm-sync alarm 06:45 --days mon-fri --name "Wake up"   # every device at home holds it
+alarm-sync alarm 7:15am --name "Wake up"  # the same alarm, moved; its days stay
+alarm-sync alarm 07:30 --days tomorrow    # no name: it is known by its time
+alarm-sync off "Wake up"          # disarm; `on` arms it again, `delete` removes it
+alarm-sync delete 07:30           # one without a name, by its time
+alarm-sync timer 10m --name Pasta # also 90s, 1h30m, 10 min, 25:00; again restarts it
+alarm-sync pause                  # the only timer; or `pause Pasta`, `resume`, `cancel 10m`
 ```
 
-Where two devices share a name, give the id: `alarm-sync status` doesn't show ids, but the
-error from `stop --device` or `forget` lists them.
+Where two devices share a name, give the id: `alarm-sync status` doesn't show device ids, but
+the error from `stop --device` or `forget` lists them.
 
-Each change says which devices hold it, for example `k7q: set on Pixel 7 Pro, Tab S9`, after up
-to 10 seconds. Disarming or deleting says what each device's Clock did, for example
-`k7q: deleted; still armed in Clock on Pixel 7 Pro, Tab S9 until 15:45 tomorrow (17:30 at the
-latest), or until Clock is opened there`: a device with Clock closed takes the alarm out before it
-would ring (see "A copy that should go" under Limits). Times are 24-hour, in kaylee's time zone. `--days` takes `daily`, `weekdays`,
-`weekends`, or days such as `mon-fri` or `mon,wed,fri`; without it, the alarm rings once. The
-command works only on kaylee, as the user that runs Alarm Sync's service there.
+Each change says what the alarm or timer is now, which devices hold it and when it rings, for
+example `alarm "Wake up" 06:45 mon,tue,wed,thu,fri: set on Pixel 7 Pro, Tab S9; rings 06:45
+tomorrow`, after up to 10 seconds; a change also says what it was. Disarming or deleting says
+what each device's Clock did, for example `alarm "Wake up" 06:45 mon,tue,wed,thu,fri: deleted;
+still armed in Clock on Pixel 7 Pro, Tab S9 until 04:45 tomorrow (06:30 at the latest), or until
+Clock is opened there`: a device with Clock closed takes the alarm out before it would ring (see
+"A copy that should go" under Limits). Times are in kaylee's time zone, as `06:45`, `6:45 am` or
+`7pm`. `--days` takes `once`, `today`, `tomorrow`, `daily`, `weekdays`, `weekends`, or days such
+as `mon-fri` or `mon,wed,fri`; without it, a new alarm rings once, and an alarm changed keeps its
+days. A name can't read as a time, a length, `today`, `tomorrow` or `once`, or have `·` in it.
+The command works only on kaylee, as the user that runs Alarm Sync's service there.
 
 **Moving kaylee to another group** takes its own alarms and timers (the ones set for the whole
 group) with it, and the devices still in the old group take their copies out of Clock. At home
@@ -153,8 +165,10 @@ home. Move each device by tapping its group name.
 `http://kaylee.local:47804/mcp/<group>`, with your group's name in place of `<group>` (a space
 as `%20`; capitals don't matter), for example `http://kaylee.local:47804/mcp/Home%20Alarms`. On
 kaylee itself, use `127.0.0.1` in place of `kaylee.local`. Your agents can then see the devices,
-set, arm, disarm and delete alarms, run timers and stop rings, the way the command does. They
-can't move kaylee to another group.
+set, arm, disarm and delete alarms, run timers and stop rings, the way the command does: by
+name, or by time (an alarm) or length (a timer) for one without a name. Setting a name in use
+changes that alarm rather than adding another, so a repeated request does no harm. They can't
+move kaylee to another group, and can set at most 20 alarms and timers a minute.
 - **In mobimux:** Settings › Connections › **Another MCP server**, named `alarms`, with that
   address. It asks for no sign-in or passkey. Your agents reach it through mobimux, under the
   grants you choose there.
@@ -231,8 +245,11 @@ To remove kaylee's helper: `systemctl --user disable --now alarm-sync`, then del
   moment it rings.
 - **Reset timer copies stay in Clock's Timers list** until you next open Clock, when the app
   deletes them.
-- **An alarm set from the command without `--device` belongs to kaylee**: every device at home
-  holds a copy, and a phone that leaves drops it until it is back.
+- **An alarm or timer set from kaylee (the command, or an agent) belongs to kaylee**: every device
+  at home holds a copy, and a phone that leaves drops it until it is back. There is no setting one
+  for a single device: set it on that device, in Clock.
+- **Renaming an alarm, or moving one without a label to another time,** makes it a new alarm on
+  every device: the old one goes as a deleted one does.
 - **An alarm Clock silences by itself** ("Silence after") quiets only that device.
 - **A stop made just after a whole minute reaches the others up to 1 s later**, while the app
   checks it wasn't Clock silencing an alarm by itself.

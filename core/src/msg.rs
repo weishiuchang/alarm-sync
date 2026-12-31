@@ -284,16 +284,46 @@ pub fn device_id(seed: &str) -> String {
         .collect()
 }
 
-/// Gets a 32-bit FNV-1a hash, folded from the 64-bit one.
+/// Gets a 64-bit FNV-1a hash.
 ///
 /// * `b` - The bytes.
-pub fn fnv32(b: &[u8]) -> u32 {
+pub fn fnv64(b: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for x in b {
         h ^= *x as u64;
         h = h.wrapping_mul(0x0100_0000_01b3);
     }
+    h
+}
+
+/// Gets a 32-bit FNV-1a hash, folded from the 64-bit one.
+///
+/// * `b` - The bytes.
+pub fn fnv32(b: &[u8]) -> u32 {
+    let h = fnv64(b);
     (h ^ (h >> 32)) as u32
+}
+
+/// Gets an alarm's or timer's name as its key knows it: as [`label`] cuts it, trimmed, in lower
+/// case. Empty for a label of nothing but spaces, which is no name.
+///
+/// * `label` - The label, as typed or as Clock shows it.
+pub fn name_of(label: &str) -> String {
+    self::label(label).trim().to_lowercase()
+}
+
+/// Gets the part of an alarm's or timer's key that its name gives: 16 hex digits of a hash of
+/// [`name_of`] the label, so that a name in any capitals gives the same key and a message stays
+/// small whatever the name. Empty for no name.
+///
+/// * `label` - The label, as typed or as Clock shows it.
+pub fn name_key(label: &str) -> String {
+    let n = name_of(label);
+    if n.is_empty() {
+        String::new()
+    } else {
+        format!("{:016x}", fnv64(n.as_bytes()))
+    }
 }
 
 /// When a device lets go of an alarm its Clock still has armed, though it should no longer ring
@@ -463,7 +493,7 @@ mod tests {
             }),
             Body::Leave {},
             Body::Item(Item {
-                id: "k7q".into(),
+                id: "n2f1a46d2713ec102".into(),
                 o: "p7k2ab".into(),
                 h: 6,
                 mi: 45,
@@ -479,16 +509,17 @@ mod tests {
                 s: Stamp(1_798_367_356_715, 2, "tb9x2m".into()),
             }),
             Body::Timer(Timer {
-                id: "m2d".into(),
+                id: "l600".into(),
                 o: "p7k2ab".into(),
-                l: "Pasta".into(),
+                l: String::new(),
+                n: 600,
                 e: 1_798_367_956_715,
                 p: 0,
                 rm: false,
                 s: Stamp(1_798_367_356_715, 2, "tb9x2m".into()),
             }),
             Body::Applied {
-                id: "k7q".into(),
+                id: "t06:45".into(),
                 s: Stamp(1_798_367_356_715, 2, "tb9x2m".into()),
                 on: true,
                 why: Some(Why::NoAnswer),
@@ -496,7 +527,7 @@ mod tests {
                 goes: None,
             },
             Body::Applied {
-                id: "k7q".into(),
+                id: "t06:45".into(),
                 s: Stamp(1_798_367_356_715, 3, "tb9x2m".into()),
                 on: true,
                 why: None,
@@ -504,7 +535,7 @@ mod tests {
                 goes: Some(Goes::Before(1_798_566_300_000)),
             },
             Body::Applied {
-                id: "k7q".into(),
+                id: "t06:45".into(),
                 s: Stamp(1_798_367_356_715, 4, "tb9x2m".into()),
                 on: true,
                 why: None,
@@ -636,7 +667,7 @@ mod tests {
                 local,
                 a: vec![],
                 ..msg(Body::Item(Item {
-                    id: "k7q".into(),
+                    id: crate::items::alarm_key(&l, 23, 59),
                     o: "p7k2ab".into(),
                     h: 23,
                     mi: 59,
@@ -659,7 +690,7 @@ mod tests {
                 local,
                 a: vec![],
                 ..msg(Body::Item(Item {
-                    id: "z4p".into(),
+                    id: crate::items::snooze_key(&crate::items::alarm_key(&l, 23, 59)),
                     o: "p7k2ab".into(),
                     h: 23,
                     mi: 59,
@@ -671,7 +702,7 @@ mod tests {
                     on: false,
                     rm: true,
                     z: true,
-                    of: "k7q".into(),
+                    of: crate::items::alarm_key(&l, 23, 59),
                     s: Stamp(1_798_367_356_715, 999, "tb9x2m".into()),
                 }))
             };
@@ -680,9 +711,10 @@ mod tests {
                 local,
                 a: vec![],
                 ..msg(Body::Timer(Timer {
-                    id: "m2d".into(),
+                    id: crate::timers::timer_key(&l, 86_400),
                     o: "p7k2ab".into(),
                     l: l.clone(),
+                    n: 86_400,
                     e: 1_798_367_956_715,
                     p: 86_400_000,
                     rm: true,
@@ -690,7 +722,7 @@ mod tests {
                 }))
             };
             let applied = msg(Body::Applied {
-                id: "k7q".into(),
+                id: crate::items::snooze_key(&crate::items::alarm_key(&l, 23, 59)),
                 s: Stamp(1_798_367_356_715, 999, "tb9x2m".into()),
                 on: true,
                 why: Some(Why::NoAnswer),
@@ -747,6 +779,20 @@ mod tests {
         assert_ne!(group_key("Home Alarms"), group_key("Home Alarm"));
         assert!(same_group("Home Alarms", "HOME alarms"));
         assert!(!same_group("Home Alarms", "Home Alarm"));
+    }
+
+    #[test]
+    fn name_keys_are_stable_and_ignore_case_and_outer_spaces() {
+        // Fixed: devices with different keys for one name would keep two alarms of that name.
+        assert_eq!(name_key("Pills"), "2536d36620367223");
+        assert_eq!(name_key(" PILLS "), name_key("pills"));
+        assert_eq!(name_key("ÉTÉ"), name_key("été"));
+        assert_ne!(name_key("Pills"), name_key("Pill"));
+        assert_eq!(name_key(""), "");
+        assert_eq!(name_key("   "), "");
+        // Cut as a label is: the same 100 characters are the same name.
+        let long = "a".repeat(MAX_LABEL);
+        assert_eq!(name_key(&format!("{long}b")), name_key(&long));
     }
 
     #[test]
