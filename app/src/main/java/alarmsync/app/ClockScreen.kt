@@ -50,8 +50,11 @@ class ClockScreen : AccessibilityService() {
     /** The timer cards last told to the node. */
     private var timers: List<SeenTimer> = emptyList()
 
-    /** The timer cards as last read, while Clock is open. */
+    /** The timer cards as last read, while Clock is open: those whose time shows as it is. */
     private var shown: List<SeenTimer> = emptyList()
+
+    /** Which counting timer cards have ticked since Clock came on screen. */
+    private val ticks = ClockTimers.Ticks()
 
     /** The card last tapped on the alarm list: the alarm whose editor opens next. */
     private var tapped: Card? = null
@@ -130,15 +133,20 @@ class ClockScreen : AccessibilityService() {
 
     /**
      * Tells the node the timer cards Clock holds, if they changed: a list that scrolls holds only
-     * some, so they aren't all of Clock's timers. A countdown changes nothing.
+     * some, so they aren't all of Clock's timers. A countdown changes nothing, and a counting
+     * card is left out until it ticks ([ClockTimers.Ticks]).
      */
     private fun timersSeen(seen: Seen) {
-        if (seen.timers.isEmpty()) return
-        val read = seen.timers.mapNotNull { ClockTimers.fromCard(it.card) }
-        if (read.size < seen.timers.size) {
+        val live = ticks.live(seen.timers.map { it.card })
+        if (seen.timers.isEmpty()) {
+            shown = emptyList()
+            return
+        }
+        if (seen.timers.any { ClockTimers.fromCard(it.card) == null }) {
             val bad = seen.timers.first { ClockTimers.fromCard(it.card) == null }.card
             ClockTrouble.screen("a timer card reads \"${bad.label}\" \"${bad.time}\" \"${bad.playPause}\"")
         }
+        val read = seen.timers.zip(live).filter { it.second }.mapNotNull { ClockTimers.fromCard(it.first.card) }
         shown = read
         if (read.isEmpty() || sameTimers(read, timers)) return
         timers = read
@@ -216,6 +224,7 @@ class ClockScreen : AccessibilityService() {
         handler.removeCallbacks(watcher)
         cards = emptyList()
         timers = emptyList()
+        ticks.clear()
         tapped = null
         editing = null
         if (open) {
@@ -336,9 +345,12 @@ class ClockScreen : AccessibilityService() {
 
     /**
      * Presses a timer card's button on Clock's screen, for the node's request, and reports with
-     * [done] once the card shows what the press did.
+     * [done] once the card shows what the press did. A counting card is pressed once its time
+     * shows as it is ([ClockTimers.Ticks]), as the press is checked against it.
+     *
+     * @param waited How many times it waited for the card to tick.
      */
-    private fun timerCard(r: ClockRequest.TimerCard, done: (Boolean) -> Unit) {
+    private fun timerCard(r: ClockRequest.TimerCard, done: (Boolean) -> Unit, waited: Int = 0) {
         acting = true
         val finish = { ok: Boolean ->
             acting = false
@@ -346,7 +358,12 @@ class ClockScreen : AccessibilityService() {
             // Reported before the cards are read again, so the node knows the change for its own.
             done(ok)
         }
-        seekTimer(r.label, r.state, missing = { finish(false) }) { t ->
+        seekTimer(r.label, r.state, missing = { finish(false) }) { t, live ->
+            if (!live) {
+                if (waited >= TICK_TRIES) return@seekTimer finish(false)
+                handler.postDelayed({ timerCard(r, done, waited + 1) }, TICK_MS)
+                return@seekTimer
+            }
             val id = when (r.button) {
                 TimerButton.PAUSE, TimerButton.RESUME -> "play_pause_button"
                 TimerButton.ADD_MINUTE -> "add_one_min_button"
@@ -389,9 +406,9 @@ class ClockScreen : AccessibilityService() {
     }
 
     /**
-     * Finds the timer card with this label and state and hands it to [found]. If it isn't on
-     * screen, scrolls Clock's timer list to find it, first down, then back up, and calls
-     * [missing] if it isn't there.
+     * Finds the timer card with this label and state and hands it to [found], with whether its
+     * time shows as it is. If it isn't on screen, scrolls Clock's timer list to find it, first
+     * down, then back up, and calls [missing] if it isn't there.
      */
     private fun seekTimer(
         label: String,
@@ -399,12 +416,13 @@ class ClockScreen : AccessibilityService() {
         missing: () -> Unit,
         tries: Int = 0,
         down: Boolean = true,
-        found: (TimerSeen) -> Unit,
+        found: (TimerSeen, Boolean) -> Unit,
     ) {
         val root = clockRoot() ?: return missing()
         val seen = Seen().also { walk(root, it, 0) }
-        val card = seen.timers.firstOrNull { it.card.label == label && ClockTimers.fromCard(it.card)?.state == state }
-        if (card != null) return found(card)
+        val live = ticks.live(seen.timers.map { it.card })
+        val at = seen.timers.indexOfFirst { it.card.label == label && ClockTimers.fromCard(it.card)?.state == state }
+        if (at >= 0) return found(seen.timers[at], live[at])
         if (tries >= MAX_SCROLLS) return missing()
         val list = seen.timers.firstNotNullOfOrNull { scroller(it.nodes["timer_label"]) } ?: return missing()
         val moved = list.performAction(
@@ -534,6 +552,12 @@ class ClockScreen : AccessibilityService() {
         /** How long Clock has to say what the editor did, once the list shows again. */
         private const val SAID_MS = 2_000L
 
+        /** How long to wait for a timer card to tick before pressing it: it ticks each second. */
+        private const val TICK_MS = 500L
+
+        /** The most waits for a timer card to tick. */
+        private const val TICK_TRIES = 6
+
         /** The most scrolls to find a card: the Pixel's 100 cards took 21 (LESSONS.md). */
         private const val MAX_SCROLLS = 30
 
@@ -566,6 +590,25 @@ class ClockScreen : AccessibilityService() {
         fun timerCard(r: ClockRequest.TimerCard, done: (Boolean) -> Unit) {
             val s = instance ?: return done(false)
             s.handler.post { s.timerCard(r, done) }
+        }
+
+        /**
+         * Gets the timer cards Clock's screen last showed with their time as it is; null if the
+         * service is off. Called on the main thread.
+         */
+        fun cardsNow(): List<SeenTimer>? = instance?.shown
+
+        /**
+         * Tells the node the timer cards again at the next read, changed or not: called once a
+         * request to Clock is done, as the node passes over what Clock shows while one is under
+         * way.
+         */
+        fun reportAgain() {
+            val s = instance ?: return
+            s.handler.post {
+                s.timers = emptyList()
+                s.later()
+            }
         }
 
         /**

@@ -788,9 +788,6 @@ pub struct Node {
     /// Alarm rings here that a person ended in the last [`SNOOZE_FOLLOWS_MS`]: each one's
     /// label, and when it started and ended. A snooze is known by its ring.
     ended: Vec<(String, i64, i64)>,
-    /// Clock's timers as last seen while a request to Clock was under way, to take in once it
-    /// is done: as its notifications show them all, and as its screen shows some.
-    timers_waiting: (Option<Vec<SeenTimer>>, Option<Vec<SeenTimer>>),
     zone: Zone,
     /// True while Clock is on screen with the device unlocked.
     clock_open: bool,
@@ -896,7 +893,6 @@ impl Node {
             timers: saved.timers,
             muted: BTreeSet::new(),
             ended: Vec::new(),
-            timers_waiting: (None, None),
             lans: saved.lans,
             zone: Zone::default(),
             clock_open: false,
@@ -1923,7 +1919,7 @@ impl Node {
 
     /// Called by the app when the request to Clock it was given took effect, or didn't. A
     /// request not taken is tried again 30 s later, three times in all; a removal that Clock
-    /// can't find counts as done.
+    /// can't find counts as done. The app then tells Clock's timers again, as they are now.
     ///
     /// * `ok` - True if Clock took it; false otherwise.
     pub fn clock_done(&mut self, now: i64, ok: bool) {
@@ -1976,7 +1972,6 @@ impl Node {
                 Job::Timer(op) => self.tell_timer_applied(&op.timer, Some(Why::NoAnswer)),
             }
         }
-        self.take_waiting_timers(now);
         self.save_due = true;
         self.status_due = true;
     }
@@ -1994,33 +1989,20 @@ impl Node {
     /// Clock is off screen, or as its screen shows them while it is open. Timers a person
     /// started, paused, resumed, extended, reset or stopped here are shared with the group.
     ///
+    /// Passed over while a request to Clock is under way: what Clock shows then may be from
+    /// before the request took effect, and a copy just started, missing from it, would read as
+    /// one a person reset (LESSONS.md). The app tells the timers again once the request is done.
+    ///
     /// * `whole` - True if `seen` is every timer that runs, is paused or rings, from Clock's
     ///   notifications; false if it is the cards Clock's screen shows, which may be only some.
     pub fn timers_seen(&mut self, now: i64, seen: Vec<SeenTimer>, whole: bool) {
         if self.clock_op.is_some() {
-            // Taken in once the request is done, against the ledger as the request left it.
-            if whole {
-                self.timers_waiting.0 = Some(seen);
-            } else {
-                self.timers_waiting.1 = Some(seen);
-            }
             return;
         }
         let changed = self.with_timers(now, |b, hlc, ctx| b.seen(ctx, hlc, &seen, whole));
         self.share_timers(changed);
         self.save_due = true;
         self.due = true;
-    }
-
-    /// Takes in the timers seen while a request was under way.
-    fn take_waiting_timers(&mut self, now: i64) {
-        let (whole, part) = std::mem::take(&mut self.timers_waiting);
-        if let Some(seen) = whole {
-            self.timers_seen(now, seen, true);
-        }
-        if let Some(seen) = part {
-            self.timers_seen(now, seen, false);
-        }
     }
 
     /// Called when the device wakes by itself at the time of an [`Action::WakeAt`]: the ledger
@@ -4017,8 +3999,14 @@ pub fn route_label(via: Via, direct: bool) -> String {
     }
 }
 
-/// Gets what tells one request to Clock from another, for counting its tries.
-/// Gets the key a request given up on is kept under: what it is for, and the request.
+/// Gets the key a request's tries are counted under: what it is for, and the request. A timer's
+/// start goes by its label alone, as its seconds shrink while the timer runs: tried again, it
+/// is the same start.
 fn job_key(job: &Job) -> String {
-    format!("{}:{:?}", job.subject(), job.req())
+    match job.req() {
+        ClockRequest::StartTimer { label, .. } => {
+            format!("{}:StartTimer {label:?}", job.subject())
+        }
+        req => format!("{}:{req:?}", job.subject()),
+    }
 }

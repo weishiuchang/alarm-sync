@@ -1,6 +1,7 @@
 package alarmsync.app
 
 import alarmsync.core.RingKind
+import alarmsync.core.SeenTimer
 import alarmsync.core.TimerButton
 import alarmsync.core.Upcoming
 import android.app.Notification
@@ -338,6 +339,30 @@ class ClockWatcher : NotificationListenerService() {
         fun clockLeft() {
             val w = instance ?: return
             w.handler.post { w.timersLater(BACK_MS) }
+        }
+
+        /**
+         * Tells the node Clock's timers again, changed or not: called once a request to Clock is
+         * done, as the node passes over what Clock shows while one is under way.
+         */
+        fun reportAgain() {
+            val w = instance ?: return
+            w.handler.post { w.timersLater(0) }
+        }
+
+        /**
+         * Gets every timer that runs, is paused or rings, from Clock's notifications now; null
+         * without notification access.
+         */
+        fun timersNow(): List<SeenTimer>? {
+            val w = instance ?: return null
+            val all = try {
+                w.activeNotifications
+            } catch (e: RuntimeException) {
+                Core.warn("can't read notifications", e)
+                null
+            } ?: return null
+            return ClockTimers.fromNotifications(w, all)
         }
 
         /** Checks whether a notification is one of Clock's rings. */

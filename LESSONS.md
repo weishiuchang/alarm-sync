@@ -1361,6 +1361,36 @@ Data: `probe/data/app-logs/long-label-test.log`.
   left every device "?" until a day before, and a set waited 10 s to say "no answer yet". Now
   every device works out from the alarm that its copies are due later, and says when.
 
+## Timers ended by their own copies (2027-01-01)
+
+- **What the owner saw:** two timers started through Jarvis on kaylee (55 and 3 minutes, 19:33
+  and 19:40) kept being reset on the Tab, then ended everywhere at 19:43. Timers the owner then
+  started on the Tab ended within seconds too. They stayed only once syncing was off on the Tab.
+  Both devices' logs (read over adb, nothing installed) and kaylee's state gave the timeline.
+- **Clock's timer cards show an old time as Clock comes back on screen.** Reopened 8 s after it
+  left, the Tab's Clock showed each running card's time as it had been when it left, until the
+  card next ticked (19:43:14). Read then, both timers seemed 8 s later than they were: the app
+  shared that as a person's change, and changed them back at the next read, a second later. Seen
+  again at 19:46:16 (away 56 s) and 19:48:18 (6 s). A lag under 3 s, not a person's change, still
+  moved the Tab's own figure far enough that it deleted its good copy and started another
+  (19:42:30). Do instead: read a running or ringing card's time once it has changed since Clock
+  came on screen (`ClockTimers.Ticks`).
+- **Clock's notification can change before it shows a request.** With two copies, the Pixel can
+  only "Reset all" and start again those still wanted. It took the first change of its timers
+  notification as the new copy started, and the next reading, which didn't show the copy yet, as
+  that copy reset by a person. It ended the 55-minute timer at 19:43:17 and the 3-minute one a
+  second later, then the owner's timers from the Tab, again and again from 19:44:26. A reading
+  kept from while a request was under way, taken in once it was done, could do the same. Do
+  instead: a timer request is done once Clock's timers show what it did (`ClockTimers.took`); the
+  node passes over what Clock shows while a request is under way, and the app reads the timers
+  again once it is done.
+- **A start Clock didn't take was tried again at once.** A failed request was counted under a key
+  holding the start's seconds, which shrink as the timer runs, so each try was a new request: the
+  Tab, with Clock open but the new copies not yet on screen, started three in 6 s and deleted two
+  later. Now a start goes by its label, and waits 30 s as any request does.
+- The devices' clocks, measured over adb afterwards: the Tab 0.08 s ahead of kaylee, the Pixel
+  1.5 s ahead. To line events up, move each device's log to kaylee's clock.
+
 ## Not yet known
 
 - How Clock labels a timer with no name of an hour or more. The app takes `1h 30m Timer`, as

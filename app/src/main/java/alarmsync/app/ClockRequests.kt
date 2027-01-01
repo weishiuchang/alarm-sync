@@ -1,6 +1,7 @@
 package alarmsync.app
 
 import alarmsync.core.ClockRequest
+import alarmsync.core.SeenTimer
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
@@ -14,10 +15,14 @@ import android.provider.Settings
  * A request is taken once what it changes changes, and not taken if it hasn't after 3 s:
  * - for an alarm, Android's next alarm, which changes within 0.5 s of any change to Clock's
  *   alarms (LESSONS.md);
- * - for a timer, Clock's timers, on its notification or, while Clock is open, its screen;
+ * - for a timer, Clock's timers, on its notification or, while Clock is open, its screen, once
+ *   they show what the request did ([ClockTimers.took]);
  * - for a snooze ended, the "Snoozed alarm" notification, which goes within 0.2 s;
  * - for an upcoming alarm dismissed on its notification, Android's next alarm too, which moved
  *   0.5 s after the press (LESSONS.md).
+ *
+ * Once a request is done, Clock's timers are told to the node again: it passes over what Clock
+ * shows while a request is under way.
  *
  * Android lets the app start Clock's activities from the background under "Display over other
  * apps" (LESSONS.md): the accessibility service would also do, but it stays off while other apps
@@ -51,8 +56,17 @@ object ClockRequests {
     /** What a request waits on to change. */
     private enum class Signal { NEXT_ALARM, TIMERS, SNOOZES }
 
-    /** The timeout of the request waiting for a change, if any, and the change it waits for. */
-    private var waiting: Pair<Runnable, Signal>? = null
+    /**
+     * A request waiting for its change.
+     *
+     * @property timeout What reports it not taken.
+     * @property signal The change it waits for.
+     * @property took Checks whether Clock shows what it did, once that change comes.
+     */
+    private class Waiting(val timeout: Runnable, val signal: Signal, val took: () -> Boolean)
+
+    /** The request waiting for its change, if any. */
+    private var waiting: Waiting? = null
     @Volatile private var lock: PowerManager.WakeLock? = null
 
     /**
@@ -75,9 +89,9 @@ object ClockRequests {
 
     private fun changed(what: Signal) {
         handler.post {
-            val (timeout, signal) = waiting ?: return@post
-            if (signal != what) return@post
-            handler.removeCallbacks(timeout)
+            val w = waiting ?: return@post
+            if (w.signal != what || !w.took()) return@post
+            handler.removeCallbacks(w.timeout)
             waiting = null
             handler.postDelayed({ done(true) }, SETTLE_MS)
         }
@@ -93,8 +107,9 @@ object ClockRequests {
             is ClockRequest.SetDays -> return ClockScreen.setDays(req, onScreen)
             is ClockRequest.TimerCard -> return ClockScreen.timerCard(req, onScreen)
             is ClockRequest.PressTimer -> {
+                val before = timersNow()
                 if (!ClockWatcher.pressTimer(req.label, req.button)) return onScreen(false)
-                return wait(req, Signal.TIMERS)
+                return wait(req, Signal.TIMERS, took(req, before))
             }
             is ClockRequest.EndSnooze -> {
                 if (!ClockWatcher.endSnooze(req.label)) return onScreen(false)
@@ -112,30 +127,54 @@ object ClockRequests {
             return done(false)
         }
         val i = intent(req).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val before = timersNow()
         try {
             c.startActivity(i)
         } catch (e: RuntimeException) {
             Core.warn("clock: ${i.action} refused", e)
             return done(false)
         }
-        wait(req, if (req is ClockRequest.StartTimer) Signal.TIMERS else Signal.NEXT_ALARM)
+        if (req is ClockRequest.StartTimer) wait(req, Signal.TIMERS, took(req, before)) else wait(req, Signal.NEXT_ALARM)
         Core.info("clock: ${describe(req)}")
     }
 
-    /** Waits for the change a request makes, for up to [WAIT_MS]. */
-    private fun wait(req: ClockRequest, signal: Signal) {
+    /**
+     * Waits for the change a request makes, for up to [WAIT_MS].
+     *
+     * @param took Checks whether Clock shows what it did, once the change comes; any change
+     *   does by default.
+     */
+    private fun wait(req: ClockRequest, signal: Signal, took: () -> Boolean = { true }) {
         val timeout = Runnable {
             waiting = null
             Core.info("clock: no change after ${describe(req)}")
             done(false)
         }
-        waiting = timeout to signal
+        waiting = Waiting(timeout, signal, took)
         handler.postDelayed(timeout, WAIT_MS)
     }
+
+    /**
+     * Gets what checks that a timer request took effect: Clock's timers now against [before].
+     * Without timers to compare, it never did.
+     */
+    private fun took(req: ClockRequest, before: List<SeenTimer>?): () -> Boolean = {
+        val now = timersNow()
+        before != null && now != null && ClockTimers.took(req, before, now)
+    }
+
+    /**
+     * Gets Clock's timers as the app sees them now: the cards on its screen while it is open,
+     * otherwise its notifications; null if it can't see them.
+     */
+    private fun timersNow(): List<SeenTimer>? =
+        if (ClockScreen.showing) ClockScreen.cardsNow() else ClockWatcher.timersNow()
 
     private fun done(ok: Boolean) {
         lock?.takeIf { it.isHeld }?.release()
         Core.node?.clockDone(ok)
+        ClockWatcher.reportAgain()
+        ClockScreen.reportAgain()
     }
 
     /** Keeps the device awake until the request is done, even in Doze. */

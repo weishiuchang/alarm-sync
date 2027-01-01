@@ -339,6 +339,7 @@ on 2026-12-28. Each stands unless the owner says otherwise.
 |---|---|
 | A timer copy that no longer matches its timer is changed in place when it can be: with its card's buttons while Clock is open, or its notification's while it is the only timer. Otherwise, if every timer in Clock is a copy, the app presses "Reset all" and starts again those still wanted. If one is the person's own, it starts a right copy beside the wrong one and presses Stop on the wrong one the moment it rings | "Reset all" resets paused timers too, and no request can make a paused timer again (LESSONS.md), so it would lose a person's paused timer |
 | While Clock is open, timers are read from their cards. Once it leaves, the app waits for the timers notification to come back before reading it | The notification is missing while Clock is on screen, and for 1.5 s after (LESSONS.md): read then, every timer would look reset |
+| A running or ringing timer's card is read once its time has ticked since Clock came on screen. A request to Clock's timers is done once Clock shows what it did, not at the first change. What Clock shows while a request is under way is passed over, and the timers are read again once it is done | As Clock came back on screen, the Tab's cards showed the time they had when it last left, and the Pixel's notification changed before it showed a copy just started. Each read as a person's doing: a timer moved, then a copy reset. Two timers from kaylee, then the owner's own, were ended on every device (LESSONS.md, "Timers ended by their own copies", 2027-01-01) |
 | A snooze is shared as an alarm item of its own (marked `z`): one-time, for the minute Clock rings again, made by the device where Snooze was pressed. The others hold a copy of it, labelled as any copy is | It travels, merges, and is removed like any alarm, so there is no `snooze` message, which the design had listed. Clock names the minute in its "Snoozed alarm" notification |
 | A snooze ended early ends everywhere: by its "Dismiss alarm" where it was pressed, or by switching its copy off elsewhere, when the app presses "Dismiss alarm" on the snoozing device | The devices act as one |
 | Switching the snoozed alarm off, on any device or on kaylee, ends its snooze everywhere (each snooze names its alarm's item, `of`) | Clock does the same on one device. Before, the snooze rang anyway |
@@ -888,9 +889,9 @@ voice), with kaylee's NTP-accurate time. It silences the devices it reaches dire
 | What changes | How the app sees it |
 |---|---|
 | An alarm switched on or off, made, edited, paused or deleted by hand | the accessibility service, while Clock is open and the device unlocked: each shown card's description (Clock can keep a deleted alarm's card in its view tree, unshown, so cards not visible to the user are left out) (label, days or date, enabled or disabled), as long as the card is on screen; an alarm's editor, read while it is open (time, label, day buttons, the line naming a one-time alarm's day, and the "Pause alarm" line), and what Clock says once its list shows again: "Alarm set for …" for a change saved, "Alarm deleted" for a delete. Clock leaving the screen sends the service nothing, as it sees only Clock's events, so while Clock is open the app checks every 2 s that it still is |
-| A request taking effect | `ACTION_NEXT_ALARM_CLOCK_CHANGED`, within 0.5 s of any change to Clock's alarms; time only, no identity |
+| A request taking effect | `ACTION_NEXT_ALARM_CLOCK_CHANGED`, within 0.5 s of any change to Clock's alarms; time only, no identity. For timers, Clock's timers showing what the request did: a copy more running with its label, one more or fewer paused, an end a minute later, fewer running or paused, or none |
 | An alarm under 2 h away | Clock's "Upcoming alarm" notification, one for each alarm: its label, its ring's local time (the sort key) and a Dismiss button. It going before its ring, with no change the app made or saw, is a ring dismissed ahead of time |
-| A timer started, paused, extended or reset | its notification: label, and when it reaches zero, or `pausedDuration` when paused. A timer set by hand with no name is labelled by its length (`10m Timer`). While Clock is on screen there is no notification, so the accessibility service covers it; the notification follows 1.5 s after Clock leaves the screen. With several timers, a paused one loses its label in the notification and is known by which label went missing |
+| A timer started, paused, extended or reset | its notification: label, and when it reaches zero, or `pausedDuration` when paused. A timer set by hand with no name is labelled by its length (`10m Timer`). While Clock is on screen there is no notification, so the accessibility service covers it, reading a running or ringing card's time once it has ticked; the notification follows 1.5 s after Clock leaves the screen. With several timers, a paused one loses its label in the notification and is known by which label went missing |
 | Ringing | notifications (above). A ringing timer's label is only in its notification's metrics |
 | A snooze | Clock's "Snoozed alarm" notification, 0.25 s after the ring's goes: the label and the minute it rings again, and a "Dismiss alarm" button. It going before that minute is the snooze ended early |
 | A ring Clock silences by itself | Clock's "alarm automatically silenced" notification, 0.24 s after the ring's notification goes |
@@ -908,8 +909,10 @@ itself only to find an alarm it must switch off or give other days.
 
 Each device compares what Clock should hold (its own armed items, and those of the devices it is
 together with) with what its ledger says Clock holds. Then it makes the requests, one at a time, waiting for
-each to take effect: Clock drops a request that arrives while it is busy with another. Every
-request names Google Clock explicitly, since Samsung Clock also answers them.
+each to take effect: Clock drops a request that arrives while it is busy with another. What
+Clock's timers show meanwhile is passed over, as it may be from before the request, and read
+again once the request is done. A request not taken is tried again 30 s later, three times in
+all. Every request names Google Clock explicitly, since Samsung Clock also answers them.
 
 | To | Request |
 |---|---|
@@ -1397,8 +1400,9 @@ Each step ends with a test on the real devices, asked for before anything rings.
 every device's services came back by themselves and linked to kaylee, with no errors logged.
 At 00:40 the devices got a fix (only shown cards are read), and kaylee at 00:42: see LESSONS.md,
 "After installing steps 3 to 5". A leftover probe alarm the app had taken from a stale card was removed then.
-- The core: 64 unit tests, 92 whole-group scenarios and 4 doc tests pass (`cargo test`),
-  among them 6 scenarios for timers, 8 for snoozes, 8 for updating the app (no phone wakes for
+- The core: 73 unit tests, 98 whole-group scenarios and 4 doc tests pass (`cargo test`),
+  among them 8 scenarios for timers (two since 2027-01-01: copies started again under a late
+  notification end no timer, and a start Clock doesn't take is tried again 30 s later), 8 for snoozes, 8 for updating the app (no phone wakes for
   a new build, each hears of it as it pings or relinks, nothing is fetched or installed without
   the owner's tap, a tap waits for a ring, a timer about to ring or Clock at work, a failed
   fetch waits for another tap, a download turned down installs at the next tap without being
@@ -1430,8 +1434,9 @@ At 00:40 the devices got a fix (only shown cards are read), and kaylee at 00:42:
   goes, and no peer there. On kaylee's peer (2026-12-28, 16:40) `status` printed what it did
   before, and a silent link to port 47801 heard nothing (before, it heard the group's name, the
   list and every message).
-- The app: 15 unit tests of how Clock's words are read and one of cutting a group's name in the
-  field (`app/build.sh testDebugUnitTest`). Both devices run build 29974601 (2026-12-28 16:41
+- The app: 15 unit tests of how Clock's words are read, 5 of which timer cards are read and
+  when a timer request is done, and one of cutting a group's name in the field
+  (`app/build.sh testDebugUnitTest`). Both devices run build 29974601 (2026-12-28 16:41
   UTC), the Tab first (a trial order since removed; LESSONS.md, "Release builds"), and since then neither listens for links:
   a connection to 47801 at each was refused at 17:02. kaylee's peer runs the same core, and MCP
   since 17:01.

@@ -130,6 +130,11 @@ struct FakeClock {
     no_upcoming: bool,
     /// True if pressing "Dismiss alarm" on an "Upcoming alarm" fails.
     upcoming_fails: bool,
+    /// True if its timers notification is late: while a timer request is under way, the app
+    /// reads the timers as they were before it, as the Pixel did on 2027-01-01.
+    late: bool,
+    /// True if it takes no request to start a timer.
+    starts_fail: bool,
 }
 
 struct Dev {
@@ -934,8 +939,9 @@ impl Sim {
                             node.clock_done(now, ok);
                             if screen && ok {
                                 self.clock_changed(dev);
-                                self.timers_changed(dev);
                             }
+                            // The app tells Clock's timers again once a request is done.
+                            self.timers_changed(dev);
                             let node = &mut self.devs[dev].node;
                             if node.next_due() <= now {
                                 node.tick(now);
@@ -1140,6 +1146,7 @@ impl Sim {
     /// does: once the next alarm changes, or after waiting 3 s.
     fn clock_request(&mut self, d: usize, req: ClockRequest) {
         let now = self.now(d);
+        let before = self.seen_timers(d);
         let c = &mut self.devs[d].clock;
         c.requests.push(req.clone());
         if c.busy.is_some() {
@@ -1280,6 +1287,7 @@ impl Sim {
                     None => false,
                 }
             }
+            ClockRequest::StartTimer { .. } if c.starts_fail => false,
             ClockRequest::StartTimer { seconds, label } => {
                 let len = i64::from(seconds) * 1000;
                 // A reset timer with the same length and label is started again.
@@ -1414,8 +1422,13 @@ impl Sim {
         };
         self.devs[d].clock.busy = Some(ok);
         if ok && timers {
-            // The app sees the notification change before it reports the request done.
-            self.timers_changed(d);
+            // The app reads the notification as it changes, before it reports the request done;
+            // a late one still shows the timers as they were before the request.
+            if self.devs[d].clock.late {
+                self.devs[d].node.timers_seen(now, before.0, before.1);
+            } else {
+                self.timers_changed(d);
+            }
         } else if ok && !screen {
             self.clock_changed(d);
         }
@@ -4678,6 +4691,82 @@ fn a_second_alarm_of_a_name_made_by_hand_elsewhere_moves_the_first() {
     s.run_until(tab, 1, 9, 0);
     s.run(30_000);
     assert!(s.ringing(pixel) && s.ringing(tab));
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn copies_started_again_under_a_late_notification_end_no_timer() {
+    // On 2027-01-01 the Pixel held copies of two timers from kaylee. One's end moved, so it reset
+    // both and started them again. Its notification, late, still showed the timers from before
+    // each request, and a copy just started, missing from it, read as one a person reset: both
+    // timers ended everywhere.
+    let (mut s, pixel, tab, kaylee) = house();
+    s.on(kaylee, |n, now| n.make_timer(now, 1_200, "Rice"));
+    s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta"));
+    s.run(10_000);
+    for d in [pixel, tab] {
+        assert_eq!(s.timers_in(d).len(), 2, "{}", s.devs[d].name);
+        s.devs[d].clock.late = true;
+    }
+    // Started again, Pasta ends 10 s later than its copies, which can't be moved from the
+    // background: each phone resets both and starts them again.
+    s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta"));
+    s.run(20_000);
+    let reset_all = ClockRequest::PressTimer {
+        label: String::new(),
+        button: TimerButton::ResetAll,
+    };
+    for d in [pixel, tab] {
+        let dev = &s.devs[d];
+        assert!(dev.clock.requests.contains(&reset_all), "{}", dev.name);
+        let running: Vec<String> = s
+            .timers_in(d)
+            .into_iter()
+            .filter(|(_, f)| matches!(f, Fake::Running(_)))
+            .map(|(l, _)| l)
+            .collect();
+        assert_eq!(running, ["Pasta ·", "Rice ·"], "{}", dev.name);
+    }
+    for d in [pixel, tab, kaylee] {
+        let timers = s.devs[d].node.snapshot(s.now(d)).timers;
+        assert_eq!(timers.len(), 2, "{}: {timers:?}", s.devs[d].name);
+    }
+    s.run(10 * MIN);
+    assert!(s.ringing(pixel) && s.ringing(tab), "Pasta rings on both");
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_start_clock_doesnt_take_is_tried_again_30_s_later() {
+    let (mut s, _, tab, kaylee) = house();
+    s.devs[tab].clock.starts_fail = true;
+    s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta"));
+    let starts = |s: &Sim| {
+        s.devs[tab]
+            .clock
+            .requests
+            .iter()
+            .filter(|r| matches!(r, ClockRequest::StartTimer { .. }))
+            .count()
+    };
+    // Each try has fewer seconds to run: it is still the same start.
+    s.run(20_000);
+    assert_eq!(starts(&s), 1);
+    s.run(30_000);
+    assert_eq!(starts(&s), 2);
+    s.run(40_000);
+    assert_eq!(starts(&s), 3);
+    s.run(2 * MIN);
+    assert_eq!(starts(&s), 3, "three tries in all");
+    // Once the timer changes, it is tried afresh.
+    s.devs[tab].clock.starts_fail = false;
+    s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta"));
+    s.run(10_000);
+    assert!(
+        matches!(s.timers_in(tab)[..], [(ref l, Fake::Running(_))] if l == "Pasta ·"),
+        "the Tab holds {:?}",
+        s.timers_in(tab)
+    );
     s.assert_clocks_fine();
 }
 

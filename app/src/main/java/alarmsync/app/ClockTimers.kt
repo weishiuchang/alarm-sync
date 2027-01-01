@@ -1,5 +1,6 @@
 package alarmsync.app
 
+import alarmsync.core.ClockRequest
 import alarmsync.core.RingKind
 import alarmsync.core.SeenTimer
 import alarmsync.core.TimerButton
@@ -149,6 +150,87 @@ object ClockTimers {
     }
 
     private const val MINUTE_MS = 60_000L
+
+    /**
+     * Checks whether Clock's timers show what a request to them did, from the timers before it
+     * and now, as its notifications or its screen show them:
+     * - a timer started: one more running with its label;
+     * - Pause: one more paused; Resume: one fewer;
+     * - Add 1 min: its end later by over half a minute;
+     * - Reset, pressed on the one timer, which is paused: one fewer running or paused;
+     * - "Reset all": none left running or paused.
+     *
+     * Any other change, as Clock can make to its notification before the request shows there,
+     * is no answer: the node would go on to read the timers from before the request as Clock's
+     * since, and a copy just started, missing from them, as one a person reset (LESSONS.md).
+     */
+    fun took(req: ClockRequest, before: List<SeenTimer>, now: List<SeenTimer>): Boolean {
+        fun List<SeenTimer>.running(label: String) = filter { it.state == TimerState.RUNNING && it.label == label }
+        fun List<SeenTimer>.paused() = count { it.state == TimerState.PAUSED }
+        fun List<SeenTimer>.unexpired() = count { it.state == TimerState.RUNNING || it.state == TimerState.PAUSED }
+        return when (req) {
+            is ClockRequest.StartTimer -> now.running(req.label).size > before.running(req.label).size
+            is ClockRequest.PressTimer -> when (req.button) {
+                TimerButton.PAUSE -> now.paused() > before.paused()
+                TimerButton.RESUME -> now.paused() < before.paused()
+                TimerButton.ADD_MINUTE -> {
+                    val was = before.running(req.label).maxOfOrNull { it.end }
+                    was != null && now.running(req.label).any { it.end - was > MINUTE_MS / 2 }
+                }
+                TimerButton.RESET -> now.unexpired() < before.unexpired()
+                TimerButton.RESET_ALL -> now.unexpired() == 0
+                TimerButton.DELETE -> false
+            }
+            else -> false
+        }
+    }
+
+    /**
+     * Which timer cards on Clock's screen show their time as it is. As Clock comes back on
+     * screen, a running or ringing card can show the time it had when Clock last left, until it
+     * next ticks: read then, the Tab's timers seemed moved by as long as Clock had been away, and
+     * were shared as changed by a person (LESSONS.md). So a counting card is read once its time
+     * has changed since it was first seen on this showing of Clock; a paused or reset one at
+     * once, as its time stands still.
+     */
+    class Ticks {
+        /** The time each counting card showed when first seen, by its key. */
+        private val first = HashMap<String, String>()
+
+        /** The counting cards seen to tick, by key. */
+        private val ticking = HashSet<String>()
+
+        /**
+         * Gets, for each card shown now, in order, whether its time can be read; forgets the
+         * cards no longer shown, as one shown again can show an old time again.
+         */
+        fun live(cards: List<Card>): List<Boolean> {
+            val keys = keys(cards)
+            first.keys.retainAll(keys.toSet())
+            ticking.retainAll(keys.toSet())
+            return cards.zip(keys).map { (c, k) ->
+                if (!counting(c) || k in ticking) return@map true
+                val was = first.getOrPut(k) { c.time }
+                (was != c.time).also { if (it) ticking += k }
+            }
+        }
+
+        /** Forgets every card, as Clock left the screen. */
+        fun clear() {
+            first.clear()
+            ticking.clear()
+        }
+
+        /** Gets each card's key: its label, and its place among the cards with that label. */
+        private fun keys(cards: List<Card>): List<String> {
+            val seen = HashMap<String, Int>()
+            return cards.map { c -> "${c.label}\u0000${seen.merge(c.label, 1, Int::plus)}" }
+        }
+
+        /** Checks whether a card's time counts: it runs or rings. */
+        private fun counting(c: Card): Boolean =
+            fromCard(c)?.state.let { it == TimerState.RUNNING || it == TimerState.RINGING }
+    }
 
     /**
      * Gets the button on Clock's timers notification for a request, or null if the notification
