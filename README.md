@@ -70,8 +70,9 @@ updates** lets the update button install a new build without Android asking you 
   timer without a label, and it does the same. A second timer with a label in use, or without a
   label and of a length in use, replaces the first.
 - **The app's screen lists the shared alarms and timers**, with the device each belongs to and
-  whether each other device holds its copy: "on Tab S9 ✓", "on Tab S9?" (not confirmed yet), or
-  "not shared with Tab S9" (apart, or syncing off). An alarm changed somewhere other than its own
+  whether each other device holds its copy: "on Tab S9 ✓", "on Tab S9?" (not confirmed yet),
+  "on Tab S9 from Thu" (copies come a day before each ring), or "not shared with Tab S9" (apart,
+  or syncing off). An alarm changed somewhere other than its own
   device (by the command, say) also shows its own device with "?" until that device's Clock has
   it.
 - **Stop a ring in Clock as usual.** Every device together with this one goes quiet within about

@@ -433,14 +433,14 @@ private fun DeviceRow(d: DeviceView, s: Snapshot, now: Long, onClick: () -> Unit
 @Composable
 private fun ItemRow(it: ItemView, now: Long) {
     val c = LocalContext.current
-    SharedRow(it.label.ifBlank { "Alarm" }, Text.alarm(c, it, now), it.mine, it.origin, it.holders)
+    SharedRow(it.label.ifBlank { "Alarm" }, Text.alarm(c, it, now), it.mine, it.origin, it.holders, now)
 }
 
 /** One shared timer: its label and when it rings, then whose it is and which devices hold it. */
 @Composable
 private fun TimerRow(t: TimerView, now: Long) {
     val c = LocalContext.current
-    SharedRow(t.label.ifBlank { "Timer" }, Text.timer(c, t, now), t.mine, t.origin, t.holders)
+    SharedRow(t.label.ifBlank { "Timer" }, Text.timer(c, t, now), t.mine, t.origin, t.holders, now)
 }
 
 /**
@@ -451,9 +451,10 @@ private fun TimerRow(t: TimerView, now: Long) {
  * @param mine True if it is this device's own; false otherwise.
  * @param origin The name of the device it is from.
  * @param holders The devices that hold a copy of it, or should.
+ * @param now The time now, in milliseconds since 1970.
  */
 @Composable
-private fun SharedRow(label: String, time: String, mine: Boolean, origin: String, holders: List<HolderView>) {
+private fun SharedRow(label: String, time: String, mine: Boolean, origin: String, holders: List<HolderView>, now: Long) {
     val c = LocalContext.current
     val from = if (mine) "from this ${Text.deviceNoun(c)}" else "from $origin"
     val held = holders.map { h ->
@@ -462,6 +463,8 @@ private fun SharedRow(label: String, time: String, mine: Boolean, origin: String
             Holding.Unconfirmed -> "on ${h.name}?"
             Holding.NotShared -> "not shared with ${h.name}"
             is Holding.Not -> "not on ${h.name}" + Text.why(x.why)
+            // Copies are made a day before each ring.
+            is Holding.Later -> "on ${h.name} from ${Text.day(x.from, now)}"
         }
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {

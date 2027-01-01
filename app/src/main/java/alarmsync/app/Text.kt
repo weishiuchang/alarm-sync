@@ -58,19 +58,22 @@ object Text {
             days == 0x7f -> "every day"
             days != 0 -> days(days)
             it.next == 0L -> "once"
-            else -> {
-                val zone = ZoneId.systemDefault()
-                val ring = Instant.ofEpochMilli(it.next).atZone(zone).toLocalDate()
-                val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
-                when {
-                    ring == today -> "today"
-                    ring == today.plusDays(1) -> "tomorrow"
-                    ring.isBefore(today.plusDays(7)) -> ring.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-                    else -> ring.format(local(DAY))
-                }
-            }
+            else -> day(it.next, now)
         }
         return if (it.snooze) "$time snoozed" else "$time $day"
+    }
+
+    /** Gets the day of a time: "today", "tomorrow", "Thu" within the week, else "2 Jan". */
+    fun day(at: Long, now: Long): String {
+        val zone = ZoneId.systemDefault()
+        val d = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+        val today = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
+        return when {
+            d == today -> "today"
+            d == today.plusDays(1) -> "tomorrow"
+            d.isBefore(today.plusDays(7)) -> d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+            else -> d.format(local(DAY))
+        }
     }
 
     /** Gets when a timer rings: "rings 14:32", "4:12 left, paused", or "ringing". */

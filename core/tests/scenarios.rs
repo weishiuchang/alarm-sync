@@ -3906,6 +3906,88 @@ fn deleting_an_alarm_kaylee_armed_tells_kaylee_when_each_copy_goes() {
 }
 
 #[test]
+fn an_alarm_set_again_before_its_copies_went_is_confirmed_by_the_copies_still_there() {
+    let (mut s, pixel, tab, kaylee) = house();
+    s.sleep(&[pixel, tab]);
+    let make = |s: &mut Sim| {
+        s.on(kaylee, |n, now| {
+            n.make_alarm(now, (17, 3, None), None, "Hack & Chat").0.id
+        })
+    };
+    let id = make(&mut s);
+    s.run(10_000);
+    let copy = "Hack & Chat ·".to_string();
+    s.delete_on_kaylee(kaylee, &id);
+    // Clock is closed: both copies wait for their "Upcoming alarm", and the alarm is set again.
+    assert_eq!(s.alarms_on(pixel), vec![(17, 3, copy.clone())]);
+    assert_eq!(make(&mut s), id);
+    s.run(10_000);
+    let mut seen = s.holders(kaylee, &id);
+    seen.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(
+        seen,
+        vec![
+            ("Pixel 7 Pro".to_string(), Holding::Holds),
+            ("Tab S9".to_string(), Holding::Holds)
+        ],
+        "a device holding the copy already didn't say so"
+    );
+    assert_eq!(s.alarms_on(pixel), vec![(17, 3, copy.clone())]);
+    assert_eq!(s.alarms_on(tab), vec![(17, 3, copy)]);
+    // Disarmed and armed again, the same.
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, false, false)));
+    s.run(10_000);
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, true, false)));
+    s.run(10_000);
+    assert!(
+        s.holders(kaylee, &id)
+            .iter()
+            .all(|(_, h)| *h == Holding::Holds),
+        "armed again, a copy still there wasn't confirmed"
+    );
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn an_alarm_more_than_a_day_away_shows_when_its_copies_come_then_that_they_came() {
+    let (mut s, pixel, tab, kaylee) = house();
+    s.sleep(&[pixel, tab]);
+    let (id, ring) = s.on(kaylee, |n, now| {
+        let it = n
+            .make_alarm(now, (17, 3, Some(0)), Some(now / 86_400_000 + 3), "Far")
+            .0;
+        (it.id.clone(), it.nx * 60_000)
+    });
+    s.run(10_000);
+    // No copy is due yet, so no device is waited for: each shows when its copy comes.
+    let from = ring - 86_400_000;
+    let mut seen = s.holders(kaylee, &id);
+    seen.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(
+        seen,
+        vec![
+            ("Pixel 7 Pro".to_string(), Holding::Later { from }),
+            ("Tab S9".to_string(), Holding::Later { from })
+        ]
+    );
+    assert_eq!(
+        s.holders(pixel, &id)[0],
+        ("Pixel 7 Pro".to_string(), Holding::Later { from })
+    );
+    assert!(s.alarms_on(pixel).is_empty() && s.alarms_on(tab).is_empty());
+    s.run_until(kaylee, 2, 17, 4);
+    assert!(
+        s.holders(kaylee, &id)
+            .iter()
+            .all(|(_, h)| *h == Holding::Holds),
+        "a copy made a day before wasn't confirmed: {:?}",
+        s.holders(kaylee, &id)
+    );
+    assert_eq!(s.alarms_on(tab), vec![(17, 3, "Far ·".to_string())]);
+    s.assert_clocks_fine();
+}
+
+#[test]
 fn a_copy_deleted_while_clock_is_open_goes_at_once_and_its_device_says_so() {
     let (mut s, pixel, tab, kaylee) = house();
     let id = s.on(kaylee, |n, now| {

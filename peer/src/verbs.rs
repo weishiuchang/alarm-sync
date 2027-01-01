@@ -925,38 +925,7 @@ impl Verb<'_> {
                 "{what}: {done}, but the peer hasn't shown it yet\n"
             ));
         };
-        let names = |want: fn(&Holding) -> bool| -> Vec<&str> {
-            holders
-                .iter()
-                .filter(|h| want(&h.holding))
-                .map(|h| h.name.as_str())
-                .collect()
-        };
-        let on = names(|h| matches!(h, Holding::Holds));
-        let waiting = names(|h| matches!(h, Holding::Unconfirmed));
-        let apart = names(|h| matches!(h, Holding::NotShared));
-        let not = names(|h| matches!(h, Holding::Not { .. }));
-        let mut line = if on.is_empty() {
-            format!("{what}: {done}, but on no device yet")
-        } else {
-            format!("{what}: {done} on {}", on.join(", "))
-        };
-        if !waiting.is_empty() {
-            line += &format!("; no answer yet from {}", waiting.join(", "));
-        }
-        if !not.is_empty() {
-            line += &format!("; Clock didn't take it on {}", not.join(", "));
-        }
-        if !apart.is_empty() {
-            line += &format!(
-                "; not shared with {} (apart, or syncing off)",
-                apart.join(", ")
-            );
-        }
-        if !note.is_empty() {
-            line += &format!("; {note}");
-        }
-        let code = if on.is_empty() { FAILED } else { DONE };
+        let (line, code) = held_text(zone(), now_ms(), what, done, &holders, note);
         self.out(format!("{line}\n"));
         code
     }
@@ -1446,12 +1415,81 @@ fn kind(k: RingKind) -> &'static str {
     }
 }
 
+/// Gets what the devices sharing an alarm or timer did with a change, and the exit status:
+/// DONE once a device holds it, or while its copies are due later; FAILED otherwise. For
+/// example `alarm "Pills" 08:00 daily: set on Pixel 7 Pro; no answer yet from Tab S9; rings
+/// 08:00 tomorrow`.
+///
+/// * `what` - How it reads.
+/// * `done` - What was done, as "set".
+/// * `holders` - The devices sharing it, as the peer last showed them.
+/// * `note` - What to say after, if anything.
+fn held_text(
+    zone: &Zone,
+    now: i64,
+    what: &str,
+    done: &str,
+    holders: &[HolderView],
+    note: &str,
+) -> (String, u8) {
+    let names = |want: fn(&Holding) -> bool| -> Vec<&str> {
+        holders
+            .iter()
+            .filter(|h| want(&h.holding))
+            .map(|h| h.name.as_str())
+            .collect()
+    };
+    let on = names(|h| matches!(h, Holding::Holds));
+    let waiting = names(|h| matches!(h, Holding::Unconfirmed));
+    let apart = names(|h| matches!(h, Holding::NotShared));
+    let not = names(|h| matches!(h, Holding::Not { .. }));
+    let later = names(|h| matches!(h, Holding::Later { .. }));
+    let mut line = match (on.is_empty(), later.is_empty()) {
+        (false, _) => format!("{what}: {done} on {}", on.join(", ")),
+        (true, false) => format!("{what}: {done}"),
+        (true, true) => format!("{what}: {done}, but on no device yet"),
+    };
+    let from = holders.iter().find_map(|h| match h.holding {
+        Holding::Later { from } => Some(from),
+        _ => None,
+    });
+    if let Some(from) = from {
+        line += &format!(
+            "; on {} from {}, a day before it rings",
+            later.join(", "),
+            when(zone, now, from)
+        );
+    }
+    if !waiting.is_empty() {
+        line += &format!("; no answer yet from {}", waiting.join(", "));
+    }
+    if !not.is_empty() {
+        line += &format!("; Clock didn't take it on {}", not.join(", "));
+    }
+    if !apart.is_empty() {
+        line += &format!(
+            "; not shared with {} (apart, or syncing off)",
+            apart.join(", ")
+        );
+    }
+    if !note.is_empty() {
+        line += &format!("; {note}");
+    }
+    let code = if on.is_empty() && later.is_empty() {
+        FAILED
+    } else {
+        DONE
+    };
+    (line, code)
+}
+
 fn holding(h: &Holding) -> &'static str {
     match h {
         Holding::Holds => "holds",
         Holding::Unconfirmed => "unconfirmed",
         Holding::NotShared => "not shared",
         Holding::Not { .. } => "not",
+        Holding::Later { .. } => "later",
     }
 }
 
@@ -1627,6 +1665,9 @@ fn shared_line(name: &str, what: &str, state: &str, holders: &[HolderView]) -> S
             Holding::Unconfirmed => format!("on {}?", h.name),
             Holding::NotShared => format!("not shared with {}", h.name),
             Holding::Not { .. } => format!("not on {}", h.name),
+            Holding::Later { from } => {
+                format!("on {} from {}", h.name, when(zone(), now_ms(), *from))
+            }
         })
         .collect();
     let mut line = format!("  {name}  {what}");
@@ -1814,6 +1855,65 @@ mod tests {
         assert_eq!(
             let_go_text(&utc, now, "alarm 07:00 daily", "deleted", &[]),
             "alarm 07:00 daily: deleted"
+        );
+    }
+
+    #[test]
+    fn a_set_says_which_devices_hold_it_and_when_copies_due_later_come() {
+        let utc = Zone::default();
+        let now = 1_798_482_176_000;
+        // Thursday 17:03, a day before a ring on the Friday.
+        let from = 1_798_736_580_000;
+        let held = |list: &[(&str, Holding)]| -> Vec<HolderView> {
+            list.iter()
+                .map(|(name, holding)| HolderView {
+                    name: name.to_string(),
+                    holding: *holding,
+                })
+                .collect()
+        };
+        let what = "alarm \"Far\" 17:03 once";
+        let later = held(&[
+            ("Pixel 7 Pro", Holding::Later { from }),
+            ("Tab S9", Holding::Later { from }),
+        ]);
+        assert_eq!(
+            held_text(&utc, now, what, "set", &later, "rings 17:03 Fri"),
+            (
+                "alarm \"Far\" 17:03 once: set; on Pixel 7 Pro, Tab S9 from 17:03 Thu, a day \
+                 before it rings; rings 17:03 Fri"
+                    .to_string(),
+                DONE
+            )
+        );
+        let mixed = held(&[
+            ("Old phone", Holding::Unconfirmed),
+            ("Pixel 7 Pro", Holding::Holds),
+            ("Tab S9", Holding::NotShared),
+            (
+                "Watch",
+                Holding::Not {
+                    why: Some(msg::Why::NoAnswer),
+                },
+            ),
+        ]);
+        assert_eq!(
+            held_text(&utc, now, "timer 10 min", "started", &mixed, ""),
+            (
+                "timer 10 min: started on Pixel 7 Pro; no answer yet from Old phone; Clock didn't \
+                 take it on Watch; not shared with Tab S9 (apart, or syncing off)"
+                    .to_string(),
+                DONE
+            )
+        );
+        let waiting = held(&[("Tab S9", Holding::Unconfirmed)]);
+        assert_eq!(
+            held_text(&utc, now, "alarm 07:00 once", "set", &waiting, ""),
+            (
+                "alarm 07:00 once: set, but on no device yet; no answer yet from Tab S9"
+                    .to_string(),
+                FAILED
+            )
         );
     }
 

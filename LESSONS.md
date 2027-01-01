@@ -1349,6 +1349,18 @@ Data: `probe/data/app-logs/long-label-test.log`.
 - **A key made from a name must be a hash:** the name as the key would double an item's size,
   and the longest label already fills most of a message (MAX_BYTES).
 
+## A set that waited for nothing (2027-01-01)
+
+- **A device answered only after asking Clock for something.** The owner set an alarm through
+  MCP from the Mac, deleted it, and set it again 2 s later: the agent reported a timeout. The Tab
+  still held its copy, waiting for Clock's "Upcoming alarm" to let go of it, so setting it again
+  needed nothing of Clock, and the Tab never said so: kaylee showed "on Tab?" minutes later, and
+  the set waited its full 10 s. The Pixel had made a new copy, and answered. Now a device that
+  holds what a change wants already answers at once.
+- **Copies more than a day ahead have no one to wait for.** An alarm set for a ring days away
+  left every device "?" until a day before, and a set waited 10 s to say "no answer yet". Now
+  every device works out from the alarm that its copies are due later, and says when.
+
 ## Not yet known
 
 - How Clock labels a timer with no name of an hour or more. The app takes `1h 30m Timer`, as

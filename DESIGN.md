@@ -113,8 +113,10 @@ under the top bar, e.g. "Notification access is off: fix".
 
   Devices that share a name also show a short id.
 - **Alarms and timers:** every item the group shares, with the device it belongs to, and whether
-  each device that should hold a copy has it, from their `applied` messages: "on Tab ✓", or "not
-  on Tab".
+  each device that should hold a copy has it, from their `applied` messages: "on Tab ✓", "on
+  Tab?" (not said yet), or "not on Tab". For an alarm whose next ring is more than a day away,
+  each device's copy is still to come, as every device can tell from the alarm: "on Tab from
+  Thu", the day before the ring.
 
 **While anything rings,** STOP ALL takes the top. It counts as a person's Stop on this device:
 every device together with it goes quiet. Each ringing device's row says so. A copy missing
@@ -773,7 +775,8 @@ command.
 Steps 2 and 3 add:
 - `item` (one alarm's latest state; a snooze is an item too);
 - `timer` (one timer's latest state);
-- `applied` (a device has made the Clock change for an item or timer, or says why it couldn't).
+- `applied` (a device has made the Clock change for an item or timer, or says why it couldn't,
+  or holds what a change wants already, as when an alarm is set again before its copies went).
   It goes to the item's last changer, if together, and to kaylee, which keeps each device's
   latest, so that `alarm-sync status` shows who holds what. A device also sends one for each
   alarm and timer it holds whenever its link to kaylee joins, over that link alone, since kaylee
@@ -940,10 +943,12 @@ verb and prints what the peer says:
   code (`peer/src/control.rs`).
 - **Where it acts:** each verb is done once, on the peer's own node (`peer/src/verbs.rs`), as
   kaylee's own change, which for kaylee means at home. An alarm it arms belongs to kaylee, so
-  every device at home gets a copy. It can name a device instead ("on my phone"): the alarm then
-  belongs to that device, and works wherever the device is.
+  every device at home gets a copy. No verb names a device to set one for: alarms are synced
+  wherever they are set, so an alarm for one device alone is set on it, in Clock.
 - **Results** come from the devices: each sends `applied` once it has made the Clock change, or
-  says why it couldn't, and the command waits up to 10 s for them in kaylee's snapshots. After a
+  says why it couldn't, or at once when its Clock needs no change, and the command waits up to
+  10 s for them in kaylee's snapshots. It waits for no copy due later (an alarm more than a day
+  away), and says when each comes. After a
   disarm or delete it waits for the devices that held the alarm just before (`Node::holders_of`),
   each of which says it took the alarm out, switched its own off, or still has it armed and
   until when.

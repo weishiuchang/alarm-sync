@@ -412,6 +412,12 @@ pub enum Holding {
     Unconfirmed,
     /// It is apart from the alarm's device, or its syncing is off: "not shared now".
     NotShared,
+    /// Its copy is due later: copies are made a day before each ring. "on Tab from Sun".
+    Later {
+        /// When its copy is made, in milliseconds since 1970: the alarm's time a day before
+        /// its next ring.
+        from: i64,
+    },
 }
 
 /// What a device's Clock has done with an alarm since a change that took it off the device, as
@@ -3090,8 +3096,18 @@ impl Node {
             return;
         }
         self.book.changed_elsewhere(&id);
-        if self.with_book(now, |b, _, ctx| b.goes(ctx, &id)).is_some() {
-            // Clock can't let go of it yet: the changer, waiting to hear, is told when it will.
+        let (goes, settled) = self.with_book(now, |b, _, ctx| {
+            let asks = b.ops(ctx).iter().any(|op| op.item == id);
+            (b.goes(ctx, &id), b.held.contains_key(&id) && !asks)
+        });
+        let asking = self
+            .clock_op
+            .as_ref()
+            .is_some_and(|(j, ..)| j.subject() == id);
+        if goes.is_some() || (settled && !asking) {
+            // Clock can't let go of it yet, or holds it as the change wants already, as when an
+            // alarm is set again before its copies went: no request to Clock will tell, so the
+            // changer, waiting to hear, is told now.
             self.tell_applied(now, &id, None);
         }
         self.save_due = true;
@@ -3471,6 +3487,9 @@ impl Node {
                 }
                 let mine = it.o == self.cfg.id;
                 let held = self.book.held.contains_key(&it.id);
+                // Copies are made for the next time the clock reads the alarm's time only.
+                let later = (next != 0 && next != self.zone.next_hm(now, it.h, it.mi))
+                    .then(|| self.zone.at(self.zone.day(next) - 1, it.h, it.mi));
                 Some(ItemView {
                     id: it.id.clone(),
                     label: it.l.clone(),
@@ -3480,7 +3499,7 @@ impl Node {
                     next,
                     origin: self.origin_name(&it.o),
                     mine,
-                    holders: self.holders(sharing, &it.o, &it.s, &it.id, held),
+                    holders: self.holders(sharing, &it.o, &it.s, &it.id, held, later),
                     snooze: it.z,
                 })
             })
@@ -3512,6 +3531,7 @@ impl Node {
                     &t.s,
                     &timer_key(&t.id),
                     self.timers.holds(&t.id, now),
+                    None,
                 ),
             })
             .collect();
@@ -3592,6 +3612,7 @@ impl Node {
     /// * `s` - Its stamp: a device's word counts only for this change or a later one.
     /// * `key` - The key the devices' words on it are kept under in `applied`.
     /// * `held` - True if this device's Clock holds it; false otherwise.
+    /// * `later` - For an alarm whose copies are due later, when they are made; None otherwise.
     fn holders(
         &self,
         sharing: &BTreeSet<String>,
@@ -3599,6 +3620,7 @@ impl Node {
         s: &Stamp,
         key: &str,
         held: bool,
+        later: Option<i64>,
     ) -> Vec<HolderView> {
         let syncing = self.sync_on && self.blocked_notice.is_none();
         let mine = o == self.cfg.id;
@@ -3630,6 +3652,11 @@ impl Node {
             .map(|(id, p)| {
                 let holding = match said.and_then(|d| d.get(id)) {
                     _ if !with_origin(id, Some(p)) => Holding::NotShared,
+                    _ if let Some(from) = later
+                        && id != o =>
+                    {
+                        Holding::Later { from }
+                    }
                     Some(said) if said.s >= *s || !said.on => {
                         if said.on {
                             Holding::Holds
@@ -3650,6 +3677,8 @@ impl Node {
                 Holding::Holds
             } else if !with_origin(&self.cfg.id, None) {
                 Holding::NotShared
+            } else if let Some(from) = later {
+                Holding::Later { from }
             } else {
                 Holding::Not { why: None }
             };
