@@ -31,11 +31,14 @@ import java.time.ZonedDateTime
  *   Delete, since the editor closes with it, so the service goes by what Clock says once the list
  *   shows again: "Alarm set for …" or "Alarm deleted" (LESSONS.md);
  * - the timer cards it holds, whenever one changes: while Clock is open, it posts no notification
- *   for its timers.
+ *   for its timers;
+ * - what the screen shows, whenever that changes: the alarm list, with no editor over it, and
+ *   timer cards. The node acts on cards only while they show.
  *
  * It also acts on Clock's screen when the node asks, as no request can: it switches an alarm off,
- * gives it other days in its editor, or presses a timer card's button. [ClockAccess] turns it on
- * only while Clock is in front, and off the rest of the time.
+ * gives it other days or deletes it in its editor, or presses a timer card's button; and once the
+ * app brought Clock forward, it goes back from Clock, unless a person has tapped it since it came.
+ * [ClockAccess] turns it on only while Clock is in front, and off the rest of the time.
  */
 class ClockScreen : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
@@ -53,6 +56,12 @@ class ClockScreen : AccessibilityService() {
     /** The timer cards as last read, while Clock is open: those whose time shows as it is. */
     private var shown: List<SeenTimer> = emptyList()
 
+    /** Every timer card as last read, with its buttons, to know the card a person's tap was on. */
+    private var onScreen: List<TimerSeen> = emptyList()
+
+    /** A timer card whose Delete a person tapped, until the screen shows it gone or it expires. */
+    private var deleting: Deleting? = null
+
     /** Which counting timer cards have ticked since Clock came on screen. */
     private val ticks = ClockTimers.Ticks()
 
@@ -64,6 +73,22 @@ class ClockScreen : AccessibilityService() {
 
     /** True while the service itself works Clock's screen: what Clock shows meanwhile is its own doing. */
     private var acting = false
+        set(v) {
+            if (field && !v) actedAt = SystemClock.uptimeMillis()
+            field = v
+        }
+
+    /** When the service last stopped working Clock's screen, by [SystemClock.uptimeMillis]. */
+    private var actedAt = 0L
+
+    /** True once a person has tapped Clock since it came on screen: it is theirs, and stays. */
+    private var used = false
+
+    /** What to report once Clock has gone back, while the service presses Back for the node. */
+    private var leaving: ((Boolean) -> Unit)? = null
+
+    /** What the screen showed as last told to the node: the alarm list, and timer cards; null until told. */
+    private var view: Pair<Boolean, Boolean>? = null
 
     override fun onServiceConnected() {
         instance = this
@@ -74,14 +99,49 @@ class ClockScreen : AccessibilityService() {
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
         if (e.packageName?.toString() != ClockWatcher.CLOCK) return
-        if (e.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && !acting) {
+        // The service's own press can be reported after it is done with it.
+        if (e.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && !acting && SystemClock.uptimeMillis() - actedAt > ACTED_MS) {
+            used = true
             // A card's tap carries the card's description; a tap on its switch doesn't read as one.
             e.contentDescription?.let { ClockText.card(it.toString()) }?.let { tapped = it }
+            if (onScreen.isNotEmpty()) timerTapped(e)
         }
         later()
     }
 
     override fun onInterrupt() {}
+
+    /**
+     * Takes note of a person's tap on Clock's timers, and of the card if it was on its Delete. A
+     * read can't show that a card went, as the screen may show only some; so the card is known
+     * by the button, among the cards read last, or by the tap's description ("Delete 10 minutes
+     * timer"), as the button can be gone by the time its tap is reported. The node hears of it
+     * once the screen shows one card fewer with that label.
+     */
+    private fun timerTapped(e: AccessibilityEvent) {
+        val said = e.contentDescription?.toString()
+        val source = e.source
+        val t = onScreen.firstOrNull { source != null && it.nodes["delete_button"] == source }
+            ?: onScreen.firstOrNull { said != null && it.nodes["delete_button"]?.contentDescription?.toString() == said }
+        Core.info(
+            "clock: a person tapped \"${said ?: e.text.joinToString()}\" on Clock's timers" +
+                (if (source == null) ", its button gone" else "") + (if (t != null) ": a card's Delete" else ""),
+        )
+        val s = t?.let { ClockTimers.fromCard(it.card) } ?: return
+        deleting = Deleting(s, onScreen.count { it.card.label == s.label }, SystemClock.uptimeMillis() + DELETED_MS)
+    }
+
+    /** Tells the node of a card a person deleted, once the screen shows it gone. */
+    private fun deletedSeen(seen: Seen) {
+        val d = deleting ?: return
+        if (SystemClock.uptimeMillis() > d.until) {
+            deleting = null
+            Core.info("clock: the timer card \"${d.card.label}\" stayed after its Delete was tapped")
+        } else if (seen.timers.count { it.card.label == d.card.label } < d.had) {
+            deleting = null
+            Core.node?.timerDeleted(d.card)
+        }
+    }
 
     override fun onUnbind(intent: Intent?): Boolean {
         instance = null
@@ -111,6 +171,15 @@ class ClockScreen : AccessibilityService() {
         }
         if (acting) return
         val seen = Seen().also { walk(root, it, 0) }
+        deletedSeen(seen)
+        onScreen = seen.timers
+        report(seen)
+        viewSeen(seen)
+        ClockRequests.screenRead()
+    }
+
+    /** Tells the node what changed on Clock's screen, as [seen] shows it. */
+    private fun report(seen: Seen) {
         if (seen.hidden != hidden) {
             hidden = seen.hidden
             if (hidden > 0) Core.info("Clock's screen holds $hidden alarm or timer cards that it doesn't show: left out")
@@ -129,6 +198,18 @@ class ClockScreen : AccessibilityService() {
             cards = read
             Core.node?.clockCards(read)
         }
+    }
+
+    /**
+     * Tells the node what the screen shows, if that changed: the alarm list, with no editor over
+     * it or waiting for what it did, and the Timers tab, by its cards, or by its keypad when it
+     * holds no timers (`#timer_setup_digit_0`…, LESSONS.md).
+     */
+    private fun viewSeen(seen: Seen) {
+        val v = (seen.days.isEmpty() && seen.cards.isNotEmpty() && editing == null) to (seen.timers.isNotEmpty() || seen.keypad)
+        if (v == view) return
+        view = v
+        Core.node?.clockView(v.first, v.second)
     }
 
     /**
@@ -222,14 +303,19 @@ class ClockScreen : AccessibilityService() {
      */
     private fun left() {
         handler.removeCallbacks(watcher)
+        gone(true)
         cards = emptyList()
         timers = emptyList()
         ticks.clear()
         tapped = null
         editing = null
+        used = false
+        view = null
         if (open) {
             open = false
             shown = emptyList()
+            onScreen = emptyList()
+            deleting = null
             Core.node?.clockShown(false)
         }
     }
@@ -291,6 +377,66 @@ class ClockScreen : AccessibilityService() {
             if (!card.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return@seek finish(false)
             handler.postDelayed({ tick(r, finish) }, STEP_MS)
         }
+    }
+
+    /**
+     * Deletes an alarm on Clock's screen, for the node's request, and reports with [done]: opens
+     * its editor from its card, checks that it is that alarm's, presses Delete, and reports it
+     * done once the list no longer shows its card. Only from the alarm list, as [setDays];
+     * anything unexpected leaves the editor unsaved.
+     */
+    private fun deleteAlarm(r: ClockRequest.DeleteAlarm, done: (Boolean) -> Unit) {
+        val root = clockRoot() ?: return done(false)
+        val seen = Seen().also { walk(root, it, 0) }
+        if (seen.days.isNotEmpty() || seen.cards.isEmpty()) return done(false)
+        acting = true
+        val finish = { ok: Boolean ->
+            acting = false
+            later()
+            // Reported before the cards are read again, so the node knows the change for its own.
+            done(ok)
+        }
+        val shows = { card: AccessibilityNodeInfo -> same(card, r.hour, r.minutes, r.label, r.days) }
+        seek(shows, missing = { finish(false) }) { card ->
+            if (!card.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return@seek finish(false)
+            handler.postDelayed({ delete(r, shows, finish) }, STEP_MS)
+        }
+    }
+
+    /** Presses Delete in the editor once it shows, if it is the request's alarm's. */
+    private fun delete(r: ClockRequest.DeleteAlarm, shows: (AccessibilityNodeInfo) -> Boolean, finish: (Boolean) -> Unit, waited: Int = 0) {
+        val root = clockRoot() ?: return finish(false)
+        val button = find(root) { id(it) == "delete_button" }
+        if (button == null || find(root) { id(it).startsWith("day_button_") } == null) {
+            if (waited >= STEP_TRIES) return finish(false)
+            handler.postDelayed({ delete(r, shows, finish, waited + 1) }, STEP_MS)
+            return
+        }
+        val seen = Seen().also { walk(root, it, 0) }
+        val e = editor(seen, null) ?: return back(finish)
+        // The editor shows "Alarm" for an alarm without a label, which [editor] reads as none.
+        val labels = if (e.label.isEmpty()) setOf("", NO_LABEL) else setOf(e.label)
+        if ((e.hour to e.minutes) != (r.hour.toInt() to r.minutes.toInt()) || r.label !in labels ||
+            ClockText.days(seen.days) != r.days.toInt()
+        ) {
+            // Another alarm's editor.
+            return back(finish)
+        }
+        if (!button.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return back(finish)
+        handler.postDelayed({ deleted(shows, finish) }, STEP_MS)
+    }
+
+    /**
+     * Waits for the list to show again without the alarm's card: only then is it done, as the
+     * node forgets the alarm, and a card still there would read as one a person made.
+     */
+    private fun deleted(shows: (AccessibilityNodeInfo) -> Boolean, finish: (Boolean) -> Unit, waited: Int = 0) {
+        val root = clockRoot() ?: return finish(false)
+        val editorOpen = find(root) { id(it).startsWith("day_button_") } != null
+        val listed = find(root) { id(it) == "alarm_recycler_view" } != null
+        if (!editorOpen && listed && find(root) { id(it) == "alarm_card" && shows(it) } == null) return finish(true)
+        if (waited >= STEP_TRIES) return if (editorOpen) back(finish) else finish(false)
+        handler.postDelayed({ deleted(shows, finish, waited + 1) }, STEP_MS)
     }
 
     /** Ticks the request's days in the editor once it shows, then saves. */
@@ -377,6 +523,41 @@ class ClockScreen : AccessibilityService() {
             if (!b.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return@seekTimer finish(false)
             pressed(r, before, had, finish)
         }
+    }
+
+    /**
+     * Goes back from Clock for the node's request, once the app brought it forward, and reports
+     * with [done] once Clock is gone. Clock stays if a person has tapped it since it came on
+     * screen.
+     */
+    private fun leave(done: (Boolean) -> Unit) {
+        if (used) {
+            Core.info("clock: a person is using Clock: it stays")
+            return done(true)
+        }
+        leaving = done
+        goBack(0)
+    }
+
+    /**
+     * Presses Back while Clock is still in front [BACK_MS] after the last press, up to
+     * [BACK_TRIES] times: Clock may take one to change tabs. Stops if a person taps Clock.
+     *
+     * @param pressed How many times it pressed Back.
+     */
+    private fun goBack(pressed: Int) {
+        if (leaving == null) return
+        if (clockRoot() == null) return gone(true)
+        if (used || pressed >= BACK_TRIES) return gone(false)
+        performGlobalAction(GLOBAL_ACTION_BACK)
+        handler.postDelayed({ goBack(pressed + 1) }, BACK_MS)
+    }
+
+    /** Reports the going back under way, if any: [ok] is true if Clock has gone. */
+    private fun gone(ok: Boolean) {
+        val done = leaving ?: return
+        leaving = null
+        done(ok)
     }
 
     /** Gets the timer cards with this label that Clock's screen holds now. */
@@ -502,12 +683,24 @@ class ClockScreen : AccessibilityService() {
 
         /** The timer cards, in the order Clock holds them. */
         val timers = ArrayList<TimerSeen>()
+
+        /** True if the Timers tab's keypad shows: the tab holds no timers, or one is being made. */
+        var keypad = false
     }
 
     /**
      * One timer card: what it shows, and its nodes by id. A card is the nodes from one
      * `timer_label` to the next, in the tree's order (LESSONS.md).
      */
+    /**
+     * A timer card whose Delete a person tapped.
+     *
+     * @property card The card, as read last before the tap.
+     * @property had How many cards with its label the screen showed then.
+     * @property until When to stop waiting for it to go, in uptime milliseconds.
+     */
+    private class Deleting(val card: SeenTimer, val had: Int, val until: Long)
+
     private class TimerSeen(label: String) {
         var card = ClockTimers.Card(label, "", null, false)
         val nodes = HashMap<String, AccessibilityNodeInfo>()
@@ -558,6 +751,18 @@ class ClockScreen : AccessibilityService() {
         /** The most waits for a timer card to tick. */
         private const val TICK_TRIES = 6
 
+        /** How long Clock has to leave the front after Back. */
+        private const val BACK_MS = 700L
+
+        /** The most presses of Back to leave Clock: one may only change tabs, as Clock's Timers go back to its alarms. */
+        private const val BACK_TRIES = 3
+
+        /** How long after the service's own presses a click on Clock is still taken for theirs. */
+        private const val ACTED_MS = 1_000L
+
+        /** How long a timer card whose Delete a person tapped may take to go. */
+        private const val DELETED_MS = 2_000L
+
         /** The most scrolls to find a card: the Pixel's 100 cards took 21 (LESSONS.md). */
         private const val MAX_SCROLLS = 30
 
@@ -580,6 +785,20 @@ class ClockScreen : AccessibilityService() {
             s.handler.post { s.switchOff(r, done) }
         }
 
+        /** Deletes an alarm on Clock's screen, then reports with [done]; false if Clock isn't open. */
+        fun deleteAlarm(r: ClockRequest.DeleteAlarm, done: (Boolean) -> Unit) {
+            val s = instance ?: return done(false)
+            s.handler.post { s.deleteAlarm(r, done) }
+        }
+
+        /**
+         * Checks whether Clock's screen, as last told to the node, shows the alarm list, or timer
+         * cards. Called on the main thread.
+         *
+         * @param alarms True for the alarm list; false for timer cards.
+         */
+        fun shows(alarms: Boolean): Boolean = instance?.view?.let { if (alarms) it.first else it.second } ?: false
+
         /** Gives an alarm other days on Clock's screen, then reports with [done]; false if Clock isn't open. */
         fun setDays(r: ClockRequest.SetDays, done: (Boolean) -> Unit) {
             val s = instance ?: return done(false)
@@ -590,6 +809,12 @@ class ClockScreen : AccessibilityService() {
         fun timerCard(r: ClockRequest.TimerCard, done: (Boolean) -> Unit) {
             val s = instance ?: return done(false)
             s.handler.post { s.timerCard(r, done) }
+        }
+
+        /** Goes back from Clock once the app brought it forward, then reports with [done]; true if Clock is gone already. */
+        fun leave(done: (Boolean) -> Unit) {
+            val s = instance ?: return done(true)
+            s.handler.post { s.leave(done) }
         }
 
         /**
@@ -656,6 +881,8 @@ class ClockScreen : AccessibilityService() {
                 }
                 else -> if (id.startsWith("day_button_")) {
                     seen.days += (n.contentDescription?.toString() ?: "") to ticked(n)
+                } else if (id.startsWith("timer_setup_digit_")) {
+                    seen.keypad = true
                 }
             }
             for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, seen, depth + 1) }

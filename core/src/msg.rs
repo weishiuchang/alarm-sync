@@ -516,6 +516,7 @@ mod tests {
                 e: 1_798_367_956_715,
                 p: 0,
                 rm: false,
+                d: false,
                 s: Stamp(1_798_367_356_715, 2, "tb9x2m".into()),
             }),
             Body::Applied {
@@ -718,6 +719,7 @@ mod tests {
                     e: 1_798_367_956_715,
                     p: 86_400_000,
                     rm: true,
+                    d: true,
                     s: Stamp(1_798_367_356_715, 999, "tb9x2m".into()),
                 }))
             };

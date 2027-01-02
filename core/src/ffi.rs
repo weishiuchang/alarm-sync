@@ -100,6 +100,15 @@ impl SyncCore {
         self.rt.call(move |n, now| n.clock_shown(now, open));
     }
 
+    /// Tells the node what Clock's screen shows, each time that changes while it is open.
+    ///
+    /// * `alarms` - True if it shows the alarm list.
+    /// * `timers` - True if it shows timer cards.
+    pub fn clock_view(&self, alarms: bool, timers: bool) {
+        self.rt
+            .call(move |n, now| n.clock_view(now, alarms, timers));
+    }
+
     /// Called by the accessibility service with the alarm cards Clock's list shows, each time
     /// they change.
     ///
@@ -208,6 +217,13 @@ impl SyncCore {
     ///   cards it shows, which may be only some.
     pub fn timers_seen(&self, seen: Vec<SeenTimer>, whole: bool) {
         self.rt.call(move |n, now| n.timers_seen(now, seen, whole));
+    }
+
+    /// Called when a person deletes a timer's card on Clock's screen.
+    ///
+    /// * `seen` - The card, as the app read it last.
+    pub fn timer_deleted(&self, seen: SeenTimer) {
+        self.rt.call(move |n, now| n.timer_deleted(now, seen));
     }
 
     /// Called by the notification listener when Clock posts a "Snoozed alarm" notification.

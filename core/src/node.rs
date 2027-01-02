@@ -25,7 +25,9 @@ use crate::items::{
     Upcoming, Zone,
 };
 use crate::msg::{self, BlockEntry, Body, Goes, Hello, Msg, PeerInfo, Ring, RingKind, Stamp, Why};
-use crate::timers::{SeenTimer, Timer, TimerBook, TimerChange, TimerOp};
+use crate::timers::{
+    ClockTimer, SeenTimer, Timer, TimerAfter, TimerBook, TimerChange, TimerOp, TimerState,
+};
 use crate::update::{self, Source, Updates};
 
 /// How old a stop may be, by its maker's clock, and still count when it arrives directly: room
@@ -74,6 +76,13 @@ pub const CLOCK_TIMEOUT_MS: i64 = 20_000;
 pub const CLOCK_RETRY_MS: i64 = 30_000;
 /// How many times a request is made before giving up on it until the item changes again.
 pub const CLOCK_TRIES: u32 = 3;
+/// The least time between two times the app brings Clock forward, and the most times it does
+/// in an hour: a bound on what it shows over other apps, whatever goes wrong.
+pub const BRING_GAP_MS: i64 = 30_000;
+pub const BRINGS_PER_HOUR: usize = 10;
+/// How long the work Clock was brought forward for is remembered, at least.
+const BROUGHT_KEEP_MS: i64 = HOUR_MS;
+const HOUR_MS: i64 = 3_600_000;
 /// How long after a request to Clock a notification going counts as that request's doing.
 const CLOCK_QUIET_MS: i64 = 10_000;
 /// How many times a stop is re-sent to one device that rings on.
@@ -639,6 +648,8 @@ impl Peer {
 enum Job {
     Alarm(Op),
     Timer(TimerOp),
+    /// Bringing Clock forward, or going back from it: for no item or timer, made once.
+    Screen(ClockRequest),
 }
 
 impl Job {
@@ -646,6 +657,7 @@ impl Job {
         match self {
             Job::Alarm(op) => &op.req,
             Job::Timer(op) => &op.req,
+            Job::Screen(req) => req,
         }
     }
 
@@ -655,8 +667,25 @@ impl Job {
         match self {
             Job::Alarm(op) => op.item.clone(),
             Job::Timer(op) => timer_key(&op.timer),
+            Job::Screen(_) => String::new(),
         }
     }
+}
+
+/// Clock on screen because the app brought it forward: for what, and which of its screens the
+/// app asked for. Each is asked for once, and then the app goes back, once.
+#[derive(Clone, Debug, Default)]
+struct Bring {
+    /// True if it is for reset timer copies to delete, and for work on the alarm list.
+    timers: bool,
+    alarms: bool,
+    /// True once the app asked for the Timers tab, and for the alarm list.
+    asked_timers: bool,
+    asked_alarms: bool,
+    /// True once Clock came forward for the app: until then, a Clock on screen is a person's.
+    forward: bool,
+    /// True once the app asked to go back.
+    leaving: bool,
 }
 
 /// Gets the key a timer's entries in `applied` and `clock_failed` are kept under, apart from
@@ -791,6 +820,20 @@ pub struct Node {
     zone: Zone,
     /// True while Clock is on screen with the device unlocked.
     clock_open: bool,
+    /// True while Clock's screen shows its alarm list, and timer cards.
+    alarms_shown: bool,
+    timers_shown: bool,
+    /// Clock brought forward by the app, while it is on screen for that.
+    bringing: Option<Bring>,
+    /// The requests only Clock's screen can make that the app brought Clock forward for, or was
+    /// refused that for, by [`job_key`], and when: none brings it forward twice. Each is kept
+    /// while the ledger wants it, and for [`BROUGHT_KEEP_MS`] at least, so that work that goes and
+    /// comes back, as when a snooze holds it, brings Clock forward only once.
+    brought_for: BTreeMap<String, i64>,
+    /// When the app brought Clock forward, over the last hour.
+    brings: VecDeque<i64>,
+    /// When work held back by [`BRING_GAP_MS`] may bring Clock forward; none if none is.
+    bring_at: Option<i64>,
     /// The "Upcoming alarm" notifications Clock shows, as the app last said; none until it
     /// says, or while it can't read notifications.
     upcoming: Option<Vec<Upcoming>>,
@@ -897,6 +940,12 @@ impl Node {
             zone: Zone::default(),
             clock_open: false,
             upcoming: None,
+            alarms_shown: false,
+            timers_shown: false,
+            bringing: None,
+            brought_for: BTreeMap::new(),
+            brings: VecDeque::new(),
+            bring_at: None,
             clock_op: None,
             clock_last: i64::MIN / 2,
             clock_failed: BTreeMap::new(),
@@ -1755,6 +1804,25 @@ impl Node {
     /// * `open` - True if Clock came on screen unlocked; false if it left.
     pub fn clock_shown(&mut self, _now: i64, open: bool) {
         self.clock_open = open;
+        if !open {
+            self.alarms_shown = false;
+            self.timers_shown = false;
+            self.bringing = None;
+        } else if self.bringing.is_none() {
+            // Opened by a person: reset copies are deleted as they go to its timers.
+            self.timers.tidy = false;
+        }
+        self.due = true;
+    }
+
+    /// Called with what Clock's screen shows, each time that changes while it is open: the app
+    /// acts on alarm cards only while its alarm list shows, and on timer cards while they show.
+    ///
+    /// * `alarms` - True if it shows the alarm list.
+    /// * `timers` - True if it shows timer cards.
+    pub fn clock_view(&mut self, _now: i64, alarms: bool, timers: bool) {
+        self.alarms_shown = alarms;
+        self.timers_shown = timers;
         self.due = true;
     }
 
@@ -1919,7 +1987,9 @@ impl Node {
 
     /// Called by the app when the request to Clock it was given took effect, or didn't. A
     /// request not taken is tried again 30 s later, three times in all; a removal that Clock
-    /// can't find counts as done. The app then tells Clock's timers again, as they are now.
+    /// can't find counts as done, and an alarm Clock's screen doesn't delete goes as it did before
+    /// the screen could delete it. Bringing Clock forward and going back from it are made once.
+    /// The app then tells Clock's timers again, as they are now.
     ///
     /// * `ok` - True if Clock took it; false otherwise.
     pub fn clock_done(&mut self, now: i64, ok: bool) {
@@ -1929,7 +1999,9 @@ impl Node {
         self.clock_last = now;
         let key = job_key(&job);
         let stamp = self.stamp_of(&job);
-        if ok {
+        if let Job::Screen(req) = &job {
+            self.screen_done(req, ok);
+        } else if ok {
             self.clock_failed.remove(&key);
             match &job {
                 Job::Alarm(op) => {
@@ -1940,6 +2012,7 @@ impl Node {
                     self.timers.done(op, now);
                     self.tell_timer_applied(&op.timer, None);
                 }
+                Job::Screen(_) => {}
             }
         } else if let ClockRequest::DismissUpcoming { label, at } = job.req() {
             // Its notification went, or can't be pressed: the alarm may still be in Clock, so
@@ -1960,7 +2033,11 @@ impl Node {
                 .insert(key, (CLOCK_TRIES, i64::MAX, stamp));
             match &job {
                 Job::Alarm(op) => {
-                    if matches!(
+                    if matches!(op.req, ClockRequest::DeleteAlarm { .. }) {
+                        // It goes from the background instead, as before Clock's screen could
+                        // delete it.
+                        self.book.spare(op);
+                    } else if matches!(
                         op.then,
                         After::DropCopy | After::Unorphan(_) | After::Unstale(_)
                     ) {
@@ -1969,11 +2046,45 @@ impl Node {
                     }
                     self.tell_applied(now, &op.item, Some(Why::NoAnswer));
                 }
-                Job::Timer(op) => self.tell_timer_applied(&op.timer, Some(Why::NoAnswer)),
+                Job::Timer(op) => {
+                    if matches!(&op.then, TimerAfter::Set(was, None) if was.reset()) {
+                        // A reset copy left over that Clock's screen doesn't show: nothing to
+                        // delete, as far as Clock can tell.
+                        self.timers.done(op, now);
+                    }
+                    self.tell_timer_applied(&op.timer, Some(Why::NoAnswer));
+                }
+                Job::Screen(_) => {}
             }
         }
         self.save_due = true;
         self.status_due = true;
+    }
+
+    /// Takes note of how bringing Clock forward, or going back from it, went. Neither is made
+    /// again for the same work: refused on a locked device, the work waits for Clock to be open.
+    fn screen_done(&mut self, req: &ClockRequest, ok: bool) {
+        if *req == ClockRequest::LeaveClock {
+            if !ok {
+                self.log("Clock didn't go back: it stays".into());
+            }
+            self.bringing = None;
+            return;
+        }
+        if !ok {
+            self.log(format!(
+                "Clock's screen wasn't shown for {req:?}: what it is for waits for Clock to be open"
+            ));
+        }
+        let Some(b) = self.bringing.as_mut() else {
+            return;
+        };
+        if ok && self.clock_open {
+            b.forward = true;
+        } else if !b.forward {
+            // Refused, or Clock didn't come: a Clock on screen now is a person's.
+            self.bringing = None;
+        }
     }
 
     /// Gets the stamp of what a request is for, so that a change to it lets a request given up
@@ -1982,6 +2093,7 @@ impl Node {
         match job {
             Job::Alarm(op) => self.book.items.get(&op.item).map(|it| it.s.clone()),
             Job::Timer(op) => self.timers.timers.get(&op.timer).map(|t| t.s.clone()),
+            Job::Screen(_) => None,
         }
     }
 
@@ -2000,7 +2112,42 @@ impl Node {
             return;
         }
         let changed = self.with_timers(now, |b, hlc, ctx| b.seen(ctx, hlc, &seen, whole));
+        if !changed.is_empty() {
+            // What a person's change here was read from, to tell a misreading from a change.
+            let read: Vec<String> = seen
+                .iter()
+                .map(|t| match t.state {
+                    TimerState::Paused | TimerState::Reset => {
+                        format!("{:?} {:?} {} s left", t.label, t.state, t.left / 1000)
+                    }
+                    _ => format!("{:?} {:?} ends {}", t.label, t.state, self.hms(t.end)),
+                })
+                .collect();
+            self.log(format!(
+                "Clock's timers, read from its {}: {}",
+                if self.clock_open {
+                    "screen"
+                } else {
+                    "notification"
+                },
+                read.join(", ")
+            ));
+        }
         self.share_timers(changed);
+        self.save_due = true;
+        self.due = true;
+    }
+
+    /// Called when a person deletes a timer's card on Clock's screen: the timer ends everywhere.
+    ///
+    /// * `seen` - The card, as the app read it last.
+    pub fn timer_deleted(&mut self, now: i64, seen: SeenTimer) {
+        self.log(format!(
+            "a person deleted the timer card {:?} on Clock's screen",
+            seen.label
+        ));
+        let ended = self.with_timers(now, |b, hlc, ctx| b.deleted(ctx, hlc, &seen));
+        self.share_timers(ended.into_iter().collect());
         self.save_due = true;
         self.due = true;
     }
@@ -2925,6 +3072,8 @@ impl Node {
             zone: &self.zone,
             syncing: self.sync_on && self.blocked_notice.is_none(),
             clock_open: self.clock_open,
+            alarms_shown: self.clock_open && self.alarms_shown,
+            timers_shown: self.clock_open && self.timers_shown,
             upcoming: self.upcoming.as_deref(),
             together: &together,
         };
@@ -2941,6 +3090,8 @@ impl Node {
             zone: &self.zone,
             syncing: self.sync_on && self.blocked_notice.is_none(),
             clock_open: self.clock_open,
+            alarms_shown: self.clock_open && self.alarms_shown,
+            timers_shown: self.clock_open && self.timers_shown,
             upcoming: self.upcoming.as_deref(),
             together: &together,
         };
@@ -3012,17 +3163,14 @@ impl Node {
     /// Tells the group about timers this device changed: one message each.
     fn share_timers(&mut self, timers: Vec<Timer>) {
         for t in timers {
-            self.log(format!(
-                "timer {} {}",
-                t.id,
-                if t.rm {
-                    "ended"
-                } else if t.paused() {
-                    "paused"
-                } else {
-                    "running"
-                }
-            ));
+            let how = if t.rm {
+                "ended".to_string()
+            } else if t.paused() {
+                format!("paused, {} s left", t.p / 1000)
+            } else {
+                format!("running, ends {}", self.hms(t.e))
+            };
+            self.log(format!("timer {} {how}", t.id));
             let m = self.msg(Body::Timer(t), false);
             self.flood(m);
             self.save_due = true;
@@ -3209,7 +3357,122 @@ impl Node {
         if let Some((job, tries)) = next {
             self.out.push(Action::Clock(job.req().clone()));
             self.clock_op = Some((job, now, tries));
+        } else if let Some(req) = self.screen_next(now) {
+            self.out.push(Action::Clock(req.clone()));
+            self.clock_op = Some((Job::Screen(req), now, 0));
         }
+    }
+
+    /// Gets the request that brings Clock forward for work new since it last did, that only
+    /// Clock's screen can do; while Clock is forward for the app, the next of its screens that
+    /// work needs, or else going back, once. None if nothing is due. Clock comes forward at
+    /// most once for the same work, [`BRING_GAP_MS`] apart and [`BRINGS_PER_HOUR`] times an
+    /// hour, whatever goes wrong.
+    fn screen_next(&mut self, now: i64) -> Option<ClockRequest> {
+        if self.clock_open {
+            let b = self.bringing.as_mut()?;
+            if b.alarms && !b.asked_alarms {
+                b.asked_alarms = true;
+                if !self.alarms_shown {
+                    return Some(ClockRequest::ShowAlarms);
+                }
+            }
+            if b.timers && !b.asked_timers {
+                b.asked_timers = true;
+                if !self.timers_shown {
+                    return Some(ClockRequest::ShowTimers);
+                }
+            }
+            if b.leaving {
+                return None;
+            }
+            b.leaving = true;
+            return Some(ClockRequest::LeaveClock);
+        }
+        self.bring_at = None;
+        let timers = self.timers.tidy && self.timers.clock.iter().any(ClockTimer::reset);
+        let work = self.alarm_screen_work(now);
+        self.brought_for
+            .retain(|k, at| work.contains(k) || now - *at < BROUGHT_KEEP_MS);
+        let fresh: Vec<String> = work
+            .into_iter()
+            .filter(|k| !self.brought_for.contains_key(k))
+            .collect();
+        if !timers && fresh.is_empty() {
+            return None;
+        }
+        while self.brings.front().is_some_and(|&t| now - t >= HOUR_MS) {
+            self.brings.pop_front();
+        }
+        if let Some(&last) = self.brings.back()
+            && now - last < BRING_GAP_MS
+        {
+            self.bring_at = Some(last + BRING_GAP_MS);
+            return None;
+        }
+        let what = if fresh.is_empty() {
+            "the timer copies it reset".to_string()
+        } else {
+            fresh.join(", ")
+        };
+        let alarms = !fresh.is_empty();
+        // Taken in hand now, whatever happens: refused, or past the limit, the work waits for
+        // Clock to be open, or goes from the background.
+        self.brought_for.extend(fresh.into_iter().map(|k| (k, now)));
+        self.timers.tidy = false;
+        if self.brings.len() >= BRINGS_PER_HOUR {
+            self.log(format!(
+                "Clock came forward {BRINGS_PER_HOUR} times this hour: {what} waits for it to be open"
+            ));
+            return None;
+        }
+        self.brings.push_back(now);
+        self.log(format!("bringing Clock forward for {what}"));
+        self.bringing = Some(Bring {
+            timers,
+            alarms,
+            asked_timers: !alarms,
+            asked_alarms: alarms,
+            forward: false,
+            leaving: false,
+        });
+        Some(if alarms {
+            ClockRequest::ShowAlarms
+        } else {
+            ClockRequest::ShowTimers
+        })
+    }
+
+    /// Gets the requests for alarms that only Clock's alarm list can make now, by
+    /// [`job_key`]: those the ledger would make with the list shown that no request from the
+    /// background does the same as. A request made from the background only because Clock is
+    /// open anyway, such as `DISMISS_ALARM` a day ahead, isn't one.
+    fn alarm_screen_work(&self, now: i64) -> BTreeSet<String> {
+        let sharing = self.sharing(now);
+        let together = |id: &str| sharing.contains(id);
+        let ctx = |listed: bool| Ctx {
+            me: &self.cfg.id,
+            now,
+            zone: &self.zone,
+            syncing: self.sync_on && self.blocked_notice.is_none(),
+            clock_open: self.clock_open,
+            alarms_shown: listed,
+            timers_shown: false,
+            upcoming: self.upcoming.as_deref(),
+            together: &together,
+        };
+        let listed = self.book.ops(&ctx(true));
+        let closed = self.book.ops(&ctx(false));
+        listed
+            .into_iter()
+            .filter(|op| {
+                !closed
+                    .iter()
+                    .any(|c| c.item == op.item && c.then == op.then)
+            })
+            .filter(|op| !self.may_end_a_snooze(now, &op.req))
+            .map(|op| job_key(&Job::Alarm(op)))
+            .collect()
     }
 
     /// Checks whether a request to Clock could match an alarm whose ring a person ended here
@@ -3231,6 +3494,12 @@ impl Node {
                 ..
             }
             | ClockRequest::SetDays {
+                hour,
+                minutes,
+                label,
+                ..
+            }
+            | ClockRequest::DeleteAlarm {
                 hour,
                 minutes,
                 label,
@@ -3276,9 +3545,21 @@ impl Node {
             .filter(|t| *t != i64::MAX);
         grace
             .chain(retry)
+            .chain(self.bring_at)
             .chain(book)
             .filter(|t| *t > now)
             .fold(i64::MAX, i64::min)
+    }
+
+    /// Gets a time as the local clock reads it, to the second, for the log.
+    fn hms(&self, at: i64) -> String {
+        let m = self.zone.local_min(at).rem_euclid(1_440);
+        format!(
+            "{:02}:{:02}:{:02}",
+            m / 60,
+            m % 60,
+            at.div_euclid(1000).rem_euclid(60)
+        )
     }
 
     fn name_of(&self, id: &str) -> String {

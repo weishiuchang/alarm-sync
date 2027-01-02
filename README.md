@@ -63,11 +63,12 @@ updates** lets the update button install a new build without Android asking you 
   one-time alarm is disarmed everywhere.
 - **An alarm's label is its name, and only one alarm has each name.** A second alarm you make
   with a label already in use, on any device, replaces the first: the alarm moves to the new one's
-  time and days, and the old one is switched off the next time you open Clock where it is.
+  time and days, and the old one is switched off while Clock is open.
   Alarms without a label work the same way by their time: there is one for each time.
-- **Start, pause, resume, add a minute to or reset timers in Clock as usual.** Each device with
-  you runs a copy, labelled the same way, for example "Pasta ·", or "Timer ·10:00" for a 10-minute
-  timer without a label, and it does the same. A second timer with a label in use, or without a
+- **Start, pause, resume, add a minute to, reset or delete timers in Clock as usual.** Each
+  device with you runs a copy, labelled the same way, for example "Pasta ·", or "Timer ·10:00" for
+  a 10-minute timer without a label, and it does the same. Delete a copy and your timer is deleted
+  too; reset it and your timer stays reset in Clock's list. A second timer with a label in use, or without a
   label and of a length in use, replaces the first.
 - **The app's screen lists the shared alarms and timers**, with the device each belongs to and
   whether each other device holds its copy: "on Tab S9 ✓", "on Tab S9?" (not confirmed yet),
@@ -214,25 +215,23 @@ To remove kaylee's helper: `systemctl --user disable --now alarm-sync`, then del
   before the app started is shared once you open Clock's alarm list.
 - **A change in an alarm's editor counts when you press Save**, and Delete there deletes it
   everywhere.
-- **Changing an alarm's days on another device** changes them on its own device the next time
-  you open Clock there: you'll see its editor open, tick the days and close, in about a second.
-  Until then its rings are kept right without it.
+- **Some changes made on another device can only be made on Clock's screen**: deleting an
+  alarm, switching off a repeating one, giving one other days, and deleting a copy ahead of
+  time. If the device is unlocked, the app opens Clock's alarm list for a second or two to make
+  them, then goes back to what you had open; if you tap Clock meanwhile, it stays. It does this
+  at most 10 times an hour, and no more than once for the same change. On a locked device they
+  wait until you next open Clock there, and meanwhile the alarm's rings are kept right.
 - **Changing an alarm's time or label on another device** replaces it on its own device: the new
-  one is set, and the old one is skipped until you open Clock there, when the app switches it off.
-  The old one stays in Clock's list, switched off.
-- **Disarming a repeating alarm from another device** can't switch it off on its own device:
-  Clock allows that only on its screen. Instead its rings are skipped until you open Clock
-  there; then the app switches it off.
-- **A copy that should go stays in Clock's list for a while**, still armed, unless Clock is
-  open: the app takes it out silently up to 2 hours before it would ring (with "Dismiss alarm" on
+  one is set, and the old one deleted as above.
+- **A copy that should go, on a locked device, stays in Clock's list for a while**, still armed:
+  the app takes it out silently up to 2 hours before it would ring (with "Dismiss alarm" on
   Clock's "Upcoming alarm" notification), or as soon as you open Clock. The same goes for skipping
-  a ring of your own alarm.
+  a ring of your own alarm, and for the copies of a device that leaves home.
 - **If "Upcoming alarm" notifications are off in Clock**, the app instead takes such a copy out 15
   minutes before it would ring, and Clock's alarm list comes up on screen for a moment. If a banking
   app that refuses accessibility services is open behind it, it then shows its warning when you go
   back to it; start it again and it works.
-- **Deleting a copy** deletes the alarm on the other devices, but only switches it off on its own
-  device.
+- **Deleting a copy** deletes the alarm on every device, its own included, as above.
 - **Only English** is read: on a device set to another language, the app can't read Clock's
   screen, and says so.
 - **Long names and labels are shortened** as the other devices show them: a device's name to 64
@@ -244,8 +243,13 @@ To remove kaylee's helper: `systemctl --user disable --now alarm-sync`, then del
   copies, the app resets them all and starts them again, which you may see. If one is your own,
   it is left alone: a right copy starts beside the wrong one, and the wrong one is stopped the
   moment it rings.
-- **Reset timer copies stay in Clock's Timers list** until you next open Clock, when the app
-  deletes them.
+- **A timer copy reset for you, or your timer deleted elsewhere, stays in Clock's Timers list
+  reset while Clock is closed**, as Clock keeps reset timers. If the device is unlocked, the app
+  opens Clock's Timers for a second or two to delete it, then goes back to what you had open; if
+  you tap Clock meanwhile, it stays. On a locked device, and for a
+  copy you reset yourself, it stays until you next open Clock's Timers, when the app deletes it.
+- **While Clock shows its alarms or another tab, timer changes from other devices wait** until
+  it shows its Timers tab or you leave it.
 - **An alarm or timer set from kaylee (the command, or an agent) belongs to kaylee**: every device
   at home holds a copy, and a phone that leaves drops it until it is back. There is no setting one
   for a single device: set it on that device, in Clock.

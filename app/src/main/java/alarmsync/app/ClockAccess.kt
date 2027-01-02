@@ -39,6 +39,9 @@ object ClockAccess {
     /** How often to look for Clock leaving the front, while it is there: soon enough that an app opened next finds the service off. */
     private const val FRONT_MS = 100L
 
+    /** How long to look for Clock as often as while it is in front, once the app has brought it forward. */
+    private const val EXPECT_MS = 3_000L
+
     /** How far back the first read of usage events looks for the app in front. */
     private const val FIRST_LOOK_MS = 10 * 60_000L
 
@@ -64,6 +67,9 @@ object ClockAccess {
 
     /** Whether the service was last switched on; null to check the settings again at the next poll. */
     private var switched: Boolean? = null
+
+    /** Until when, by [SystemClock.uptimeMillis], to look for Clock every [FRONT_MS]. */
+    private var expectUntil = 0L
 
     /** Called by Android when the app's usage access is granted or taken back. */
     private val usageWatch = AppOpsManager.OnOpChangedListener { _, pkg ->
@@ -117,6 +123,17 @@ object ClockAccess {
         poll()
     }
 
+    /**
+     * Looks for Clock coming to the front every [FRONT_MS] for [EXPECT_MS]: called once the app
+     * has brought Clock forward, so that the service comes on, and Clock goes back, sooner.
+     */
+    fun expect() {
+        handler.post {
+            expectUntil = SystemClock.uptimeMillis() + EXPECT_MS
+            poll()
+        }
+    }
+
     /** Checks whether Android lets the app switch the service. */
     fun canSwitch(c: Context): Boolean =
         c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
@@ -144,7 +161,8 @@ object ClockAccess {
             switched = on
         }
         if (usage && interactive) {
-            handler.postDelayed(poller, if (front == ClockWatcher.CLOCK) FRONT_MS else IDLE_MS)
+            val soon = front == ClockWatcher.CLOCK || SystemClock.uptimeMillis() < expectUntil
+            handler.postDelayed(poller, if (soon) FRONT_MS else IDLE_MS)
         }
     }
 

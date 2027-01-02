@@ -369,6 +369,18 @@ pub struct CopyAlarm {
     pub dy: u8,
 }
 
+impl CopyAlarm {
+    /// Gets it as the alarm Clock shows.
+    fn alarm(&self) -> Alarm {
+        Alarm {
+            h: self.h,
+            mi: self.mi,
+            dy: self.dy,
+            l: self.l.clone(),
+        }
+    }
+}
+
 /// The local time zone: its offset from UTC now, and when that changes over the coming year.
 /// The app gives it from Android's zone rules, so that a ring after a change to or from summer
 /// time is worked out right.
@@ -737,6 +749,28 @@ pub enum ClockRequest {
         /// The button.
         button: TimerButton,
     },
+    /// On Clock's screen, while its alarm list shows: opens this alarm's editor and presses
+    /// Delete. No request deletes an alarm set by hand.
+    DeleteAlarm {
+        /// The hour.
+        hour: u8,
+        /// The minute.
+        minutes: u8,
+        /// The days, bit 0 Monday to bit 6 Sunday; 0 for once: two alarms with the same time
+        /// and label differ by them.
+        days: u8,
+        /// The label; empty if none.
+        label: String,
+    },
+    /// `SHOW_ALARMS`: brings Clock's alarm list to the front, for work only its screen can do.
+    /// Made only on an unlocked device, or to change tabs while Clock is in front for the app.
+    ShowAlarms,
+    /// `SHOW_TIMERS`: brings Clock's Timers tab to the front, for copies the app reset to be
+    /// deleted on its screen. Made only as [`Self::ShowAlarms`] is.
+    ShowTimers,
+    /// On Clock's screen: goes back to the app that was in front before the app brought Clock
+    /// forward, unless a person has tapped Clock since.
+    LeaveClock,
     /// Presses "Dismiss alarm" on Clock's "Upcoming alarm" notification for the alarm with this
     /// label that rings at `at`: the same as `DISMISS_ALARM`, without showing anything.
     DismissUpcoming {
@@ -762,6 +796,8 @@ pub enum After {
     HoldCopy(CopyAlarm),
     /// The item's copy is gone.
     DropCopy,
+    /// The item's own alarm is gone from Clock.
+    DropOwn,
     /// The own alarm's ring at this time is skipped.
     Skip(i64),
     /// An old own alarm, one no item stands for any more, is off now.
@@ -807,6 +843,10 @@ pub struct Ctx<'a> {
     pub syncing: bool,
     /// True while Clock is on screen with the device unlocked, so the app can act on it.
     pub clock_open: bool,
+    /// True while Clock's screen shows its alarm list, so the app can act on its cards.
+    pub alarms_shown: bool,
+    /// True while Clock's screen shows timer cards, so the app can act on them.
+    pub timers_shown: bool,
     /// The "Upcoming alarm" notifications Clock shows; none if the app can't read them.
     pub upcoming: Option<&'a [Upcoming]>,
     /// Checks whether this device should share a device's items now: together with it, or apart
@@ -824,9 +864,16 @@ pub struct Book {
     #[serde(default)]
     pub held: BTreeMap<String, Held>,
     /// Own alarms that no item stands for any more but that are still on in Clock: ones whose
-    /// time or label changed elsewhere. Each is switched off.
+    /// time or label changed elsewhere, each deleted, and ones a person's change here replaced,
+    /// each switched off.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stale: Vec<OwnAlarm>,
+    /// Alarms in Clock that go without Clock's screen deleting them: ones a person's change here
+    /// replaced, switched off as a disarm does, and ones its screen didn't delete after every
+    /// try, switched off or removed from the background. Each is kept only while the ledger
+    /// holds it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spared: Vec<Alarm>,
     /// Copies still in Clock that no item is held by: ones replaced by an own alarm for the same
     /// item. Each is removed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -890,6 +937,7 @@ impl Book {
             return;
         }
         if o.on {
+            // Replaced by a change made elsewhere: it goes.
             self.stale.push(o.clone());
         }
         let l = if msg::label(&o.a.l) == it.l {
@@ -1133,6 +1181,8 @@ impl Book {
     /// stands for: its own alarm is switched off, and its copy removed.
     fn let_go(&mut self, h: Held) {
         if let Some(o) = h.own.filter(|o| o.on) {
+            // Replaced by a change of the person's here: switched off, as a disarm does.
+            self.spared.push(o.a.clone());
             self.stale.push(o);
         }
         if let Some(k) = h.copy {
@@ -1654,6 +1704,12 @@ impl Book {
                 minutes,
                 label,
                 ..
+            }
+            | ClockRequest::DeleteAlarm {
+                hour,
+                minutes,
+                label,
+                ..
             } => a.is(*hour, *minutes, label),
             ClockRequest::Dismiss {
                 label,
@@ -1793,6 +1849,14 @@ impl Book {
                 self.held.entry(op.item.clone()).or_default().copy = Some(k.clone());
             }
             After::DropCopy => self.drop_copy(&op.item),
+            After::DropOwn => {
+                if let Some(h) = self.held.get_mut(&op.item) {
+                    h.own = None;
+                    if h.is_empty() {
+                        self.held.remove(&op.item);
+                    }
+                }
+            }
             After::Skip(r) => {
                 if let Some(o) = self.held.get_mut(&op.item).and_then(|h| h.own.as_mut()) {
                     o.skipped = *r;
@@ -1807,6 +1871,53 @@ impl Book {
             After::Unorphan(l) => self.orphans.retain(|k| k.l != *l),
             After::DropSnooze => self.drop_snooze(&op.item),
         }
+        self.forget_spared();
+    }
+
+    /// Takes note that Clock's screen didn't delete an alarm, after every try: it goes as the
+    /// ledger let alarms go before its screen could delete them, switched off or removed from
+    /// the background.
+    ///
+    /// * `op` - The request that deleted it.
+    pub fn spare(&mut self, op: &Op) {
+        if let ClockRequest::DeleteAlarm {
+            hour,
+            minutes,
+            days,
+            label,
+        } = &op.req
+        {
+            self.spared.push(Alarm {
+                h: *hour,
+                mi: *minutes,
+                dy: *days,
+                l: label.clone(),
+            });
+        }
+    }
+
+    /// Checks whether Clock's screen can delete this alarm now: its alarm list shows, and the
+    /// alarm isn't spared that.
+    fn deletes(&self, ctx: &Ctx, a: &Alarm) -> bool {
+        ctx.alarms_shown && !self.spared.contains(a)
+    }
+
+    /// Forgets the spared alarms the ledger no longer holds.
+    fn forget_spared(&mut self) {
+        if self.spared.is_empty() {
+            return;
+        }
+        let held: Vec<Alarm> = self
+            .held
+            .values()
+            .flat_map(|h| {
+                let own = h.own.as_ref().map(|o| o.a.clone());
+                own.into_iter().chain(h.copy.as_ref().map(CopyAlarm::alarm))
+            })
+            .chain(self.stale.iter().map(|st| st.a.clone()))
+            .chain(self.orphans.iter().map(CopyAlarm::alarm))
+            .collect();
+        self.spared.retain(|a| held.contains(a));
     }
 
     /// Forgets the items [`Item::old`] says may go, and one-time copies whose ring passed an hour
@@ -1869,9 +1980,14 @@ impl Book {
             })
             .collect();
         ops.extend(self.orphans.iter().filter_map(|k| {
+            let req = if k.r > ctx.now && self.deletes(ctx, &k.alarm()) {
+                delete_req(&k.alarm())
+            } else {
+                self.removal(ctx, &k.l, k.h, k.mi, k.r)?
+            };
             Some(Op {
                 item: String::new(),
-                req: self.removal(ctx, &k.l, k.h, k.mi, k.r)?,
+                req,
                 then: After::Unorphan(k.l.clone()),
             })
         }));
@@ -1882,7 +1998,7 @@ impl Book {
             if k.dy != ONCE {
                 // A person ticked days in its editor: it is made one-time again on Clock's
                 // screen, as copies are, and only then can a request remove it.
-                if ctx.clock_open {
+                if ctx.alarms_shown {
                     ops.push(Op {
                         item: id.clone(),
                         req: ClockRequest::SetDays {
@@ -1901,11 +2017,22 @@ impl Book {
                 }
                 continue;
             }
-            let want = self.items.get(id).and_then(|it| self.copy_wanted(ctx, it));
-            if want.as_ref() != Some(k)
-                && k.r > ctx.now
-                && let Some(req) = self.removal(ctx, &k.l, k.h, k.mi, k.r)
-            {
+            let it = self.items.get(id);
+            let want = it.and_then(|it| self.copy_wanted(ctx, it));
+            if want.as_ref() == Some(k) || k.r <= ctx.now {
+                continue;
+            }
+            // A copy that goes only because its device is away, this one stopped syncing, or the
+            // item is unknown here for now, as while a forgotten install's items move to the new
+            // one, is removed from the background: no change to the alarm brings Clock forward.
+            let away =
+                it.is_none_or(|it| it.active() && h.own.is_none() && !self.holds_copy(ctx, it));
+            let req = if !away && self.deletes(ctx, &k.alarm()) {
+                Some(delete_req(&k.alarm()))
+            } else {
+                self.removal(ctx, &k.l, k.h, k.mi, k.r)
+            };
+            if let Some(req) = req {
                 ops.push(Op {
                     item: id.clone(),
                     req,
@@ -1918,7 +2045,7 @@ impl Book {
                 .held
                 .get(&it.id)
                 .and_then(|h| h.own.as_ref())
-                .is_some_and(|o| o.on && it.live(ctx.now) && o.a.dy != it.dy && ctx.clock_open);
+                .is_some_and(|o| o.on && it.live(ctx.now) && o.a.dy != it.dy && ctx.alarms_shown);
             if self.copy(&it.id).is_some() || days_due {
                 // Clock's screen can give its own alarm the item's days instead.
                 continue;
@@ -1940,13 +2067,15 @@ impl Book {
             let (Some(o), Some(it)) = (&h.own, self.items.get(id)) else {
                 continue;
             };
-            let op = if it.live(ctx.now) && !o.on {
+            let op = if it.rm {
+                self.delete(ctx, id, o)
+            } else if it.live(ctx.now) && !o.on {
                 Self::switch_on(ctx, id, it, o)
             } else if !it.active() && o.on {
                 self.switch_off(ctx, id, o)
             } else if !it.live(ctx.now) || !o.on {
                 None
-            } else if o.a.dy != it.dy && ctx.clock_open {
+            } else if o.a.dy != it.dy && ctx.alarms_shown {
                 Some(set_days(id, o, it.dy))
             } else {
                 self.skip(ctx, id, it, o)
@@ -1954,6 +2083,14 @@ impl Book {
             ops.extend(op);
         }
         ops.extend(self.stale.iter().filter_map(|st| {
+            if self.deletes(ctx, &st.a) {
+                // Replaced by the alarm its new time or label made: it goes.
+                return Some(Op {
+                    item: String::new(),
+                    req: delete_req(&st.a),
+                    then: After::Unstale(st.a.clone()),
+                });
+            }
             self.switch_off(ctx, "", st).map(|op| Op {
                 then: match op.then {
                     After::Skip(r) => After::StaleSkip(st.a.clone(), r),
@@ -2026,7 +2163,7 @@ impl Book {
             }
             if k.dy != ONCE {
                 // A copy a person gave days to goes once Clock's screen makes it one-time again.
-                return (!ctx.clock_open).then_some(Goes::Open);
+                return (!ctx.alarms_shown).then_some(Goes::Open);
             }
             if k.r <= ctx.now || self.removal(ctx, &k.l, k.h, k.mi, k.r).is_some() {
                 return None;
@@ -2037,8 +2174,8 @@ impl Book {
             });
         }
         let (o, it) = (h.own.as_ref().filter(|o| o.on)?, it?);
-        if it.active() || ctx.clock_open {
-            // Kept, or switched off on Clock's screen now.
+        if it.active() || ctx.alarms_shown {
+            // Kept, or switched off or deleted on Clock's screen now.
             return None;
         }
         let Some(r) = Self::own_next(ctx, o, Some(it)) else {
@@ -2128,10 +2265,27 @@ impl Book {
         })
     }
 
+    /// Gets the request that takes an own alarm out of Clock, its item deleted: Delete in its
+    /// editor while Clock's alarm list shows. Until then an alarm still on is switched off, or
+    /// its rings skipped, from the background, as [`Self::switch_off`] does.
+    fn delete(&self, ctx: &Ctx, id: &str, o: &OwnAlarm) -> Option<Op> {
+        if self.deletes(ctx, &o.a) {
+            return Some(Op {
+                item: id.to_string(),
+                req: delete_req(&o.a),
+                then: After::DropOwn,
+            });
+        }
+        if !o.on {
+            return None;
+        }
+        self.switch_off(ctx, id, o)
+    }
+
     /// Gets the request that switches an own alarm off, if one can be made now: its switch on
-    /// Clock's screen while Clock is open; otherwise `DISMISS_ALARM` under 24 h before its ring,
-    /// which switches off a one-time alarm and skips a repeating one's next ring, again for each
-    /// ring until Clock is open.
+    /// Clock's screen while Clock's alarm list shows; otherwise `DISMISS_ALARM` under 24 h before
+    /// its ring, which switches off a one-time alarm and skips a repeating one's next ring, again
+    /// for each ring until the list shows.
     fn switch_off(&self, ctx: &Ctx, id: &str, o: &OwnAlarm) -> Option<Op> {
         let a = &o.a;
         let off = After::HoldOwn(OwnAlarm {
@@ -2139,7 +2293,7 @@ impl Book {
             skipped: 0,
             ..o.clone()
         });
-        if ctx.clock_open {
+        if ctx.alarms_shown {
             return Some(Op {
                 item: id.to_string(),
                 req: ClockRequest::SwitchOff {
@@ -2289,6 +2443,16 @@ fn dismiss(label: &str, hour: u8, minutes: u8) -> ClockRequest {
     }
 }
 
+/// Gets the request that deletes this alarm on Clock's screen.
+fn delete_req(a: &Alarm) -> ClockRequest {
+    ClockRequest::DeleteAlarm {
+        hour: a.h,
+        minutes: a.mi,
+        days: a.dy,
+        label: a.l.clone(),
+    }
+}
+
 fn is_false(b: &bool) -> bool {
     !*b
 }
@@ -2348,6 +2512,8 @@ mod tests {
                 zone: &self.zone,
                 syncing: true,
                 clock_open: false,
+                alarms_shown: false,
+                timers_shown: false,
                 upcoming: Some(&[]),
                 together: &self.all,
             }
@@ -2357,6 +2523,8 @@ mod tests {
         fn open<'a>(&'a self, me: &'a str, now: i64) -> Ctx<'a> {
             Ctx {
                 clock_open: true,
+                alarms_shown: true,
+                timers_shown: true,
                 ..self.ctx(me, now)
             }
         }
@@ -2498,6 +2666,8 @@ mod tests {
         let open = Ctx {
             together: &apart,
             clock_open: true,
+            alarms_shown: true,
+            timers_shown: true,
             ..t.ctx("tab", SUN_0800)
         };
         assert_eq!(next(&tab, &open).unwrap().req, dismiss(&label, 6, 45));
@@ -2706,6 +2876,8 @@ mod tests {
         );
         let open = Ctx {
             clock_open: true,
+            alarms_shown: true,
+            timers_shown: true,
             ..t.ctx("pix", SUN_0800)
         };
         let op = next(&pixel, &open).unwrap();
@@ -3134,12 +3306,14 @@ mod tests {
         );
         let open = Ctx {
             clock_open: true,
+            alarms_shown: true,
+            timers_shown: true,
             ..t.ctx("tab", wed + DAY_MS)
         };
-        let op = next(&tab, &open).expect("switched off on Clock's screen");
+        let op = next(&tab, &open).expect("deleted on Clock's screen");
         assert!(matches!(
             op.req,
-            ClockRequest::SwitchOff {
+            ClockRequest::DeleteAlarm {
                 hour: 8,
                 days: 4,
                 ..
@@ -3360,6 +3534,8 @@ mod tests {
         // Clock open: the own alarm gets the days, and then the copy goes.
         let open = Ctx {
             clock_open: true,
+            alarms_shown: true,
+            timers_shown: true,
             ..t.ctx("pix", now)
         };
         let op = next(&pixel, &open).expect("the days, on Clock's screen");
@@ -3408,6 +3584,8 @@ mod tests {
         assert_eq!((ticked.dy, ticked.nx), (weekdays, 0));
         let open = Ctx {
             clock_open: true,
+            alarms_shown: true,
+            timers_shown: true,
             ..t.ctx("tab", SUN_0800)
         };
         let op = next(&tab, &open).expect("one-time again");
@@ -3430,6 +3608,8 @@ mod tests {
         assert_eq!(next(&pixel, &p), None);
         let open = Ctx {
             clock_open: true,
+            alarms_shown: true,
+            timers_shown: true,
             ..t.ctx("pix", SUN_0800)
         };
         let op = next(&pixel, &open).expect("the days");

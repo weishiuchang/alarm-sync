@@ -1391,7 +1391,109 @@ Data: `probe/data/app-logs/long-label-test.log`.
 - The devices' clocks, measured over adb afterwards: the Tab 0.08 s ahead of kaylee, the Pixel
   1.5 s ahead. To line events up, move each device's log to kaylee's clock.
 
+## Reset copies left in Clock (2027-01-01)
+
+- **A reset copy stays in Clock's Timers tab until Clock is opened**, as no request deletes a
+  reset timer. The owner chose to have the app bring Clock's Timers forward to delete them on an
+  unlocked device, "even if it means popping it to the front on an unlocked screen", and to let
+  them be on a locked one.
+- **SHOW_TIMERS is answered by Clock's `HandleApiCalls` on both devices**, with no permission
+  (`adb shell cmd package query-activities -a android.intent.action.SHOW_TIMERS`, read-only; the
+  Tab's Samsung Clock answers it too). In AOSP it opens DeskClock on its Timers tab, at the newest
+  timer ([HandleApiCalls.kt], `handleShowTimers`).
+- **A given-up delete of a reset copy was never let go.** The Tab pressed Delete on "Timer ·tiz"
+  three times, 30 s apart, with Clock open (19:41–19:42), and again after the update restarted the
+  app (20:17–20:18), each time "not done", while it deleted two other reset copies in the same
+  second. An alarm removal given up already counted as done; a timer's now does too.
+- **Starting a copy again forgot its reset copy whatever its length.** Clock starts a reset timer
+  again only for a SET_TIMER of its label and length, so a copy restarted after "Reset all", for
+  its time left, is a new timer beside the reset one, which the ledger no longer knew of and so
+  never deleted. The ledger now keeps the length each copy was started with.
+- **The app pressed timer cards whenever Clock was open, on any tab**, the likely cause of the
+  "Timer ·tiz" failures above: Clock's alarm list holds no timer cards to find. It now presses
+  them only while Clock's screen shows them, and its alarm cards only while the list shows.
+
+## A timer deleted by hand on Clock's screen (2027-01-01)
+
+- **The app never saw a person delete a timer card.** On the Tab, the owner's copy of the Pixel's
+  5-minute timer got two screen touches, at 23:51:38.2 and 23:51:40.5, each followed within 10 ms
+  by Clock cancelling its timer notifications, as it does on any change to its timers. The first
+  read as the end moved a minute later, which the Tab shared and the Pixel matched with +1 min:
+  most likely Add 1 min. After the second, the Tab shared nothing, and its copy never rang (no
+  `TIMER_EXPIRED`): most likely Delete. The Pixel's
+  timer rang at 23:57. A screen read tells the node only of the cards it shows, as a list that
+  scrolls holds only some, and none at all once the last card goes. The app now knows a Delete by
+  the person's tap on a card's `#delete_button`, matched to the cards it read last.
+- **Matched by the tapped button alone, the Delete was missed** (build 29980831, 2027-01-02
+  00:50:56: the owner's Delete on the Tab's copy changed Clock's timers 10 ms after the touch, and
+  the app logged nothing). Likely the button was gone from Clock's tree by the time its click was
+  reported, up to 100 ms later (`notificationTimeout`), so the event's source didn't resolve. The
+  app now also matches the click's own description, `Delete 10 minutes timer` as recorded for a
+  card's `#delete_button`, tells the node only once a read shows one card fewer with that label,
+  within 2 s, and logs each tap a person makes on Clock's timers.
+- **Reset copies deleted by hand stayed in the ledger.** The Tab's "Timer ·tiz" and "Timer ·2:00"
+  and the Pixel's three leftovers failed to delete within 6 ms of each other, before any press:
+  their cards weren't on screen. Each was pressed for three times, then let go.
+- **Matched by its description, the Delete was seen** (build 29980854, 2027-01-02 01:09:36: "a
+  person tapped "Delete Timer ·5:00" on Clock's timers, its button gone"), confirming the button
+  was gone by the time its click was reported. The Pixel, with Clock open, then pressed Reset on
+  the owner's own timer, as the app did for any own timer ended elsewhere, and the owner deleted
+  it by hand: "the pixel timer stopped, but didn't delete". A Delete now travels as such.
+- **A person's Reset on Clock's screen was never matched**: a reset card was paired only with a
+  reset timer of the ledger, so one a person had just reset, still running or paused in the
+  ledger, matched nothing. It was shared only once Clock left the screen, when its notification
+  no longer showed the timer. A scenario with Clock left open found it (2027-01-02).
+- **How to tell a person's doing from the app's, read-only**: a person's touch shows in `adb
+  logcat` as InputReader's `Touch event's action is 0x0` then `0x1`, delivered to Clock's pid; the
+  app's presses are accessibility actions and show none. A timer ring shows as Clock's
+  `deskclock.action.TIMER_EXPIRED` broadcast in ActivityManager's lines; a change to Clock's
+  timers while it is in front, as `notification_cancel` of its timer notifications in the events
+  buffer (`logcat -b events`).
+
+## Alarms put right on Clock's screen (2027-01-01)
+
+- **The owner chose to have alarms deleted, disarmed or edited elsewhere put right at once on an
+  unlocked device**, as reset timer copies are ("can we do this for dismissed alarms that I
+  create?"): their own alarms and copies ("Mine and copies"), an own alarm deleted rather than
+  switched off ("always delete"), and "just make sure it doesn't get into an infinite loop like
+  before".
+- **SHOW_ALARMS is answered by Clock's `HandleApiCalls` on both devices**, as SHOW_TIMERS is
+  (`adb shell cmd package query-activities -a android.intent.action.SHOW_ALARMS`, read-only).
+- **Clock's tabs and its Timers keypad have ids**, recorded by the probe on 2026-12-27:
+  `#tab_menu_alarm`, `#tab_menu_timer`, `#tab_menu_stopwatch`, and the keypad's
+  `#timer_setup_digit_0`… and `#timer_setup_delete`. An empty Timers tab shows only the keypad,
+  so the app knows the tab by its cards or its keypad. Known by cards alone, the first build of
+  this (29980786) held back a timer copy on the Tab while the owner watched its empty Timers tab
+  for it (23:51:01–23:51:27), and started it only once Clock closed.
+- **A timer copy started while Clock shows another tab can't be seen to start**: Clock hides its
+  timers notification while open, and that tab shows no timer cards. The request would read as not
+  taken, and its second try would start a second copy. Starts now wait for Clock to show its
+  timers or to close.
+- **The scenarios found two ways Clock could have been left to a person, or brought forward for
+  nothing.** A request to bring Clock forward, refused on a locked device, followed by the person
+  opening Clock before the refusal arrived, would have had the app press Back on the person's
+  Clock: a refusal now means any Clock on screen is the person's. And while a forgotten install's
+  alarms moved to the new one, their items were missing for a moment, which read as copies to
+  delete: a copy whose item is unknown now goes only from the background.
+
 ## Not yet known
+
+- What Back does on Clock brought forward by SHOW_ALARMS or SHOW_TIMERS: whether it goes back to
+  the app that was in front, or first to another of Clock's tabs. The app presses Back at most
+  three times, each only while Clock is still in front 0.7 s after the last.
+
+- Whether SET_TIMER made while Clock shows its Timers keypad shows the new timer's card, as the
+  app needs to see the start: on an empty tab, and while a person makes a timer with "+".
+
+- Whether Clock reports a person's tap on a timer card's Delete at all, with its description,
+  and whether it offers Undo for it, which would bring the timer back as one started by a person.
+  The app's log now says, for each tap on Clock's timers: "a person tapped …".
+
+- Whether the app's Delete in an alarm's editor works on the devices as the probe's did
+  (2026-12-27): the app confirms it only once the list no longer shows the alarm's card.
+
+- How to tell Clock's alarm list when it holds no alarms: the app knows the list by its cards, so
+  an empty list reads as another tab, and nothing is done on it.
 
 - How Clock labels a timer with no name of an hour or more. The app takes `1h 30m Timer`, as
   `10m Timer` is seen; another form gives the timer the length it has left when first seen.

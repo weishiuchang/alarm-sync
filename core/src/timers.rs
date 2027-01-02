@@ -23,7 +23,11 @@
 //! every timer here is a copy, the app resets them all and starts again those still wanted; if
 //! not, it leaves the person's own timers alone, starts a right copy beside the wrong one, and
 //! presses Stop on the wrong one the moment it rings. Reset copies stay in Clock's list, and only
-//! Clock's screen deletes them, so the app does that the next time Clock is open.
+//! Clock's screen deletes them, while it shows timer cards. Once the app has reset copies, the
+//! node has it bring Clock's Timers tab to the front to delete them, if the device is unlocked,
+//! and then go back to the app that was in front ([`TimerBook::tidy`]); on a locked device they
+//! wait for the next time Clock shows its timers (the owner, 2027-01-01). Copies a person reset
+//! by hand wait for that too. While Clock shows another of its tabs, nothing is done to timers.
 //!
 //! A timer's key is made from its name, or from its length when it has none ([`timer_key`]):
 //! one timer for each name, and one with no name for each length. Starting one with a key in use
@@ -86,6 +90,10 @@ pub struct Timer {
     /// True once it has ended: reset, deleted, or stopped after it rang.
     #[serde(default, skip_serializing_if = "is_false")]
     pub rm: bool,
+    /// True if it ended by a person's Delete on its card: its own device deletes it too. Reset,
+    /// or stopped after it rang, it stays there reset, as Clock keeps it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub d: bool,
     /// When a person last changed it: the larger stamp wins.
     pub s: Stamp,
 }
@@ -204,11 +212,16 @@ pub struct ClockTimer {
     /// True once a person's hand ended its ring on this device.
     #[serde(default, skip_serializing_if = "is_false")]
     pub stopped: bool,
+    /// Its length as the app started it, in milliseconds, for a copy; 0 if not known. Clock
+    /// starts a reset timer again for a `SET_TIMER` with its label and length, and makes a new
+    /// one for any other.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub n: i64,
 }
 
 impl ClockTimer {
     /// Checks whether it is a reset copy left in Clock's list.
-    fn reset(&self) -> bool {
+    pub fn reset(&self) -> bool {
         self.e == 0 && self.p == 0
     }
 
@@ -290,6 +303,9 @@ enum Reach {
     Alone,
     /// Neither: only "Reset all", if every timer here is a copy.
     None,
+    /// None at all: Clock is open on another of its screens, which hides its timers
+    /// notification as well as the timer cards.
+    Hidden,
 }
 
 /// The group's timers, and this device's ledger of the timers in its Clock.
@@ -302,6 +318,11 @@ pub struct TimerBook {
     /// timer, and copies left over to remove.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clock: Vec<ClockTimer>,
+    /// True once the app has reset copies that stay in Clock's list, until it brings Clock's
+    /// timers forward to delete them, is refused that (the device is locked), or a person opens
+    /// Clock.
+    #[serde(skip)]
+    pub tidy: bool,
 }
 
 impl TimerBook {
@@ -338,21 +359,32 @@ impl TimerBook {
     ) -> Vec<Timer> {
         let now = ctx.now;
         let mut used = vec![false; self.clock.len()];
-        let mut pairs: Vec<(Option<usize>, &SeenTimer)> = Vec::new();
         let labelled = seen.iter().filter(|s| !s.label.is_empty());
         let hidden = seen.iter().filter(|s| s.label.is_empty());
-        for s in labelled.chain(hidden) {
-            let best = self
+        let mut pairs: Vec<(Option<usize>, &SeenTimer)> =
+            labelled.chain(hidden).map(|s| (None, s)).collect();
+        for (best, s) in &mut pairs {
+            *best = self
                 .clock
                 .iter()
                 .enumerate()
                 .filter(|(i, c)| !used[*i] && matches(c, s, now))
                 .min_by_key(|(_, c)| (c.left(now) - seen_left(s, now)).abs())
                 .map(|(i, _)| i);
-            if let Some(i) = best {
+            if let Some(i) = *best {
                 used[i] = true;
             }
-            pairs.push((best, s));
+        }
+        // Then a reset card left over is one a person reset, of a timer that ran or was paused.
+        for (best, s) in &mut pairs {
+            if best.is_some() || s.state != TimerState::Reset || s.label.is_empty() {
+                continue;
+            }
+            *best = (0..self.clock.len())
+                .find(|&i| !used[i] && !self.clock[i].reset() && self.clock[i].l == s.label);
+            if let Some(i) = *best {
+                used[i] = true;
+            }
         }
         let mut changed: BTreeMap<String, Timer> = BTreeMap::new();
         let mut gone: Vec<usize> = Vec::new();
@@ -486,6 +518,7 @@ impl TimerBook {
             t: t.to_string(),
             own,
             stopped: false,
+            n: 0,
         };
         if let Some(key) = copy_key(&s.label) {
             // A copy: held again if its timer still wants it, otherwise removed.
@@ -529,6 +562,7 @@ impl TimerBook {
                 0
             },
             rm: false,
+            d: false,
             s: hlc.stamp(now, ctx.me),
         };
         self.timers.insert(t.id.clone(), t.clone());
@@ -594,6 +628,29 @@ impl TimerBook {
         Some(t.clone())
     }
 
+    /// Takes note that a person deleted a timer's card on Clock's screen, as the card read last:
+    /// the timer it stood for ends everywhere, and the ledger forgets it, as Clock no longer
+    /// holds it. The screen can't show that a card went, as it may show only some (LESSONS.md).
+    /// Returns the shared timer if it ended.
+    pub fn deleted(&mut self, ctx: &Ctx, hlc: &mut Hlc, s: &SeenTimer) -> Option<Timer> {
+        let now = ctx.now;
+        let i = self
+            .clock
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| matches(c, s, now))
+            .min_by_key(|(_, c)| (c.left(now) - seen_left(s, now)).abs())
+            .map(|(i, _)| i)?;
+        let c = self.clock.remove(i);
+        if c.reset() {
+            return None;
+        }
+        self.end_timer(ctx, hlc, &c)?;
+        let t = self.timers.get_mut(&c.t)?;
+        t.d = true;
+        Some(t.clone())
+    }
+
     /// Takes note that a person's hand ended a timer's ring on this device: once Clock's
     /// notifications no longer show it, the timer has ended everywhere.
     ///
@@ -648,7 +705,10 @@ impl TimerBook {
             TimerAfter::Set(was, to) => {
                 if let Some(i) = self.find(was, now) {
                     match to {
-                        Some(to) => self.clock[i] = to.clone(),
+                        Some(to) => {
+                            self.tidy |= to.reset() && !was.reset();
+                            self.clock[i] = to.clone();
+                        }
                         None => {
                             self.clock.remove(i);
                         }
@@ -657,15 +717,21 @@ impl TimerBook {
             }
             TimerAfter::Add(c) => {
                 // A reset copy with the same label and length is started again, not a new one.
-                if let Some(i) = self.clock.iter().position(|o| o.reset() && o.l == c.l) {
+                if let Some(i) = self
+                    .clock
+                    .iter()
+                    .position(|o| o.reset() && o.l == c.l && o.n == c.n)
+                {
                     self.clock.remove(i);
                 }
                 self.clock.push(c.clone());
+                self.tidy &= self.clock.iter().any(ClockTimer::reset);
             }
             TimerAfter::ResetAll => {
                 for c in &mut self.clock {
                     if !c.own && c.unexpired(now) {
                         *c = left_over(c);
+                        self.tidy = true;
                     }
                 }
                 self.clock.retain(|c| !(c.own && c.unexpired(now)));
@@ -753,8 +819,10 @@ impl TimerBook {
 
     /// Gets how this device can change one timer in Clock now.
     fn reach(&self, ctx: &Ctx) -> Reach {
-        if ctx.clock_open {
+        if ctx.timers_shown {
             Reach::Screen
+        } else if ctx.clock_open {
+            Reach::Hidden
         } else if self.clock.iter().filter(|c| c.unexpired(ctx.now)).count() == 1 {
             Reach::Alone
         } else {
@@ -763,8 +831,8 @@ impl TimerBook {
     }
 
     /// Gets every request Clock needs now for timers, in the order to make them: changes to
-    /// timers here, then copies to start, then copies left over to delete. The app makes one at
-    /// a time; after each, the list is worked out again.
+    /// timers here, then copies to start, then copies left over to delete, while Clock's screen
+    /// shows timer cards. The app makes one at a time; after each, the list is worked out again.
     pub fn ops(&self, ctx: &Ctx) -> Vec<TimerOp> {
         let now = ctx.now;
         let reach = self.reach(ctx);
@@ -821,7 +889,12 @@ impl TimerBook {
                         reset_all = !self.clock.iter().any(|o| o.own && o.unexpired(now));
                         None
                     }
-                    _ => Some(remove(c, reach, now)),
+                    _ => Some(remove(
+                        c,
+                        self.timers.get(&c.t).is_some_and(|t| t.d),
+                        reach,
+                        now,
+                    )),
                 },
                 // Kept, paused already, or ringing or reset with nothing to press.
                 _ => None,
@@ -843,6 +916,13 @@ impl TimerBook {
             });
             return ops;
         }
+        // Hidden by Clock's other screens, a copy started can't be seen to start, and a second
+        // try would start another: each waits for Clock to show its timers or to close.
+        let starts = if reach == Reach::Hidden {
+            Vec::new()
+        } else {
+            starts
+        };
         for t in starts {
             let secs = ((t.e - now + 500) / 1000).clamp(1, 86_400);
             ops.push(TimerOp {
@@ -858,10 +938,11 @@ impl TimerBook {
                     t: t.id.clone(),
                     own: false,
                     stopped: false,
+                    n: secs * 1000,
                 }),
             });
         }
-        if ctx.clock_open {
+        if reach == Reach::Screen {
             for c in self.clock.iter().filter(|c| c.reset()) {
                 ops.push(TimerOp {
                     timer: String::new(),
@@ -921,6 +1002,7 @@ impl TimerBook {
             e: ctx.now + i64::from(secs) * 1000,
             p: 0,
             rm: false,
+            d: false,
             s: hlc.stamp(ctx.now, ctx.me),
         };
         self.timers.insert(id, t.clone());
@@ -1055,6 +1137,7 @@ fn fits_end(t: &Timer, c: &ClockTimer) -> bool {
 /// Checks whether a ledger timer can stand for its shared timer: it matches it, or this device
 /// can make it match now. Only Add 1 min changes a running timer's end, and only forward.
 fn fits(t: &Timer, c: &ClockTimer, now: i64, reach: Reach) -> bool {
+    // Hidden by Clock's other screens, it is changed once Clock shows its timers or closes.
     let can = reach != Reach::None;
     match c.state(now) {
         TimerState::Running if t.running() => {
@@ -1095,24 +1178,33 @@ fn press(
             label: c.l.clone(),
             button,
         },
-        Reach::None => return None,
+        Reach::None | Reach::Hidden => return None,
     };
     Some((req, TimerAfter::Set(c.clone(), Some(to))))
 }
 
 /// Gets the request that takes one timer out of Clock: on Clock's screen a copy is deleted and
-/// a person's own timer reset; on the notification, a running timer is paused first, then
-/// reset.
-fn remove(c: &ClockTimer, reach: Reach, now: i64) -> Option<(ClockRequest, TimerAfter)> {
+/// a person's own timer reset, or deleted if a person deleted it elsewhere; on the
+/// notification, a running timer is paused first, then reset, and all but a person's own timer
+/// that wasn't deleted are left to delete on Clock's screen.
+///
+/// * `deleted` - True if a person deleted the timer elsewhere ([`Timer::d`]).
+fn remove(
+    c: &ClockTimer,
+    deleted: bool,
+    reach: Reach,
+    now: i64,
+) -> Option<(ClockRequest, TimerAfter)> {
+    let goes = !c.own || deleted;
     match reach {
         Reach::Screen => Some((
             ClockRequest::TimerCard {
                 label: c.l.clone(),
                 state: c.state(now),
-                button: if c.own {
-                    TimerButton::Reset
-                } else {
+                button: if goes {
                     TimerButton::Delete
+                } else {
+                    TimerButton::Reset
                 },
             },
             TimerAfter::Set(c.clone(), None),
@@ -1136,9 +1228,9 @@ fn remove(c: &ClockTimer, reach: Reach, now: i64) -> Option<(ClockRequest, Timer
                 label: c.l.clone(),
                 button: TimerButton::Reset,
             },
-            TimerAfter::Set(c.clone(), (!c.own).then(|| left_over(c))),
+            TimerAfter::Set(c.clone(), goes.then(|| left_over(c))),
         )),
-        Reach::None => None,
+        Reach::None | Reach::Hidden => None,
     }
 }
 
@@ -1152,6 +1244,7 @@ fn left_over(c: &ClockTimer) -> ClockTimer {
         t: String::new(),
         own: false,
         stopped: false,
+        n: c.n,
     }
 }
 
@@ -1192,6 +1285,8 @@ mod tests {
                 zone: &self.zone,
                 syncing: true,
                 clock_open: false,
+                alarms_shown: false,
+                timers_shown: false,
                 upcoming: Some(&[]),
                 together: &self.all,
             }
@@ -1200,6 +1295,8 @@ mod tests {
         fn open<'a>(&'a self, me: &'a str, now: i64) -> Ctx<'a> {
             Ctx {
                 clock_open: true,
+                alarms_shown: true,
+                timers_shown: true,
                 ..self.ctx(me, now)
             }
         }
@@ -1342,14 +1439,13 @@ mod tests {
         assert!(tab.ops(&t.ctx("tb", now + 300)).is_empty());
     }
 
-    #[test]
-    fn a_reset_elsewhere_removes_the_copy_and_clock_screen_deletes_what_is_left() {
-        let t = T::new();
-        let (mut px, mut tab, _) = pasta(&t);
+    /// Returns the Tab after "Pasta" was reset on the Pixel and the Tab reset its copy, which
+    /// stays in Clock's list.
+    fn reset_elsewhere(t: &T, now: i64) -> TimerBook {
+        let (mut px, mut tab, _) = pasta(t);
         take(&mut tab, &t.ctx("tb", NOON + 500));
         let mut hlc = Hlc::default();
         // Reset on the Pixel: gone from its notifications before it rang.
-        let now = NOON + 2 * MIN;
         let got = px.seen(&t.ctx("px", now), &mut hlc, &[], true);
         assert!(got[0].rm);
         assert!(px.clock.is_empty());
@@ -1368,22 +1464,60 @@ mod tests {
         assert_eq!(
             req,
             Some(ClockRequest::PressTimer {
-                label: label.clone(),
+                label,
                 button: TimerButton::Reset,
             })
         );
-        // Reset, it stays in Clock's list until Clock is open.
+        tab
+    }
+
+    #[test]
+    fn a_reset_elsewhere_removes_the_copy_and_clock_screen_deletes_what_is_left() {
+        let t = T::new();
+        let now = NOON + 2 * MIN;
+        let mut tab = reset_elsewhere(&t, now);
+        // Reset, it stays in Clock's list: marked for Clock's timers to be brought forward.
+        assert!(tab.tidy);
         assert!(tab.ops(&t.ctx("tb", now + 600)).is_empty());
-        let req = take(&mut tab, &t.open("tb", now + 9 * MIN));
+        // Nothing is pressed while Clock shows another of its screens.
+        let alarms = Ctx {
+            timers_shown: false,
+            ..t.open("tb", now + 1000)
+        };
+        assert!(tab.ops(&alarms).is_empty());
+        let req = take(&mut tab, &t.open("tb", now + 1500));
         assert_eq!(
             req,
             Some(ClockRequest::TimerCard {
-                label,
+                label: "Pasta ·".into(),
                 state: TimerState::Reset,
                 button: TimerButton::Delete,
             })
         );
         assert!(tab.clock.is_empty());
+        assert!(tab.ops(&t.open("tb", now + 2000)).is_empty());
+    }
+
+    #[test]
+    fn a_copy_a_person_resets_waits_for_clock_to_be_open() {
+        let t = T::new();
+        let (_, mut tab, _) = pasta(&t);
+        take(&mut tab, &t.ctx("tb", NOON + 500));
+        let mut hlc = Hlc::default();
+        // Reset with its notification's button on the Tab: the timer ends everywhere.
+        let now = NOON + 2 * MIN;
+        let got = tab.seen(&t.ctx("tb", now), &mut hlc, &[], true);
+        assert!(got[0].rm);
+        assert!(tab.clock.iter().any(ClockTimer::reset));
+        assert!(!tab.tidy, "nothing brings Clock forward for it");
+        assert!(tab.ops(&t.ctx("tb", now + 200)).is_empty());
+        assert!(matches!(
+            take(&mut tab, &t.open("tb", now + 5 * MIN)),
+            Some(ClockRequest::TimerCard {
+                button: TimerButton::Delete,
+                ..
+            })
+        ));
     }
 
     #[test]
@@ -1543,7 +1677,22 @@ mod tests {
                 label: "Rice ·".to_string(),
             })
         );
+        // Both copies reset stay in Clock's list, to be deleted on its screen.
+        assert!(tab.tidy);
         assert!(tab.ops(&t.ctx("tb", now + 600)).is_empty());
+        for label in ["Pasta ·", "Rice ·"] {
+            let req = take(&mut tab, &t.open("tb", now + 1500));
+            assert_eq!(
+                req,
+                Some(ClockRequest::TimerCard {
+                    label: label.into(),
+                    state: TimerState::Reset,
+                    button: TimerButton::Delete,
+                })
+            );
+        }
+        assert_eq!(tab.clock.len(), 1);
+        assert!(tab.ops(&t.open("tb", now + 2000)).is_empty());
     }
 
     #[test]

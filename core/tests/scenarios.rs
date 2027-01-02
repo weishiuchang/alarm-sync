@@ -32,10 +32,10 @@ use alarm_sync_core::items::{
 };
 use alarm_sync_core::msg::{self, Body, Goes, Hello, Msg, RingKind};
 use alarm_sync_core::node::{
-    Action, COPY_GRACE_MS, Config, FRESH_MS, Holding, LINK_GRACE_MS, LetGo, Net, Node,
-    PING_WAIT_MS, Presence, Saved, UnreachedView, UpdateTap, Via,
+    Action, BRING_GAP_MS, BRINGS_PER_HOUR, COPY_GRACE_MS, Config, FRESH_MS, Holding, LINK_GRACE_MS,
+    LetGo, Net, Node, PING_WAIT_MS, Presence, Saved, UnreachedView, UpdateTap, Via,
 };
-use alarm_sync_core::timers::{SeenTimer, TimerButton, TimerChange, TimerState};
+use alarm_sync_core::timers::{SeenTimer, TIMER_SLACK_MS, TimerButton, TimerChange, TimerState};
 use alarm_sync_core::update;
 
 /// How long a message takes to arrive over Wi-Fi.
@@ -58,6 +58,8 @@ const CLOCK_WAIT_MS: i64 = 3_000;
 const MIN: i64 = 60_000;
 const HOUR: i64 = 3_600_000;
 const DAY: i64 = 24 * HOUR;
+/// Repeat days: every day of the week.
+const EVERY_DAY: u8 = 0b111_1111;
 
 const PIXEL: &str = "p7k2ab";
 const TAB: &str = "tb9x2m";
@@ -135,6 +137,27 @@ struct FakeClock {
     late: bool,
     /// True if it takes no request to start a timer.
     starts_fail: bool,
+    /// True if no alarm is deleted on its screen, as if Clock's editor changed.
+    deletes_fail: bool,
+    /// True while the device is unlocked with its screen on, so that the app may bring Clock
+    /// forward.
+    unlocked: bool,
+    /// The tab Clock shows while it is open, and what the app last said its screen shows: the
+    /// alarm list and timer cards.
+    tab: Tab,
+    view: (bool, bool),
+    /// When the app brought Clock forward, by the device's clock, and whether it is on screen
+    /// for that now: only then may the app leave it.
+    forward_at: Vec<i64>,
+    brought: bool,
+}
+
+/// Clock's tabs, as far as the app is concerned.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Tab {
+    #[default]
+    Alarms,
+    Timers,
 }
 
 struct Dev {
@@ -1136,10 +1159,62 @@ impl Sim {
     /// Tells device `d`'s node what changed in its Clock: while Clock is on screen, its cards.
     fn clock_changed(&mut self, d: usize) {
         let now = self.now(d);
-        if self.devs[d].clock.open {
+        let c = &self.devs[d].clock;
+        if c.open && c.tab == Tab::Alarms {
             let cards = self.cards(d);
             self.devs[d].node.clock_cards(now, &cards);
         }
+        self.view_changed(d);
+    }
+
+    /// Tells device `d`'s node what Clock's screen shows, if that changed, as the app does: the
+    /// alarm list while its tab shows cards, and the Timers tab, by its cards or its keypad.
+    fn view_changed(&mut self, d: usize) {
+        let now = self.now(d);
+        let c = &mut self.devs[d].clock;
+        let view = (
+            c.open && c.tab == Tab::Alarms && !c.alarms.is_empty(),
+            c.open && c.tab == Tab::Timers,
+        );
+        if view != c.view {
+            c.view = view;
+            self.devs[d].node.clock_view(now, view.0, view.1);
+        }
+    }
+
+    /// Brings Clock forward on device `d` at `tab` for the app, or changes its tab while it is
+    /// forward, as `SHOW_ALARMS` and `SHOW_TIMERS` do. True, as the app says, once Clock came
+    /// on screen, or once a tab changed to shows its cards. A locked device refuses it.
+    fn show(&mut self, d: usize, tab: Tab) -> bool {
+        let now = self.now(d);
+        let c = &mut self.devs[d].clock;
+        let was_open = c.open;
+        if !was_open {
+            if !c.unlocked {
+                return false;
+            }
+            c.open = true;
+            c.brought = true;
+            c.forward_at.push(now);
+            c.tab = tab;
+            // The app sees Clock come on screen before it reports the request done.
+            self.devs[d].node.clock_shown(now, true);
+        } else {
+            assert!(c.brought, "a tab changed under a person using Clock");
+            c.tab = tab;
+        }
+        self.clock_changed(d);
+        self.timers_changed(d);
+        let v = self.devs[d].clock.view;
+        !was_open || if tab == Tab::Alarms { v.0 } else { v.1 }
+    }
+
+    /// Checks that device `d`'s Clock shows the alarm list, for a request on it.
+    fn assert_alarms_shown(c: &FakeClock, req: &ClockRequest) {
+        assert!(
+            c.open && c.view.0,
+            "{req:?} on Clock's screen while it doesn't show its alarm list"
+        );
     }
 
     /// Makes a request to device `d`'s Clock, as the app does, and reports on it as the app
@@ -1157,14 +1232,64 @@ impl Sim {
             req,
             ClockRequest::SwitchOff { .. }
                 | ClockRequest::SetDays { .. }
+                | ClockRequest::DeleteAlarm { .. }
                 | ClockRequest::TimerCard { .. }
+                | ClockRequest::ShowAlarms
+                | ClockRequest::ShowTimers
+                | ClockRequest::LeaveClock
         );
         let timers = matches!(
             req,
             ClockRequest::StartTimer { .. } | ClockRequest::PressTimer { .. }
         );
-        let t = self.t;
+        // The app refuses it at once on a locked device.
+        let at_once = matches!(req, ClockRequest::ShowAlarms | ClockRequest::ShowTimers);
         let ok = match req {
+            ClockRequest::ShowAlarms => self.show(d, Tab::Alarms),
+            ClockRequest::ShowTimers => self.show(d, Tab::Timers),
+            ClockRequest::LeaveClock => {
+                let c = &mut self.devs[d].clock;
+                assert!(
+                    c.open && c.brought,
+                    "left a Clock the app didn't bring forward"
+                );
+                c.open = false;
+                c.brought = false;
+                self.devs[d].node.clock_shown(now, false);
+                self.view_changed(d);
+                true
+            }
+            req => self.clock_acts(d, req),
+        };
+        self.devs[d].clock.busy = Some(ok);
+        if ok && timers {
+            // The app reads the notification as it changes, before it reports the request done;
+            // a late one still shows the timers as they were before the request.
+            if self.devs[d].clock.late {
+                self.devs[d].node.timers_seen(now, before.0, before.1);
+            } else {
+                self.timers_changed(d);
+            }
+        } else if ok && !screen {
+            self.clock_changed(d);
+        }
+        let after = if ok || at_once {
+            CLOCK_MS
+        } else {
+            CLOCK_WAIT_MS
+        };
+        self.queue
+            .push((self.t + after, Ev::ClockDone { dev: d, ok, screen }));
+    }
+
+    /// Makes a request that changes device `d`'s alarms or timers, as Clock does: true if it
+    /// took.
+    fn clock_acts(&mut self, d: usize, req: ClockRequest) -> bool {
+        let now = self.now(d);
+        let t = self.t;
+        let req_copy = req.clone();
+        let c = &mut self.devs[d].clock;
+        match req {
             ClockRequest::SetAlarm {
                 hour,
                 minutes,
@@ -1247,7 +1372,7 @@ impl Sim {
                 days,
                 label,
             } => {
-                assert!(c.open, "a request on Clock's screen while it is closed");
+                Self::assert_alarms_shown(c, &req_copy);
                 match c
                     .alarms
                     .iter_mut()
@@ -1271,7 +1396,7 @@ impl Sim {
                 from,
                 days,
             } => {
-                assert!(c.open, "a request on Clock's screen while it is closed");
+                Self::assert_alarms_shown(c, &req_copy);
                 match c
                     .alarms
                     .iter_mut()
@@ -1282,6 +1407,31 @@ impl Sim {
                         a.days = days;
                         a.on = true;
                         a.next = Sim::next_ring(now, a.h, a.mi, days);
+                        true
+                    }
+                    None => false,
+                }
+            }
+            ClockRequest::DeleteAlarm {
+                hour,
+                minutes,
+                days,
+                label,
+            } => {
+                Self::assert_alarms_shown(c, &req_copy);
+                if c.deletes_fail {
+                    return false;
+                }
+                match c
+                    .alarms
+                    .iter()
+                    .position(|a| (a.h, a.mi, a.days) == (hour, minutes, days) && a.label == label)
+                {
+                    Some(i) => {
+                        if c.alarms[i].snoozed.is_some() {
+                            c.snoozes_lost += 1;
+                        }
+                        c.alarms.remove(i);
                         true
                     }
                     None => false,
@@ -1304,9 +1454,15 @@ impl Sim {
                         by_request: true,
                     }),
                 }
-                true
+                // Clock hides its notification while open: on another tab, the app can't see
+                // the timer start.
+                !c.open || c.tab == Tab::Timers
             }
             ClockRequest::PressTimer { label, button } => {
+                assert!(
+                    !c.open,
+                    "a press on the timers notification, which Clock hides while open"
+                );
                 let unexpired: Vec<usize> = (0..c.timers.len())
                     .filter(|&i| matches!(c.timers[i].state, Fake::Running(_) | Fake::Paused(_)))
                     .collect();
@@ -1351,7 +1507,10 @@ impl Sim {
                 state,
                 button,
             } => {
-                assert!(c.open, "a request on Clock's screen while it is closed");
+                assert!(
+                    c.open && c.view.1,
+                    "a timer card pressed while Clock's screen shows none"
+                );
                 let is = |f: Fake| match f {
                     Fake::Running(_) => TimerState::Running,
                     Fake::Paused(_) => TimerState::Paused,
@@ -1419,22 +1578,10 @@ impl Sim {
                     None => false,
                 }
             }
-        };
-        self.devs[d].clock.busy = Some(ok);
-        if ok && timers {
-            // The app reads the notification as it changes, before it reports the request done;
-            // a late one still shows the timers as they were before the request.
-            if self.devs[d].clock.late {
-                self.devs[d].node.timers_seen(now, before.0, before.1);
-            } else {
-                self.timers_changed(d);
+            ClockRequest::ShowAlarms | ClockRequest::ShowTimers | ClockRequest::LeaveClock => {
+                unreachable!("made on Clock's screen")
             }
-        } else if ok && !screen {
-            self.clock_changed(d);
         }
-        let after = if ok { CLOCK_MS } else { CLOCK_WAIT_MS };
-        self.queue
-            .push((self.t + after, Ev::ClockDone { dev: d, ok, screen }));
     }
 
     /// Rings every fake alarm that is due. As Clock does, a repeating alarm moves on to its
@@ -1583,9 +1730,13 @@ impl Sim {
 
     /// Tells device `d`'s node what its Clock's timers are now.
     fn timers_changed(&mut self, d: usize) {
-        let (seen, whole) = self.seen_timers(d);
-        let now = self.now(d);
-        self.devs[d].node.timers_seen(now, seen, whole);
+        let c = &self.devs[d].clock;
+        if !c.open || c.tab == Tab::Timers {
+            let (seen, whole) = self.seen_timers(d);
+            let now = self.now(d);
+            self.devs[d].node.timers_seen(now, seen, whole);
+        }
+        self.view_changed(d);
     }
 
     /// A person starts a timer in Clock on device `d`.
@@ -1618,6 +1769,28 @@ impl Sim {
             (_, TimerButton::Reset) => Fake::Reset,
             (s, b) => panic!("{b:?} on a timer that is {s:?}"),
         };
+        self.timers_changed(d);
+        self.settle_node(d);
+    }
+
+    /// A person presses Delete on a timer's card on Clock's screen on device `d`, with Clock
+    /// showing its Timers tab: the app tells the node of the card, as it read last.
+    fn person_deletes_timer(&mut self, d: usize, label: &str) {
+        let c = &self.devs[d].clock;
+        assert!(
+            c.open && c.tab == Tab::Timers,
+            "no timer card shows on device {d}"
+        );
+        let (seen, _) = self.seen_timers(d);
+        let i = c
+            .timers
+            .iter()
+            .position(|x| x.label == label)
+            .expect("no such timer in Clock");
+        let card = seen[i].clone();
+        self.devs[d].clock.timers.remove(i);
+        let now = self.now(d);
+        self.devs[d].node.timer_deleted(now, card);
         self.timers_changed(d);
         self.settle_node(d);
     }
@@ -1684,20 +1857,43 @@ impl Sim {
         }
     }
 
-    /// A person opens Clock on device `d`, unlocked: its list shows every card.
+    /// A person opens Clock on device `d`, unlocked, at its alarm list, which shows every card.
     fn person_opens_clock(&mut self, d: usize) {
+        self.person_opens(d, Tab::Alarms);
+    }
+
+    /// A person opens Clock on device `d`, unlocked, at its Timers tab.
+    fn person_opens_timers(&mut self, d: usize) {
+        self.person_opens(d, Tab::Timers);
+    }
+
+    fn person_opens(&mut self, d: usize, tab: Tab) {
         self.devs[d].asleep = false;
-        self.devs[d].clock.open = true;
+        let c = &mut self.devs[d].clock;
+        c.open = true;
+        c.brought = false;
+        c.tab = tab;
         let now = self.now(d);
         self.devs[d].node.clock_shown(now, true);
-        let cards = self.cards(d);
-        self.devs[d].node.clock_cards(now, &cards);
+        self.clock_changed(d);
+        self.timers_changed(d);
+        self.settle_node(d);
+    }
+
+    /// A person goes to another of Clock's tabs on device `d`, taking Clock as theirs.
+    fn person_picks_tab(&mut self, d: usize, tab: Tab) {
+        let c = &mut self.devs[d].clock;
+        assert!(c.open);
+        c.brought = false;
+        c.tab = tab;
+        self.clock_changed(d);
         self.timers_changed(d);
         self.settle_node(d);
     }
 
     fn person_closes_clock(&mut self, d: usize) {
         self.devs[d].clock.open = false;
+        self.devs[d].clock.brought = false;
         let now = self.now(d);
         self.devs[d].node.clock_shown(now, false);
         // The notifications come back once Clock is off screen.
@@ -1743,6 +1939,24 @@ impl Sim {
     }
 
     /// A person switches an alarm on or off in Clock on device `d`.
+    /// A person deletes an alarm in its editor on device `d`, with Clock open: the app is told
+    /// by "Alarm deleted".
+    fn person_deletes(&mut self, d: usize, h: u8, mi: u8, label: &str) {
+        let now = self.now(d);
+        let card = self
+            .cards(d)
+            .into_iter()
+            .find(|c| (c.hour, c.minutes) == (h, mi) && c.label == label)
+            .expect("no such card");
+        self.devs[d]
+            .clock
+            .alarms
+            .retain(|a| !((a.h, a.mi) == (h, mi) && a.label == label));
+        self.devs[d].node.clock_deleted(now, &card);
+        self.clock_changed(d);
+        self.settle_node(d);
+    }
+
     fn person_switches(&mut self, d: usize, h: u8, mi: u8, label: &str, on: bool) {
         let now = self.now(d);
         let a = self.fake_alarm(d, h, mi, label);
@@ -2640,6 +2854,24 @@ impl Sim {
                     d.name
                 );
             }
+            let at = &d.clock.forward_at;
+            for w in at.windows(2) {
+                assert!(
+                    w[1] - w[0] >= BRING_GAP_MS,
+                    "{}: Clock brought forward {} ms apart",
+                    d.name,
+                    w[1] - w[0]
+                );
+            }
+            for (i, t) in at.iter().enumerate() {
+                let hour = at[i..].iter().take_while(|&&u| u - t < HOUR).count();
+                assert!(
+                    hour <= BRINGS_PER_HOUR,
+                    "{}: Clock brought forward {hour} times in an hour",
+                    d.name
+                );
+            }
+            assert!(!d.clock.brought, "{}: Clock left in front", d.name);
         }
     }
 
@@ -3099,8 +3331,11 @@ fn a_timer_reset_on_one_device_leaves_no_ring_on_the_other() {
     assert_eq!(s.timers_in(tab), vec![(copy, Fake::Reset)]);
     s.run(10 * MIN);
     assert!(!s.ringing(pixel) && !s.ringing(tab));
-    // Clock's screen deletes what is left.
+    // Nothing is pressed on the alarm list; Clock's Timers tab deletes what is left.
     s.person_opens_clock(tab);
+    s.run(3_000);
+    assert_eq!(requests(&s, tab, is_delete), 0);
+    s.person_picks_tab(tab, Tab::Timers);
     s.run(3_000);
     assert!(s.timers_in(tab).is_empty());
     s.person_closes_clock(tab);
@@ -3176,7 +3411,7 @@ fn several_copies_are_reset_together_and_those_still_running_started_again() {
     assert!(!s.ringing(tab), "Pasta rang on the Tab");
     s.run(10 * MIN);
     assert!(s.ringing(pixel) && s.ringing(tab), "Rice rings on both");
-    s.person_opens_clock(tab);
+    s.person_opens_timers(tab);
     s.run(5_000);
     assert!(
         !s.timers_in(tab).iter().any(|(_, f)| *f == Fake::Reset),
@@ -4536,7 +4771,8 @@ fn forgetting_a_reinstalled_phones_old_install_hands_its_alarms_to_the_new_one()
     assert_eq!(
         s.devs[tab].clock.requests.len(),
         asked,
-        "the Tab asked Clock for something"
+        "the Tab asked Clock for something: {:?}",
+        &s.devs[tab].clock.requests[asked..]
     );
     // The copy the Pixel held before its own alarm stood for the item went, showing nothing.
     s.run_until(pixel, 0, 16, 14);
@@ -4736,6 +4972,109 @@ fn copies_started_again_under_a_late_notification_end_no_timer() {
     s.assert_clocks_fine();
 }
 
+/// Counts the requests device `d` made that `f` accepts.
+fn requests(s: &Sim, d: usize, f: impl Fn(&ClockRequest) -> bool) -> usize {
+    s.devs[d].clock.requests.iter().filter(|r| f(r)).count()
+}
+
+fn is_delete(r: &ClockRequest) -> bool {
+    matches!(
+        r,
+        ClockRequest::TimerCard {
+            button: TimerButton::Delete,
+            ..
+        }
+    )
+}
+
+#[test]
+fn a_timer_ended_elsewhere_leaves_no_copy_in_clock_on_an_unlocked_device() {
+    // The owner, 2027-01-01: a copy the app resets is deleted at once on an unlocked device,
+    // with Clock's timers brought forward for it; on a locked one it waits for Clock to be open.
+    let (mut s, pixel, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    let id = s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta").0.id);
+    s.run(5_000);
+    assert!(s.on(kaylee, |n, now| n.set_timer(now, &id, TimerChange::End)));
+    s.run(10_000);
+    // The Tab reset its copy, brought Clock's timers forward, deleted it, and left Clock.
+    assert!(
+        s.timers_in(tab).is_empty(),
+        "the Tab holds {:?}",
+        s.timers_in(tab)
+    );
+    let c = &s.devs[tab].clock;
+    assert_eq!(c.forward_at.len(), 1);
+    assert!(!c.open);
+    assert_eq!(c.requests.last(), Some(&ClockRequest::LeaveClock));
+    // The Pixel, locked, let it be: its copy stays reset, and nothing asks again once unlocked.
+    assert!(
+        matches!(s.timers_in(pixel)[..], [(ref l, Fake::Reset)] if l == "Pasta ·"),
+        "the Pixel holds {:?}",
+        s.timers_in(pixel)
+    );
+    let shows = |s: &Sim| requests(s, pixel, |r| *r == ClockRequest::ShowTimers);
+    assert_eq!(shows(&s), 1);
+    s.devs[pixel].clock.unlocked = true;
+    s.run(5 * MIN);
+    assert_eq!(shows(&s), 1);
+    // Opened by the owner at its timers: the copy is deleted, and Clock stays.
+    s.person_opens_timers(pixel);
+    s.run(5_000);
+    assert!(s.timers_in(pixel).is_empty());
+    assert!(s.devs[pixel].clock.open);
+    assert_eq!(requests(&s, pixel, |r| *r == ClockRequest::LeaveClock), 0);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_started_again_at_its_length_reuses_its_reset_copy() {
+    let (mut s, _, tab, kaylee) = house();
+    let id = s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta").0.id);
+    s.run(5_000);
+    assert!(s.on(kaylee, |n, now| n.set_timer(now, &id, TimerChange::End)));
+    s.run(10_000);
+    s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta"));
+    s.run(5_000);
+    assert!(
+        matches!(s.timers_in(tab)[..], [(ref l, Fake::Running(_))] if l == "Pasta ·"),
+        "the Tab holds {:?}",
+        s.timers_in(tab)
+    );
+    // Nothing left over to delete.
+    s.person_opens_timers(tab);
+    s.run(MIN);
+    assert_eq!(requests(&s, tab, is_delete), 0);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_reset_copy_clock_doesnt_show_is_let_go_after_three_tries() {
+    // After each start on 2027-01-01, the Tab tried three times to delete a reset copy that its
+    // Clock's screen didn't show, and gave up until the next.
+    let (mut s, _, tab, kaylee) = house();
+    let id = s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta").0.id);
+    s.run(5_000);
+    assert!(s.on(kaylee, |n, now| n.set_timer(now, &id, TimerChange::End)));
+    s.run(10_000);
+    assert!(matches!(s.timers_in(tab)[..], [(_, Fake::Reset)]));
+    // Gone from Clock in a way the app didn't see; the Tab's own Eggs shows on its Timers tab.
+    s.devs[tab].clock.timers.clear();
+    s.person_starts_timer(tab, "Eggs", 30 * MIN);
+    s.run(5_000);
+    s.person_opens_timers(tab);
+    s.run(2 * MIN);
+    assert_eq!(requests(&s, tab, is_delete), 3);
+    s.person_closes_clock(tab);
+    s.run(10_000);
+    s.restart(tab);
+    s.run(10_000);
+    s.person_opens_timers(tab);
+    s.run(MIN);
+    assert_eq!(requests(&s, tab, is_delete), 3, "let go");
+    s.assert_clocks_fine();
+}
+
 #[test]
 fn a_start_clock_doesnt_take_is_tried_again_30_s_later() {
     let (mut s, _, tab, kaylee) = house();
@@ -4791,5 +5130,423 @@ fn a_timer_of_a_name_in_use_started_from_kaylee_starts_again_everywhere() {
     s.on(kaylee, |n, now| n.make_timer(now, 120, ""));
     s.run(10_000);
     assert_eq!(s.devs[tab].node.snapshot(s.now(tab)).timers.len(), 3);
+    s.assert_clocks_fine();
+}
+
+/// Checks whether device `d`'s Clock holds an alarm with this label, on or off.
+fn has_alarm(s: &Sim, d: usize, label: &str) -> bool {
+    s.devs[d].clock.alarms.iter().any(|a| a.label == label)
+}
+
+/// Gets device `d`'s alarm in Clock with this label.
+fn alarm_in<'a>(s: &'a Sim, d: usize, label: &str) -> &'a FakeAlarm {
+    s.devs[d]
+        .clock
+        .alarms
+        .iter()
+        .find(|a| a.label == label)
+        .unwrap_or_else(|| panic!("{} holds no {label}", s.devs[d].name))
+}
+
+/// Checks that device `d`'s app brought Clock forward `n` times, and went back from it.
+fn assert_brought(s: &Sim, d: usize, n: usize) {
+    let c = &s.devs[d].clock;
+    assert_eq!(c.forward_at.len(), n, "{}", s.devs[d].name);
+    assert!(!c.open, "{}: Clock left open", s.devs[d].name);
+}
+
+#[test]
+fn an_alarm_deleted_elsewhere_goes_from_clock_at_once_on_an_unlocked_device() {
+    // The owner, 2027-01-01: an alarm deleted elsewhere is deleted from Clock at once on an
+    // unlocked device, an own alarm made by hand and copies alike, with Clock's alarm list
+    // brought forward for it ("always delete"). On a locked device it waits.
+    let (mut s, pixel, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.person_makes(tab, 18, 0, "Gym", 0);
+    s.run(10_000);
+    assert!(has_alarm(&s, pixel, "Gym ·"));
+    let id = s.item_id(kaylee, "Gym");
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, false, true)));
+    s.run(20_000);
+    assert!(
+        !has_alarm(&s, tab, "Gym"),
+        "the Tab holds {:?}",
+        s.alarms_on(tab)
+    );
+    assert_brought(&s, tab, 1);
+    assert_eq!(
+        s.devs[tab].clock.requests.last(),
+        Some(&ClockRequest::LeaveClock)
+    );
+    // The Pixel, locked, was refused once: its copy waits, and nothing asks again once unlocked.
+    assert!(has_alarm(&s, pixel, "Gym ·"));
+    let shows = |s: &Sim| requests(s, pixel, |r| *r == ClockRequest::ShowAlarms);
+    assert_eq!(shows(&s), 1);
+    s.devs[pixel].clock.unlocked = true;
+    s.run(5 * MIN);
+    assert_eq!(shows(&s), 1);
+    assert_brought(&s, pixel, 0);
+    // Opened by the owner: the copy is deleted, and Clock stays.
+    s.person_opens_clock(pixel);
+    s.run(5_000);
+    assert!(!has_alarm(&s, pixel, "Gym ·"));
+    assert!(s.devs[pixel].clock.open);
+    assert_eq!(requests(&s, pixel, |r| *r == ClockRequest::LeaveClock), 0);
+    s.person_closes_clock(pixel);
+    s.run_until(tab, 0, 18, 1);
+    assert!(!s.ringing(tab) && !s.ringing(pixel));
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_copy_of_an_alarm_deleted_elsewhere_waits_on_a_locked_device_until_before_its_ring() {
+    let (mut s, pixel, tab, _) = house();
+    s.person_makes(tab, 18, 0, "Gym", 0);
+    s.run(10_000);
+    s.person_opens_clock(tab);
+    s.person_deletes(tab, 18, 0, "Gym");
+    s.person_closes_clock(tab);
+    s.run(10_000);
+    assert!(has_alarm(&s, pixel, "Gym ·"));
+    // It goes from the background, as a last resort, before it would ring.
+    s.run_until(pixel, 0, 17, 50);
+    assert!(!has_alarm(&s, pixel, "Gym ·"));
+    assert_brought(&s, pixel, 0);
+    s.run_until(pixel, 0, 18, 1);
+    assert!(!s.ringing(pixel));
+    s.devs[pixel].clock.shown = 0;
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn an_alarm_disarmed_elsewhere_is_switched_off_at_once_and_armed_again_from_the_background() {
+    let (mut s, _, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.person_makes(tab, 18, 0, "Gym", EVERY_DAY);
+    s.run(10_000);
+    let id = s.item_id(kaylee, "Gym");
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, false, false)));
+    s.run(20_000);
+    assert!(!alarm_in(&s, tab, "Gym").on, "switched off");
+    assert_brought(&s, tab, 1);
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, true, false)));
+    s.run(20_000);
+    assert!(alarm_in(&s, tab, "Gym").on, "armed again");
+    assert_brought(&s, tab, 1);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn an_alarm_edited_elsewhere_is_put_right_at_once_on_an_unlocked_device() {
+    let (mut s, _, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.person_makes(tab, 18, 0, "Gym", EVERY_DAY);
+    s.run(10_000);
+    // Other days: given them in its editor.
+    s.on(kaylee, |n, now| {
+        n.make_alarm(now, (18, 0, Some(0b001_1111)), None, "Gym")
+    });
+    s.run(20_000);
+    assert_eq!(alarm_in(&s, tab, "Gym").days, 0b001_1111);
+    assert_brought(&s, tab, 1);
+    // Another time: the old one deleted, and its own alarm set at the new one.
+    s.run(MIN);
+    s.on(kaylee, |n, now| {
+        n.make_alarm(now, (19, 30, Some(0b001_1111)), None, "Gym")
+    });
+    s.run(20_000);
+    let held: Vec<(u8, u8, String)> = s.devs[tab]
+        .clock
+        .alarms
+        .iter()
+        .map(|a| (a.h, a.mi, a.label.clone()))
+        .collect();
+    assert_eq!(held, vec![(19, 30, "Gym".into())]);
+    assert_brought(&s, tab, 2);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn an_alarm_clock_wont_delete_brings_it_forward_once_then_is_switched_off() {
+    let (mut s, _, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.devs[tab].clock.deletes_fail = true;
+    s.person_makes(tab, 18, 0, "Gym", 0);
+    s.run(10_000);
+    let id = s.item_id(kaylee, "Gym");
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &id, false, true)));
+    s.run(20_000);
+    let deletes = |s: &Sim| requests(s, tab, |r| matches!(r, ClockRequest::DeleteAlarm { .. }));
+    assert_eq!(deletes(&s), 1);
+    assert_brought(&s, tab, 1);
+    // Nothing brings Clock forward for it again.
+    s.run(30 * MIN);
+    assert_brought(&s, tab, 1);
+    assert!(alarm_in(&s, tab, "Gym").on);
+    // Opened by the owner: tried twice more, then switched off instead.
+    s.person_opens_clock(tab);
+    s.run(2 * MIN);
+    assert_eq!(deletes(&s), 3);
+    assert!(!alarm_in(&s, tab, "Gym").on);
+    s.person_closes_clock(tab);
+    s.run_until(tab, 0, 18, 1);
+    assert!(!s.ringing(tab));
+    assert_brought(&s, tab, 1);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn clock_comes_forward_at_most_ten_times_an_hour_whatever_changes() {
+    // The owner, 2027-01-01: "just make sure it doesn't get into an infinite loop like before".
+    let (mut s, pixel, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.devs[pixel].clock.unlocked = true;
+    // An agent on kaylee makes alarms and deletes them, over and over: each copy deleted is new
+    // work for Clock's screen.
+    for i in 0..40 {
+        let label = format!("Agent {i}");
+        let (it, _) = s.on(kaylee, |n, now| {
+            n.make_alarm(now, (18, 0, Some(0)), None, &label)
+        });
+        s.run(5_000);
+        assert!(s.on(kaylee, |n, now| n.set_alarm(now, &it.id, false, true)));
+        s.run(10_000);
+    }
+    for d in [pixel, tab] {
+        assert_eq!(s.devs[d].clock.forward_at.len(), BRINGS_PER_HOUR);
+    }
+    // The rest wait for Clock to be open, or for their last resort, even once the hour is over.
+    s.run(HOUR);
+    for d in [pixel, tab] {
+        assert_eq!(s.devs[d].clock.forward_at.len(), BRINGS_PER_HOUR);
+    }
+    // Each copy goes in time, by Clock's screen or from the background.
+    s.run_until(tab, 0, 18, 1);
+    for d in [pixel, tab] {
+        assert!(
+            !s.devs[d]
+                .clock
+                .alarms
+                .iter()
+                .any(|a| a.label.starts_with("Agent")),
+            "{} holds {:?}",
+            s.devs[d].name,
+            s.alarms_on(d)
+        );
+        assert!(!s.ringing(d));
+    }
+    s.devs[pixel].clock.shown = 0;
+    s.devs[tab].clock.shown = 0;
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn two_alarms_deleted_moments_apart_each_go_at_once() {
+    let (mut s, _, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.person_makes(tab, 18, 0, "Gym", 0);
+    s.person_makes(tab, 19, 0, "Swim", 0);
+    s.run(10_000);
+    let gym = s.item_id(kaylee, "Gym");
+    let swim = s.item_id(kaylee, "Swim");
+    s.sleep(&[tab]);
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &gym, false, true)));
+    s.run(5_000);
+    assert!(s.on(kaylee, |n, now| n.set_alarm(now, &swim, false, true)));
+    s.run(MIN);
+    assert!(!has_alarm(&s, tab, "Gym") && !has_alarm(&s, tab, "Swim"));
+    assert_brought(&s, tab, 2);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn the_same_alarm_deleted_again_and_again_brings_clock_forward_once_an_hour() {
+    let (mut s, _, tab, kaylee) = house();
+    s.devs[tab].clock.unlocked = true;
+    for _ in 0..20 {
+        let (it, _) = s.on(kaylee, |n, now| {
+            n.make_alarm(now, (18, 0, Some(0)), None, "Agent")
+        });
+        s.run(5_000);
+        assert!(s.on(kaylee, |n, now| n.set_alarm(now, &it.id, false, true)));
+        s.run(MIN);
+    }
+    assert_brought(&s, tab, 1);
+    // Its copy, armed, goes from the background before it would ring.
+    s.run_until(tab, 0, 18, 1);
+    assert!(!has_alarm(&s, tab, "Agent ·"));
+    assert!(!s.ringing(tab));
+    s.devs[tab].clock.shown = 0;
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn copies_of_a_device_gone_away_go_without_clock_coming_forward() {
+    // Nothing changed to the alarm: its copy goes as it did before the app could bring Clock
+    // forward, with "Dismiss alarm" on its "Upcoming alarm".
+    let (mut s, pixel, tab, _) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.person_makes(pixel, 18, 0, "Gym", 0);
+    s.run(10_000);
+    assert!(has_alarm(&s, tab, "Gym ·"));
+    s.set_net(pixel, None, Some("100.64.0.60"));
+    s.run(3_000);
+    assert_eq!(s.presence(tab, pixel), Presence::Apart);
+    s.run(COPY_GRACE_MS + MIN);
+    assert!(has_alarm(&s, tab, "Gym ·"));
+    assert_brought(&s, tab, 0);
+    s.run_until(tab, 0, 16, 1);
+    assert!(!has_alarm(&s, tab, "Gym ·"));
+    assert_brought(&s, tab, 0);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_started_elsewhere_shows_at_once_on_an_empty_timers_tab() {
+    // The owner, 2027-01-01, with the Tab's Clock open at its Timers tab, no timers in it: "I
+    // created a timer on my pixel 7 pro, but it didn't show up on my tab s9".
+    let (mut s, pixel, tab, _) = house();
+    s.person_opens_timers(tab);
+    s.person_starts_timer(pixel, "", 5 * MIN);
+    s.run(5_000);
+    assert!(
+        matches!(s.timers_in(tab)[..], [(_, Fake::Running(_))]),
+        "the Tab holds {:?}",
+        s.timers_in(tab)
+    );
+    s.run(5 * MIN);
+    assert!(s.ringing(pixel) && s.ringing(tab));
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_copy_deleted_on_clock_screen_ends_the_timer_everywhere() {
+    // The owner, 2027-01-01, 23:51: on the Tab, +1 min on the copy of the Pixel's timer, which
+    // the Pixel followed, then Delete on it. The Tab didn't notice the Delete, and the Pixel's
+    // timer rang at 23:57.
+    let (mut s, pixel, tab, _) = house();
+    s.devs[pixel].clock.unlocked = true;
+    s.person_starts_timer(pixel, "Pasta", 5 * MIN);
+    s.run(5_000);
+    s.person_opens_timers(tab);
+    s.run(5_000);
+    let copy = match &s.timers_in(tab)[..] {
+        [(l, Fake::Running(_))] => l.clone(),
+        other => panic!("the Tab holds {other:?}"),
+    };
+    let end = |s: &Sim, d| match s.timers_in(d)[..] {
+        [(_, Fake::Running(e))] => e,
+        ref other => panic!("device {d} holds {other:?}"),
+    };
+    let before = end(&s, pixel);
+    s.person_presses_timer(tab, &copy, TimerButton::AddMinute);
+    s.run(10_000);
+    assert!((end(&s, pixel) - before - MIN).abs() <= TIMER_SLACK_MS);
+    s.person_deletes_timer(tab, &copy);
+    s.run(7 * MIN);
+    for d in [pixel, tab] {
+        assert!(!s.ringing(d), "device {d} rings");
+        assert!(
+            s.timers_in(d).is_empty(),
+            "device {d} holds {:?}",
+            s.timers_in(d)
+        );
+    }
+    // Its timer reset from the notification, then deleted with Clock brought forward once.
+    assert_brought(&s, pixel, 1);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_copy_deleted_on_clock_screen_is_deleted_at_once_where_clock_shows_the_timer() {
+    // The owner, 2027-01-02 01:09, with Clock's Timers open on both: the Pixel reset its timer
+    // for the Tab's Delete, and the owner deleted it by hand.
+    let (mut s, pixel, tab, _) = house();
+    s.person_opens_timers(pixel);
+    s.person_starts_timer(pixel, "Pasta", 5 * MIN);
+    s.person_opens_timers(tab);
+    s.run(5_000);
+    let copy = match &s.timers_in(tab)[..] {
+        [(l, Fake::Running(_))] => l.clone(),
+        other => panic!("the Tab holds {other:?}"),
+    };
+    s.person_deletes_timer(tab, &copy);
+    s.run(5_000);
+    for d in [pixel, tab] {
+        assert!(
+            s.timers_in(d).is_empty(),
+            "device {d} holds {:?}",
+            s.timers_in(d)
+        );
+    }
+    // Clock was open already: never brought forward.
+    assert!(s.devs[pixel].clock.forward_at.is_empty());
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_reset_elsewhere_stays_reset_in_its_own_clock() {
+    let (mut s, pixel, tab, _) = house();
+    s.person_starts_timer(pixel, "Pasta", 5 * MIN);
+    s.person_opens_timers(tab);
+    s.run(5_000);
+    let copy = match &s.timers_in(tab)[..] {
+        [(l, Fake::Running(_))] => l.clone(),
+        other => panic!("the Tab holds {other:?}"),
+    };
+    s.person_presses_timer(tab, &copy, TimerButton::Pause);
+    s.run(5_000);
+    s.person_presses_timer(tab, &copy, TimerButton::Reset);
+    s.run(7 * MIN);
+    assert!(!s.ringing(pixel));
+    assert_eq!(s.timers_in(pixel), vec![("Pasta".to_string(), Fake::Reset)]);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_deleted_on_its_own_clock_screen_goes_from_the_others() {
+    let (mut s, pixel, tab, _) = house();
+    s.devs[tab].clock.unlocked = true;
+    s.person_opens_timers(pixel);
+    s.person_starts_timer(pixel, "Pasta", 5 * MIN);
+    s.run(5_000);
+    assert!(matches!(s.timers_in(tab)[..], [(_, Fake::Running(_))]));
+    s.person_deletes_timer(pixel, "Pasta");
+    s.run(7 * MIN);
+    for d in [pixel, tab] {
+        assert!(!s.ringing(d), "device {d} rings");
+        assert!(
+            s.timers_in(d).is_empty(),
+            "device {d} holds {:?}",
+            s.timers_in(d)
+        );
+    }
+    assert_brought(&s, tab, 1);
+    s.assert_clocks_fine();
+}
+
+#[test]
+fn a_timer_started_while_clock_shows_its_alarms_waits_for_it_to_close() {
+    // Clock shows no timers there, and hides their notification: a copy started then couldn't
+    // be seen to start, and a second try would start another.
+    let (mut s, pixel, tab, kaylee) = house();
+    s.person_opens_clock(tab);
+    s.on(kaylee, |n, now| n.make_timer(now, 600, "Pasta"));
+    s.run(30_000);
+    let starts = |s: &Sim| requests(s, tab, |r| matches!(r, ClockRequest::StartTimer { .. }));
+    assert_eq!(starts(&s), 0);
+    s.person_closes_clock(tab);
+    s.run(5_000);
+    assert_eq!(starts(&s), 1);
+    assert!(
+        matches!(s.timers_in(tab)[..], [(ref l, Fake::Running(_))] if l == "Pasta ·"),
+        "the Tab holds {:?}",
+        s.timers_in(tab)
+    );
+    s.run(10 * MIN);
+    assert!(
+        s.ringing(pixel) && s.ringing(tab),
+        "both ring, at the timer's end"
+    );
     s.assert_clocks_fine();
 }
